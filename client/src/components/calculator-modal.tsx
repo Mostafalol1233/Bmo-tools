@@ -1,10 +1,12 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
+import ExtraToolContent from "@/components/extra-tool-content";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { 
   calculateAge, 
   convertDate, 
@@ -24,6 +26,8 @@ import {
   validateDetectorCode
 } from "@/lib/calculations";
 
+const PdfToolkit = lazy(() => import("@/components/pdf-toolkit"));
+
 interface CalculatorModalProps {
   toolId: string;
   onClose: () => void;
@@ -34,7 +38,21 @@ interface GPACourse {
   hours: number;
 }
 
+const extraToolIds = new Set([
+  "discount-calculator",
+  "tip-calculator",
+  "loan-calculator",
+  "compound-interest",
+  "salary-calculator",
+  "text-counter",
+  "case-converter",
+  "average-calculator",
+  "date-calculator",
+  "percentage-change"
+]);
+
 export default function CalculatorModal({ toolId, onClose }: CalculatorModalProps) {
+  const { t } = useLanguage();
   const [result, setResult] = useState<any>(null);
   const [countdownInterval, setCountdownInterval] = useState<NodeJS.Timeout | null>(null);
   const [gpaCourses, setGpaCourses] = useState<GPACourse[]>([{ grade: 0, hours: 0 }]);
@@ -324,6 +342,14 @@ export default function CalculatorModal({ toolId, onClose }: CalculatorModalProp
   };
 
   const renderCalculator = () => {
+    if (toolId === "pdf-toolkit") {
+      return <Suspense fallback={<div role="status" className="py-8 text-center text-sm text-slate-500">{t('pdf-toolkit.loading')}</div>}><PdfToolkit /></Suspense>;
+    }
+
+    if (extraToolIds.has(toolId)) {
+      return <ExtraToolContent toolId={toolId} />;
+    }
+
     switch (toolId) {
       case "age-calculator":
         return (
@@ -1243,30 +1269,17 @@ export default function CalculatorModal({ toolId, onClose }: CalculatorModalProp
   };
 
   const getToolTitle = () => {
-    const titles = {
-      "age-calculator": "حاسبة العمر",
-      "date-converter": "تحويل التاريخ",
-      "bmi-calculator": "حاسبة مؤشر كتلة الجسم",
-      "percentage-calculator": "حاسبة النسبة المئوية",
-      "random-generator": "مولد الأرقام العشوائية",
-      "countdown-timer": "العداد التنازلي",
-      "date-difference": "حاسبة الفرق بين التواريخ",
-      "tax-calculator": "حاسبة الضريبة",
-      "sqrt-calculator": "حاسبة الجذر التربيعي",
-      "gpa-calculator": "حاسبة المعدل التراكمي",
-      "unit-converter": "محول الوحدات",
-      "password-generator": "مولد كلمات المرور",
-      "text-encoder": "مشفر النصوص",
-      "color-palette": "منتقي الألوان"
-    };
-    return titles[toolId as keyof typeof titles] || "أداة حسابية";
+    const titleKey = `${toolId}.title`;
+    const translated = t(titleKey);
+    return translated === titleKey ? t("tools.genericTitle") : translated;
   };
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogContent className={`max-h-[90vh] overflow-y-auto ${toolId === 'pdf-toolkit' ? 'max-w-3xl' : 'max-w-md'}`}>
         <DialogHeader>
           <DialogTitle>{getToolTitle()}</DialogTitle>
+          <DialogDescription>{t(`${toolId}.desc`)}</DialogDescription>
         </DialogHeader>
         {renderCalculator()}
       </DialogContent>

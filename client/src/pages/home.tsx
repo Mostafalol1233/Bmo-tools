@@ -1,278 +1,333 @@
-import { useState } from "react";
-import { Link } from "wouter";
-import ToolCard from "@/components/tool-card";
-import CalculatorModal from "@/components/calculator-modal";
-import SEOSchema from "@/components/seo-schema";
-import MetaTags from "@/components/meta-tags";
-import { useLanguage } from "@/contexts/LanguageContext";
-import { Button } from "@/components/ui/button";
-import { User, ExternalLink } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Activity,
+  ArrowDownToLine,
+  ArrowRight,
+  ArrowUpRight,
+  BarChart3,
+  BriefcaseBusiness,
+  Calculator,
+  Calendar,
+  CalendarDays,
+  CalendarPlus,
+  Check,
+  ChevronDown,
+  Clock3,
+  Dices,
+  GraduationCap,
+  HeartPulse,
+  FileText,
+  Languages,
+  Landmark,
+  KeyRound,
+  LockKeyhole,
+  Mail,
+  Menu,
+  Palette,
+  Percent,
+  Receipt,
+  Ruler,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Tag,
+  Timer,
+  TrendingUp,
+  Type,
+  Users,
+  Wallet,
+  X,
+} from 'lucide-react';
+import ToolCard, { type ToolItem } from '@/components/tool-card';
+import CalculatorModal from '@/components/calculator-modal';
+import SEOSchema from '@/components/seo-schema';
+import MetaTags from '@/components/meta-tags';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { Button } from '@/components/ui/button';
 
-interface Tool {
-  id: string;
-  titleKey: string;
-  descKey: string;
-  icon: string;
-  color: string;
-}
-
-const tools: Tool[] = [
-  {
-    id: "age-calculator",
-    titleKey: "age-calculator.title",
-    descKey: "age-calculator.desc",
-    icon: "fas fa-birthday-cake",
-    color: "blue"
-  },
-  {
-    id: "date-converter",
-    titleKey: "date-converter.title",
-    descKey: "date-converter.desc",
-    icon: "fas fa-calendar-alt",
-    color: "emerald"
-  },
-  {
-    id: "bmi-calculator",
-    titleKey: "bmi-calculator.title",
-    descKey: "bmi-calculator.desc",
-    icon: "fas fa-weight",
-    color: "amber"
-  },
-  {
-    id: "percentage-calculator",
-    titleKey: "percentage-calculator.title",
-    descKey: "percentage-calculator.desc",
-    icon: "fas fa-percentage",
-    color: "purple"
-  },
-  {
-    id: "random-generator",
-    titleKey: "random-generator.title",
-    descKey: "random-generator.desc",
-    icon: "fas fa-dice",
-    color: "red"
-  },
-  {
-    id: "countdown-timer",
-    titleKey: "countdown-timer.title",
-    descKey: "countdown-timer.desc",
-    icon: "fas fa-clock",
-    color: "indigo"
-  },
-  {
-    id: "date-difference",
-    titleKey: "date-difference.title",
-    descKey: "date-difference.desc",
-    icon: "fas fa-calendar-check",
-    color: "teal"
-  },
-  {
-    id: "tax-calculator",
-    titleKey: "tax-calculator.title",
-    descKey: "tax-calculator.desc",
-    icon: "fas fa-money-bill",
-    color: "green"
-  },
-  {
-    id: "sqrt-calculator",
-    titleKey: "sqrt-calculator.title",
-    descKey: "sqrt-calculator.desc",
-    icon: "fas fa-square-root-alt",
-    color: "orange"
-  },
-  {
-    id: "gpa-calculator",
-    titleKey: "gpa-calculator.title",
-    descKey: "gpa-calculator.desc",
-    icon: "fas fa-graduation-cap",
-    color: "pink"
-  },
-  {
-    id: "unit-converter",
-    titleKey: "unit-converter.title",
-    descKey: "unit-converter.desc",
-    icon: "fas fa-exchange-alt",
-    color: "cyan"
-  },
-  {
-    id: "password-generator",
-    titleKey: "password-generator.title",
-    descKey: "password-generator.desc",
-    icon: "fas fa-key",
-    color: "gray"
-  },
-  {
-    id: "text-encoder",
-    titleKey: "text-encoder.title",
-    descKey: "text-encoder.desc",
-    icon: "fas fa-lock",
-    color: "violet"
-  },
-  {
-    id: "color-palette",
-    titleKey: "color-palette.title",
-    descKey: "color-palette.desc",
-    icon: "fas fa-palette",
-    color: "rose"
-  }
+const tools: ToolItem[] = [
+  { id: 'age-calculator', titleKey: 'age-calculator.title', descKey: 'age-calculator.desc', icon: CalendarDays, color: 'sky', category: 'date', searchTerms: ['age', 'birthday', 'ميلاد', 'عمر'] },
+  { id: 'date-converter', titleKey: 'date-converter.title', descKey: 'date-converter.desc', icon: Calendar, color: 'violet', category: 'date', searchTerms: ['hijri', 'gregorian', 'هجري', 'ميلادي'] },
+  { id: 'bmi-calculator', titleKey: 'bmi-calculator.title', descKey: 'bmi-calculator.desc', icon: HeartPulse, color: 'rose', category: 'health', searchTerms: ['weight', 'height', 'body mass', 'وزن', 'طول'] },
+  { id: 'percentage-calculator', titleKey: 'percentage-calculator.title', descKey: 'percentage-calculator.desc', icon: Percent, color: 'indigo', category: 'math', searchTerms: ['percent', 'ratio', 'نسبة', 'مئوية'] },
+  { id: 'random-generator', titleKey: 'random-generator.title', descKey: 'random-generator.desc', icon: Dices, color: 'amber', category: 'math', searchTerms: ['random', 'dice', 'عشوائي', 'أرقام'] },
+  { id: 'countdown-timer', titleKey: 'countdown-timer.title', descKey: 'countdown-timer.desc', icon: Timer, color: 'teal', category: 'date', searchTerms: ['countdown', 'timer', 'وقت', 'عداد'] },
+  { id: 'date-difference', titleKey: 'date-difference.title', descKey: 'date-difference.desc', icon: Clock3, color: 'blue', category: 'date', searchTerms: ['days between', 'duration', 'المدة', 'الفرق'] },
+  { id: 'tax-calculator', titleKey: 'tax-calculator.title', descKey: 'tax-calculator.desc', icon: Receipt, color: 'emerald', category: 'money', searchTerms: ['vat', 'sales tax', 'ضريبة', 'سعر'] },
+  { id: 'sqrt-calculator', titleKey: 'sqrt-calculator.title', descKey: 'sqrt-calculator.desc', icon: Calculator, color: 'orange', category: 'math', searchTerms: ['square root', 'جذر', 'رياضيات'] },
+  { id: 'gpa-calculator', titleKey: 'gpa-calculator.title', descKey: 'gpa-calculator.desc', icon: GraduationCap, color: 'pink', category: 'study', searchTerms: ['grade', 'school', 'university', 'معدل', 'دراسة'] },
+  { id: 'unit-converter', titleKey: 'unit-converter.title', descKey: 'unit-converter.desc', icon: Ruler, color: 'cyan', category: 'utility', searchTerms: ['length', 'weight', 'temperature', 'تحويل', 'وحدات'] },
+  { id: 'password-generator', titleKey: 'password-generator.title', descKey: 'password-generator.desc', icon: KeyRound, color: 'slate', category: 'utility', searchTerms: ['password', 'security', 'كلمة مرور', 'أمان'] },
+  { id: 'text-encoder', titleKey: 'text-encoder.title', descKey: 'text-encoder.desc', icon: LockKeyhole, color: 'violet', category: 'text', searchTerms: ['encode', 'decode', 'base64', 'تشفير', 'ترميز'] },
+  { id: 'color-palette', titleKey: 'color-palette.title', descKey: 'color-palette.desc', icon: Palette, color: 'rose', category: 'text', searchTerms: ['color', 'hex', 'rgb', 'ألوان'] },
+  { id: 'discount-calculator', titleKey: 'discount-calculator.title', descKey: 'discount-calculator.desc', icon: Tag, color: 'emerald', category: 'money', searchTerms: ['sale', 'savings', 'تخفيض', 'خصم'] },
+  { id: 'tip-calculator', titleKey: 'tip-calculator.title', descKey: 'tip-calculator.desc', icon: Users, color: 'amber', category: 'money', searchTerms: ['tip', 'split bill', 'restaurant', 'إكرامية', 'فاتورة'] },
+  { id: 'loan-calculator', titleKey: 'loan-calculator.title', descKey: 'loan-calculator.desc', icon: Landmark, color: 'blue', category: 'money', searchTerms: ['loan', 'installment', 'interest', 'قرض', 'قسط'] },
+  { id: 'compound-interest', titleKey: 'compound-interest.title', descKey: 'compound-interest.desc', icon: TrendingUp, color: 'teal', category: 'money', searchTerms: ['compound', 'savings', 'growth', 'ادخار', 'عائد'] },
+  { id: 'salary-calculator', titleKey: 'salary-calculator.title', descKey: 'salary-calculator.desc', icon: Wallet, color: 'green', category: 'money', searchTerms: ['salary', 'hourly', 'pay', 'راتب', 'أجر'] },
+  { id: 'text-counter', titleKey: 'text-counter.title', descKey: 'text-counter.desc', icon: Type, color: 'indigo', category: 'text', searchTerms: ['words', 'characters', 'reading time', 'كلمات', 'حروف'] },
+  { id: 'case-converter', titleKey: 'case-converter.title', descKey: 'case-converter.desc', icon: Type, color: 'sky', category: 'text', searchTerms: ['uppercase', 'lowercase', 'title case', 'حروف كبيرة', 'تنسيق'] },
+  { id: 'average-calculator', titleKey: 'average-calculator.title', descKey: 'average-calculator.desc', icon: BarChart3, color: 'pink', category: 'math', searchTerms: ['mean', 'median', 'statistics', 'متوسط', 'إحصاءات'] },
+  { id: 'date-calculator', titleKey: 'date-calculator.title', descKey: 'date-calculator.desc', icon: CalendarPlus, color: 'orange', category: 'date', searchTerms: ['add days', 'subtract months', 'تاريخ', 'إضافة أيام'] },
+  { id: 'percentage-change', titleKey: 'percentage-change.title', descKey: 'percentage-change.desc', icon: Activity, color: 'cyan', category: 'math', searchTerms: ['percent increase', 'growth rate', 'تغير', 'زيادة', 'انخفاض'] },
+  { id: 'pdf-toolkit', titleKey: 'pdf-toolkit.title', descKey: 'pdf-toolkit.desc', icon: FileText, color: 'rose', category: 'documents', searchTerms: ['pdf', 'merge', 'split', 'rotate', 'pages', 'images', 'document', 'دمج', 'تقسيم', 'تدوير', 'صور'] },
 ];
+
+const categories = ['all', 'math', 'date', 'money', 'health', 'study', 'text', 'utility', 'documents'] as const;
+const favoriteStorageKey = 'bmo-favorite-tools';
+
+function loadFavorites(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(favoriteStorageKey) || '[]');
+    return Array.isArray(stored) ? stored.filter((value): value is string => typeof value === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function Home() {
   const [selectedTool, setSelectedTool] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [activeCategory, setActiveCategory] = useState<(typeof categories)[number]>('all');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [favorites, setFavorites] = useState<string[]>(loadFavorites);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
   const { t, language, setLanguage } = useLanguage();
 
+  useEffect(() => {
+    window.localStorage.setItem(favoriteStorageKey, JSON.stringify(favorites));
+  }, [favorites]);
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        searchRef.current?.focus();
+      }
+      if (event.key === 'Escape' && document.activeElement === searchRef.current) {
+        setSearch('');
+        searchRef.current?.blur();
+      }
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, []);
+
+  const filteredTools = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase();
+    return tools.filter((tool) => {
+      const matchesCategory = activeCategory === 'all' || tool.category === activeCategory;
+      const matchesFavorite = !favoritesOnly || favorites.includes(tool.id);
+      const searchText = [t(tool.titleKey), t(tool.descKey), ...tool.searchTerms].join(' ').toLocaleLowerCase();
+      const matchesSearch = !query || searchText.includes(query);
+      return matchesCategory && matchesFavorite && matchesSearch;
+    });
+  }, [activeCategory, favorites, favoritesOnly, search, t]);
+
+  const toggleFavorite = (toolId: string) => {
+    setFavorites((current) => current.includes(toolId)
+      ? current.filter((id) => id !== toolId)
+      : [...current, toolId]);
+  };
+
+  const quickTools = ['age-calculator', 'unit-converter', 'discount-calculator']
+    .map((id) => tools.find((tool) => tool.id === id)!)
+    .filter(Boolean);
+
   return (
-    <>
+    <div className="min-h-screen bg-[#f5f7fb] text-slate-900">
       <MetaTags />
       <SEOSchema type="website" />
-      <div className="min-h-screen bg-slate-50">
-        {/* Advertisement Area Top */}
-      <div className="bg-gray-100 border-b border-gray-200 py-2">
-        <div className="container mx-auto px-4 text-center">
-          <div className="bg-white rounded-lg p-4 shadow-sm border-2 border-dashed border-gray-300">
-            <i className="fas fa-ad text-gray-400 text-2xl mb-2"></i>
-            <p className="text-gray-500 text-sm">{t('ads.text')}</p>
-          </div>
-        </div>
-      </div>
 
-      {/* Header */}
-      <header className="bg-white shadow-lg fixed top-0 left-0 right-0 z-50">
-        <div className="container mx-auto px-4 py-6">
-          <div className="flex justify-between items-center">
-            <div className="text-center flex-1">
-              <h1 className="text-4xl font-bold text-slate-800 mb-2 animate-slide-up">
-                <i className="fas fa-calculator text-blue-500 ml-3"></i>
-                {t('site.title')}
-              </h1>
-              <p className="text-slate-600 text-lg">{t('site.description')}</p>
-              <p className="text-blue-600 text-sm font-medium mt-1">{t('site.subtitle')}</p>
-            </div>
-            
-            <div className="flex items-center gap-3">
-              {/* Language Toggle */}
-              <Button
-                onClick={() => setLanguage(language === 'ar' ? 'en' : 'ar')}
-                variant="outline"
-                className="flex items-center gap-2"
-              >
-                <i className="fas fa-language"></i>
-                {t('lang.switch')}
-              </Button>
-            </div>
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+          <a href="#top" className="inline-flex shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 text-white shadow-lg shadow-slate-900/15">
+              <Calculator size={20} strokeWidth={2} />
+            </span>
+            <span>
+              <span className="block text-base font-extrabold tracking-tight text-slate-950">{t('site.brand')}</span>
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Everyday tools</span>
+            </span>
+          </a>
+
+          <nav className="hidden items-center gap-7 md:flex" aria-label={language === 'ar' ? 'التنقل الرئيسي' : 'Main navigation'}>
+            <a href="#tools" className="text-sm font-semibold text-slate-600 transition hover:text-slate-950">{t('nav.tools')}</a>
+            <a href="#about" className="text-sm font-semibold text-slate-600 transition hover:text-slate-950">{t('nav.about')}</a>
+            <a href="#contact" className="text-sm font-semibold text-slate-600 transition hover:text-slate-950">{t('nav.contact')}</a>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" className="rounded-full border-slate-200 bg-white px-3" onClick={() => setLanguage(language === 'ar' ? 'en' : 'ar')}>
+              <Languages size={15} className="me-1.5" />
+              {t('lang.switch')}
+            </Button>
+            <button type="button" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 md:hidden" aria-label={language === 'ar' ? 'فتح القائمة' : 'Open menu'} onClick={() => setMobileMenuOpen((open) => !open)}>
+              {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
+            </button>
           </div>
         </div>
+        {mobileMenuOpen && <nav className="grid gap-1 border-t border-slate-100 bg-white px-4 py-3 md:hidden">
+          {[
+            ['#tools', t('nav.tools')],
+            ['#about', t('nav.about')],
+            ['#contact', t('nav.contact')],
+          ].map(([href, label]) => <a key={href} href={href} onClick={() => setMobileMenuOpen(false)} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">{label}</a>)}
+        </nav>}
       </header>
 
-      {/* Main Content */}
-      <main className="container mx-auto px-4 py-8 pt-32">
-        
-        {/* Tools Grid */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-semibold text-slate-800 mb-6 text-center">{t('tools.select')}</h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {tools.map((tool) => (
-              <ToolCard
-                key={tool.id}
-                tool={tool}
-                onClick={() => setSelectedTool(tool.id)}
-              />
-            ))}
+      <main id="top" className="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6 sm:pt-8 lg:px-8">
+        <section className="hero-panel relative isolate overflow-hidden rounded-[2rem] bg-[#101a32] shadow-2xl shadow-blue-950/10">
+          <div className="hero-glow hero-glow-one" aria-hidden="true" />
+          <div className="hero-glow hero-glow-two" aria-hidden="true" />
+          <div className="relative grid min-h-[380px] items-center gap-8 px-6 py-9 sm:px-10 lg:grid-cols-[1.15fr_.85fr] lg:px-14 lg:py-12">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-blue-100">
+                <Sparkles size={14} className="text-amber-300" /> {t('hero.badge')}
+              </span>
+              <h1 className="mt-5 text-3xl font-black leading-[1.2] tracking-tight text-white sm:text-4xl lg:text-5xl">
+                {t('hero.title')} <span className="hero-highlight">{t('hero.accent')}</span>
+              </h1>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">{t('hero.description')}</p>
+
+              <div className="mt-7 flex items-center gap-2 rounded-2xl border border-white/15 bg-white p-2 shadow-xl shadow-black/10 focus-within:ring-4 focus-within:ring-blue-400/20">
+                <Search size={19} className="ms-2 shrink-0 text-slate-400" aria-hidden="true" />
+                <input
+                  ref={searchRef}
+                  id="tool-search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  onKeyDown={(event) => { if (event.key === 'Escape') setSearch(''); }}
+                  placeholder={t('search.placeholder')}
+                  autoComplete="off"
+                  className="min-w-0 flex-1 border-0 bg-transparent px-2 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400"
+                  aria-label={t('search.placeholder')}
+                />
+                {search ? <button type="button" onClick={() => setSearch('')} aria-label={t('search.clear')} className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"><X size={16} /></button> : <kbd className="hidden rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-semibold text-slate-400 sm:block">⌘ K</kbd>}
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs font-medium text-slate-300">
+                <span className="inline-flex items-center gap-1.5"><span className="text-lg font-black text-white">{tools.length}+</span> {t('hero.stat.tools')}</span>
+                <span className="hidden h-4 w-px bg-white/15 sm:block" />
+                <span className="inline-flex items-center gap-1.5"><Check size={14} className="text-emerald-300" /> {t('hero.stat.free')}</span>
+                <span className="hidden h-4 w-px bg-white/15 sm:block" />
+                <span className="inline-flex items-center gap-1.5"><Languages size={14} className="text-blue-200" /> {language === 'ar' ? 'العربية والإنجليزية' : 'Arabic & English'}</span>
+              </div>
+            </div>
+
+            <div className="relative mx-auto hidden h-[300px] w-full max-w-[410px] lg:block" aria-hidden="true">
+              <div className="absolute inset-7 rounded-full bg-gradient-to-br from-blue-400/30 via-violet-500/20 to-amber-300/20 blur-3xl" />
+              <div className="absolute end-4 top-7 w-64 rotate-[-7deg] rounded-3xl border border-white/15 bg-white/10 p-5 shadow-2xl backdrop-blur-xl">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-200">BMO workspace</span>
+                  <span className="rounded-full bg-emerald-300/15 px-2 py-1 text-[10px] font-bold text-emerald-200">READY</span>
+                </div>
+                <div className="mt-5 flex items-center gap-3 rounded-2xl bg-white p-3 text-slate-900 shadow-lg">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><Calculator size={19} /></span>
+                  <span><span className="block text-xs font-bold">Quick calculation</span><span className="mt-1 block text-[10px] text-slate-500">A clear answer in seconds</span></span>
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {[CalendarDays, Percent, Ruler].map((Icon, index) => <div key={index} className="flex h-16 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white"><Icon size={20} /></div>)}
+                </div>
+              </div>
+              <div className="absolute bottom-3 start-3 flex items-center gap-3 rounded-2xl border border-white/15 bg-white p-3 shadow-2xl">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><Star size={19} fill="currentColor" /></span>
+                <span><span className="block text-xs font-bold text-slate-900">Your favorites</span><span className="mt-1 block text-[10px] text-slate-500">Saved on this device</span></span>
+              </div>
+              <div className="absolute bottom-5 end-0 rounded-2xl border border-white/15 bg-[#182746] p-3 text-white shadow-xl">
+                <div className="flex items-center gap-2"><ShieldCheck size={17} className="text-emerald-300" /><span className="text-xs font-semibold">No sign-up needed</span></div>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* Advertisement Area Middle */}
-        <div className="mb-12">
-          <div className="bg-white rounded-xl shadow-lg p-6 border-2 border-dashed border-gray-300 text-center">
-            <i className="fas fa-ad text-gray-400 text-3xl mb-3"></i>
-            <p className="text-gray-500">منطقة إعلانية وسطى - مساحة 728x90</p>
+        <section id="tools" className="scroll-mt-24 pt-14">
+          <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-blue-700"><span className="h-1.5 w-1.5 rounded-full bg-blue-600" /> {t('site.brand')}</div>
+              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">{t('tools.select')}</h2>
+              <p className="mt-2 text-sm text-slate-500">{t('tools.sectionSubtitle')}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="button" variant={favoritesOnly ? 'default' : 'outline'} size="sm" className="rounded-full" onClick={() => setFavoritesOnly((value) => !value)}>
+                <Star size={15} className="me-1.5" fill={favoritesOnly ? 'currentColor' : 'none'} />
+                {favoritesOnly ? t('tools.showAll') : t('tools.showFavorites')}
+                {favorites.length > 0 && <span className="ms-1 rounded-full bg-white/20 px-1.5 text-[10px]">{favorites.length}</span>}
+              </Button>
+              <span className="rounded-full bg-white px-3 py-2 text-xs font-semibold text-slate-500 ring-1 ring-slate-200">{filteredTools.length} / {tools.length} {t('tools.count')}</span>
+            </div>
           </div>
-        </div>
 
+          <div className="mb-5 flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label={t('tools.select')}>
+            {categories.map((category) => {
+              const active = activeCategory === category;
+              return <button key={category} type="button" role="tab" aria-selected={active} onClick={() => setActiveCategory(category)} className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${active ? 'bg-slate-950 text-white shadow-md' : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-950'}`}>
+                {t(`category.${category}`)}
+              </button>;
+            })}
+          </div>
+
+          {filteredTools.length > 0 ? <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredTools.map((tool) => <ToolCard key={tool.id} tool={tool} onClick={() => setSelectedTool(tool.id)} favorite={favorites.includes(tool.id)} onToggleFavorite={() => toggleFavorite(tool.id)} />)}
+          </div> : <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500"><Search size={22} /></div>
+            <h3 className="mt-4 text-lg font-bold text-slate-900">{t('tools.emptyTitle')}</h3>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">{t('tools.emptyText')}</p>
+            <Button variant="outline" className="mt-5 rounded-full" onClick={() => { setSearch(''); setActiveCategory('all'); setFavoritesOnly(false); }}>{t('tools.reset')}</Button>
+          </div>}
+
+          <aside className="mt-8 flex flex-col items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-300 bg-white/70 px-6 py-5 text-center sm:flex-row sm:text-start" aria-label={t('ads.text')}>
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500"><ArrowDownToLine size={18} /></span>
+              <div><p className="text-sm font-semibold text-slate-700">{t('ads.text')}</p><p className="mt-1 text-xs text-slate-500">{t('ads.slot')}</p></div>
+            </div>
+            <span className="rounded-full bg-slate-100 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">728 × 90</span>
+          </aside>
+        </section>
+
+        <section className="mt-16 grid gap-5 lg:grid-cols-[1.1fr_.9fr]">
+          <div id="about" className="scroll-mt-24 rounded-3xl bg-white p-7 shadow-sm ring-1 ring-slate-200/80 sm:p-9">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"><Sparkles size={20} /></span>
+            <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-950">{t('about.title')}</h2>
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600">{t('about.mostafa.description')}</p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 font-bold text-white">MM</div>
+              <div><p className="font-bold text-slate-900">{t('about.mostafa.name')}</p><p className="mt-0.5 text-xs text-slate-500">{t('about.mostafa.title')}</p></div>
+              <a href="https://mustaf.vercel.app/" target="_blank" rel="noopener noreferrer" className="ms-auto inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">
+                {t('about.mostafa.website')} <ArrowUpRight size={14} />
+              </a>
+            </div>
+          </div>
+
+          <div id="contact" className="scroll-mt-24 rounded-3xl bg-[#111c33] p-7 text-white shadow-lg shadow-slate-900/10 sm:p-9">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-blue-200"><Mail size={20} /></span>
+            <h2 className="mt-5 text-2xl font-extrabold tracking-tight">{t('contact.title')}</h2>
+            <p className="mt-3 text-sm leading-7 text-slate-300">{t('contact.description')}</p>
+            <div className="mt-6 grid gap-3">
+              <a href="mailto:contact@mustaf.vercel.app" className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4 transition hover:bg-white/10">
+                <span><span className="block text-xs font-semibold text-slate-300">{t('contact.email.title')}</span><span className="mt-1 block text-sm font-semibold">contact@mustaf.vercel.app</span></span>
+                <ArrowUpRight size={17} className="text-blue-200" />
+              </a>
+              <a href="https://bemora.vercel.app" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4 transition hover:bg-white/10">
+                <span><span className="block text-xs font-semibold text-slate-300">{t('contact.website.title')}</span><span className="mt-1 block text-sm">{t('contact.website.description')}</span></span>
+                <ArrowUpRight size={17} className="text-blue-200" />
+              </a>
+            </div>
+          </div>
+        </section>
       </main>
 
-      {/* About Section */}
-      <section id="about" className="bg-white py-12 border-t border-gray-200">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl font-bold text-slate-800 mb-6">{t('about.title')}</h2>
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-8 mb-8">
-              <div className="w-32 h-32 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full mx-auto mb-6 flex items-center justify-center">
-                <i className="fas fa-user text-white text-4xl"></i>
-              </div>
-              <h3 className="text-2xl font-semibold text-slate-800 mb-2">{t('about.mostafa.name')}</h3>
-              <p className="text-blue-600 font-medium mb-4">{t('about.mostafa.title')}</p>
-              <p className="text-slate-600 leading-relaxed mb-6">
-                {t('about.mostafa.description')}
-              </p>
-              <div className="flex justify-center space-x-4 space-x-reverse">
-                <a href="https://mustaf.vercel.app/" target="_blank" rel="noopener noreferrer"
-                   className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg transition-colors duration-200 flex items-center">
-                  <i className="fas fa-globe ml-2"></i>
-                  {t('about.mostafa.website')}
-                </a>
-                <a href="#" className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-lg transition-colors duration-200 flex items-center">
-                  <i className="fas fa-tree ml-2"></i>
-                  Linktree
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Contact Section */}
-      <section id="contact" className="bg-slate-800 text-white py-12">
-        <div className="container mx-auto px-4">
-          <div className="max-w-2xl mx-auto text-center">
-            <h2 className="text-3xl font-bold mb-6">{t('contact.title')}</h2>
-            <p className="text-slate-300 mb-8">{t('contact.description')}</p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-slate-700 rounded-lg p-6 hover:bg-slate-600 transition-colors">
-                <i className="fas fa-envelope text-blue-400 text-2xl mb-3"></i>
-                <h3 className="font-semibold mb-2">{t('contact.email.title')}</h3>
-                <p className="text-slate-300 text-sm">contact@mustaf.vercel.app</p>
-              </div>
-              <a href="https://bemora.vercel.app" target="_blank" rel="noopener noreferrer" className="bg-slate-700 rounded-lg p-6 hover:bg-slate-600 transition-colors block">
-                <i className="fas fa-globe text-green-400 text-2xl mb-3"></i>
-                <h3 className="font-semibold mb-2">{t('contact.website.title')}</h3>
-                <p className="text-slate-300 text-sm">{t('contact.website.description')}</p>
-              </a>
-              <div className="bg-slate-700 rounded-lg p-6 hover:bg-slate-600 transition-colors">
-                <i className="fas fa-comments text-purple-400 text-2xl mb-3"></i>
-                <h3 className="font-semibold mb-2">{t('contact.feedback.title')}</h3>
-                <p className="text-slate-300 text-sm">{t('contact.feedback.description')}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-slate-900 text-white py-8">
-        <div className="container mx-auto px-4 text-center">
-          <div className="mb-4">
-            <h3 className="text-xl font-semibold mb-2">{t('footer.title')}</h3>
-            <p className="text-slate-400">{t('footer.subtitle')}</p>
-          </div>
-          <div className="border-t border-slate-700 pt-4">
-            <p className="text-slate-400 text-sm">
-              {t('footer.copyright')} | {t('footer.developed')} 
-              <a href="https://mustaf.vercel.app/" className="text-blue-400 hover:text-blue-300 mr-1">{t('about.mostafa.name')}</a>
-            </p>
-          </div>
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-7 text-center sm:flex-row sm:px-6 sm:text-start lg:px-8">
+          <div><p className="font-extrabold tracking-tight text-slate-900">{t('footer.title')}</p><p className="mt-1 text-xs text-slate-500">{t('footer.subtitle')}</p></div>
+          <p className="text-xs text-slate-500">{t('footer.copyright')} <span className="mx-1 text-slate-300">•</span> {t('footer.developed')} <a href="https://mustaf.vercel.app/" className="font-semibold text-blue-700 hover:underline">{t('about.mostafa.name')}</a></p>
         </div>
       </footer>
 
-      {/* Calculator Modal */}
-      {selectedTool && (
-        <CalculatorModal
-          toolId={selectedTool}
-          onClose={() => setSelectedTool(null)}
-        />
-      )}
+      {selectedTool && <CalculatorModal toolId={selectedTool} onClose={() => setSelectedTool(null)} />}
     </div>
-    </>
   );
 }

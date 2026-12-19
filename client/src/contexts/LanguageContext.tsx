@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 type Language = 'ar' | 'en';
 
@@ -8,155 +8,254 @@ interface LanguageContextType {
   t: (key: string) => string;
 }
 
-const translations = {
+const translations: Record<Language, Record<string, string>> = {
   ar: {
-    // Header
-    'site.title': 'BMO Tools - أدوات حسابية يومية',
-    'site.description': 'مجموعة شاملة من الأدوات الحسابية المجانية للاستخدام اليومي',
-    'site.subtitle': 'أدوات BMO',
-    'tools.select': 'اختر الأداة المناسبة لك',
-    
-    // About Mostafa
-    'about.mostafa.name': 'مصطفى محمد',
-    'about.mostafa.title': 'مطور Full-Stack محترف ومختص في الذكاء الاصطناعي',
-    'about.mostafa.description': 'أقوم بإنشاء حلول رقمية مبتكرة تدفع نجاح الأعمال',
-    'about.mostafa.website': 'موقعي الإلكتروني',
-    'about.mostafa.linkTree': 'شجرة الروابط',
-    
-    // Tools
+    'site.brand': 'BMO Tools',
+    'site.title': 'أدواتك اليومية، في مكان واحد',
+    'site.description': 'حاسبات وأدوات عملية، مع أدوات PDF مجانية تعمل محلياً في المتصفح.',
+    'site.subtitle': 'مجانية • سهلة • بالعربية والإنجليزية',
+    'nav.tools': 'الأدوات',
+    'nav.about': 'من نحن',
+    'nav.contact': 'تواصل معنا',
+    'hero.badge': 'مساحة أدواتك اليومية',
+    'hero.title': 'أنجزها ببساطة،',
+    'hero.accent': 'كل أداة تحتاجها هنا.',
+    'hero.description': 'من الحسابات السريعة إلى النصوص والتواريخ وملفات PDF — أدوات عملية ومجانية للاستخدام اليومي.',
+    'hero.stat.tools': 'أداة مجانية',
+    'hero.stat.free': 'بدون تسجيل',
+    'hero.stat.languages': 'لغتان',
+    'hero.quickTitle': 'ابدأ بالأكثر استخداماً',
+    'search.placeholder': 'ابحث عن أداة أو مهمة…',
+    'search.clear': 'مسح البحث',
+    'tools.select': 'كل الأدوات، جاهزة وقتما تحتاجها',
+    'tools.sectionSubtitle': 'اختر أداة وابدأ فوراً — نتائج واضحة من دون خطوات معقدة.',
+    'tools.open': 'افتح الأداة',
+    'tools.addFavorite': 'أضف إلى المفضلة',
+    'tools.removeFavorite': 'إزالة من المفضلة',
+    'tools.showFavorites': 'المفضلة فقط',
+    'tools.showAll': 'كل الأدوات',
+    'tools.count': 'أداة',
+    'tools.emptyTitle': 'لم نعثر على أداة مطابقة',
+    'tools.emptyText': 'جرّب كلمة مختلفة أو أزل الفلاتر لعرض كل الأدوات.',
+    'tools.reset': 'إعادة ضبط البحث',
+    'tools.genericTitle': 'أداة BMO',
+    'category.all': 'الكل',
+    'category.math': 'حسابات',
+    'category.date': 'تاريخ ووقت',
+    'category.money': 'مال وأعمال',
+    'category.health': 'صحة ولياقة',
+    'category.study': 'دراسة',
+    'category.text': 'نصوص وتصميم',
+    'category.utility': 'أدوات عامة',
+    'category.documents': 'ملفات PDF',
+    'ads.text': 'مساحة إعلانية',
+    'ads.slot': 'تُستخدم هذه المساحة للإعلانات عند تفعيلها.',
+
     'age-calculator.title': 'حاسبة العمر',
-    'age-calculator.desc': 'احسب عمرك بدقة بالسنوات والشهور والأيام',
+    'age-calculator.desc': 'اعرف عمرك بالسنوات والأشهر والأيام.',
     'date-converter.title': 'تحويل التاريخ',
-    'date-converter.desc': 'تحويل بين التاريخ الهجري والميلادي',
-    'bmi-calculator.title': 'حاسبة BMI',
-    'bmi-calculator.desc': 'احسب مؤشر كتلة الجسم والوزن المثالي',
+    'date-converter.desc': 'حوّل بين التقويمين الهجري والميلادي.',
+    'bmi-calculator.title': 'حاسبة مؤشر كتلة الجسم',
+    'bmi-calculator.desc': 'احسب مؤشر كتلة الجسم وفق الطول والوزن.',
     'percentage-calculator.title': 'حاسبة النسبة المئوية',
-    'percentage-calculator.desc': 'احسب النسب المئوية بطرق مختلفة',
+    'percentage-calculator.desc': 'احسب قيمة النسبة أو نسبتها من إجمالي.',
     'random-generator.title': 'مولد الأرقام العشوائية',
-    'random-generator.desc': 'توليد أرقام عشوائية بين رقمين',
-    'countdown-timer.title': 'عداد تنازلي',
-    'countdown-timer.desc': 'عداد تنازلي لأي تاريخ أو وقت',
+    'random-generator.desc': 'ولّد رقماً أو مجموعة أرقام ضمن نطاق تختاره.',
+    'countdown-timer.title': 'العداد التنازلي',
+    'countdown-timer.desc': 'تابع الوقت المتبقي حتى موعدك القادم.',
     'date-difference.title': 'الفرق بين التواريخ',
-    'date-difference.desc': 'احسب الفرق بين تاريخين بالأيام',
+    'date-difference.desc': 'احسب المدة بين تاريخين بالأيام والأسابيع.',
     'tax-calculator.title': 'حاسبة الضريبة',
-    'tax-calculator.desc': 'احسب السعر بعد إضافة الضريبة',
+    'tax-calculator.desc': 'أضف نسبة الضريبة إلى السعر واحسب الإجمالي.',
     'sqrt-calculator.title': 'حاسبة الجذر التربيعي',
-    'sqrt-calculator.desc': 'احسب الجذر التربيعي لأي رقم',
+    'sqrt-calculator.desc': 'احسب الجذر التربيعي لأي قيمة غير سالبة.',
     'gpa-calculator.title': 'حاسبة المعدل التراكمي',
-    'gpa-calculator.desc': 'احسب معدلك التراكمي GPA',
+    'gpa-calculator.desc': 'قدّر معدلك من درجات المواد وساعاتها.',
     'unit-converter.title': 'محول الوحدات',
-    'unit-converter.desc': 'تحويل بين وحدات القياس المختلفة',
+    'unit-converter.desc': 'حوّل وحدات الطول والوزن والحجم والحرارة وغيرها.',
     'password-generator.title': 'مولد كلمات المرور',
-    'password-generator.desc': 'إنشاء كلمات مرور قوية وآمنة',
-    'text-encoder.title': 'مشفر النصوص',
-    'text-encoder.desc': 'تشفير وفك تشفير النصوص بطرق مختلفة',
+    'password-generator.desc': 'أنشئ كلمة مرور بحسب الطول والرموز التي تختارها.',
+    'text-encoder.title': 'أداة ترميز النصوص',
+    'text-encoder.desc': 'حوّل النص بطرق ترميز بسيطة، للاستخدام التعليمي فقط.',
     'color-palette.title': 'منتقي الألوان',
-    'color-palette.desc': 'اختيار الألوان وتحويل بين أنظمة الألوان',
-    
-    // Sections
-    'about.title': 'من نحن',
-    'contact.title': 'اتصل بنا',
-    'contact.description': 'هل لديك اقتراح لأداة جديدة أو تحسين؟ نحن نحب سماع آرائكم!',
-    'contact.email.title': 'البريد الإلكتروني',
-    'contact.website.title': 'موقع بيمورا',
-    'contact.website.description': 'زيارة موقعي الشخصي',
-    'contact.feedback.title': 'الملاحظات',
-    'contact.feedback.description': 'شاركنا تجربتك واقتراحاتك',
-    'footer.title': 'أدوات حسابية يومية',
-    'footer.subtitle': 'أدوات مجانية ومفيدة للجميع',
-    'footer.copyright': '© 2024 جميع الحقوق محفوظة',
-    'footer.developed': 'تم التطوير بواسطة',
-    'ads.text': 'منطقة إعلانية - يمكن وضع Google AdSense هنا',
-    
-    // Language toggle
+    'color-palette.desc': 'اختر لوناً واعرض رمزه بصيغ مختلفة.',
+    'discount-calculator.title': 'حاسبة الخصم',
+    'discount-calculator.desc': 'اعرف السعر النهائي ومقدار ما توفره في التخفيضات.',
+    'tip-calculator.title': 'حاسبة الإكرامية وتقسيم الفاتورة',
+    'tip-calculator.desc': 'احسب الإكرامية ووزّع الإجمالي على المجموعة.',
+    'loan-calculator.title': 'حاسبة القسط الشهري',
+    'loan-calculator.desc': 'قدّر القسط الشهري وإجمالي الفائدة على قرض.',
+    'compound-interest.title': 'حاسبة نمو الادخار',
+    'compound-interest.desc': 'قدّر أثر الإضافات الشهرية والعائد المركب بمرور الوقت.',
+    'salary-calculator.title': 'حاسبة الأجر',
+    'salary-calculator.desc': 'حوّل الأجر بالساعة إلى تقديرات أسبوعية وشهرية وسنوية.',
+    'text-counter.title': 'عداد الكلمات والنصوص',
+    'text-counter.desc': 'اعرف عدد الكلمات والحروف ووقت القراءة مباشرة.',
+    'case-converter.title': 'تنسيق حالة الأحرف',
+    'case-converter.desc': 'حوّل النص الإنجليزي إلى أحرف كبيرة أو صغيرة أو عنوان.',
+    'average-calculator.title': 'حاسبة المتوسط والإحصاءات',
+    'average-calculator.desc': 'احسب المتوسط والوسيط والمجموع والمدى لقائمة أرقام.',
+    'date-calculator.title': 'حاسبة إضافة أو طرح مدة',
+    'date-calculator.desc': 'أضف أياماً أو أسابيع أو أشهراً إلى تاريخ أو اطرحها منه.',
+    'percentage-change.title': 'حاسبة نسبة التغير',
+    'percentage-change.desc': 'قارن قيمتين واعرف مقدار الزيادة أو الانخفاض.',
+    'pdf-toolkit.title': 'أدوات PDF مجانية',
+    'pdf-toolkit.desc': 'ادمج الملفات، رتّب أو احذف الصفحات، دوّرها، وحوّل الصور إلى PDF محلياً.',
+    'pdf-toolkit.loading': 'جارٍ تحميل أدوات PDF…',
+
+    'about.title': 'أدوات بسيطة، لوقت أكثر قيمة',
+    'about.mostafa.name': 'مصطفى محمد',
+    'about.mostafa.title': 'مطور Full-Stack ومهتم بالذكاء الاصطناعي',
+    'about.mostafa.description': 'أبني أدوات رقمية عملية تجعل المهام اليومية أوضح وأسهل.',
+    'about.mostafa.website': 'الموقع الشخصي',
+    'about.mostafa.linkTree': 'شجرة الروابط',
+    'contact.title': 'لديك فكرة لأداة جديدة؟',
+    'contact.description': 'يسعدنا استقبال اقتراحاتك وملاحظاتك لتطوير أدوات BMO.',
+    'contact.email.title': 'راسلنا',
+    'contact.website.title': 'الموقع الشخصي',
+    'contact.website.description': 'اطّلع على المزيد من أعمال المطور.',
+    'contact.feedback.title': 'اقتراح أو ملاحظة',
+    'contact.feedback.description': 'أرسل لنا ما الذي يمكن تحسينه.',
+    'footer.title': 'BMO Tools',
+    'footer.subtitle': 'أدوات مجانية للحساب والنصوص والتواريخ وملفات PDF — في مكان واحد.',
+    'footer.copyright': '© 2026 جميع الحقوق محفوظة',
+    'footer.developed': 'صُنع بواسطة',
     'lang.switch': 'English',
   },
   en: {
-    // Header
-    'site.title': 'BMO Tools - Daily Calculator Tools',
-    'site.description': 'A comprehensive collection of free calculator tools for daily use',
-    'site.subtitle': 'BMO Tools',
-    'tools.select': 'Choose the right tool for you',
-    
-    // About Mostafa
-    'about.mostafa.name': 'Mostafa Mohamed',
-    'about.mostafa.title': 'Professional Full-Stack Developer & AI Specialist',
-    'about.mostafa.description': 'Creating innovative digital solutions that drive business success',
-    'about.mostafa.website': 'My Website',
-    'about.mostafa.linkTree': 'Link Tree',
-    
-    // Tools
+    'site.brand': 'BMO Tools',
+    'site.title': 'Your everyday toolkit, all in one place',
+    'site.description': 'Practical calculators and tools, with free PDF utilities that run locally in your browser.',
+    'site.subtitle': 'Free to use • Simple • Arabic and English',
+    'nav.tools': 'Tools',
+    'nav.about': 'About',
+    'nav.contact': 'Contact',
+    'hero.badge': 'Your everyday toolkit',
+    'hero.title': 'Get it done simply,',
+    'hero.accent': 'with the tools you need.',
+    'hero.description': 'From quick calculations to text, dates, and PDFs — practical, direct, free tools for everyday use.',
+    'hero.stat.tools': 'free tools',
+    'hero.stat.free': 'No sign-up',
+    'hero.stat.languages': 'Languages',
+    'hero.quickTitle': 'Start with a popular tool',
+    'search.placeholder': 'Search for a tool or task…',
+    'search.clear': 'Clear search',
+    'tools.select': 'All your tools, ready when you are',
+    'tools.sectionSubtitle': 'Pick a tool and get started — clear results without extra steps.',
+    'tools.open': 'Open tool',
+    'tools.addFavorite': 'Add to favorites',
+    'tools.removeFavorite': 'Remove from favorites',
+    'tools.showFavorites': 'Favorites only',
+    'tools.showAll': 'All tools',
+    'tools.count': 'tools',
+    'tools.emptyTitle': 'No matching tools found',
+    'tools.emptyText': 'Try a different search or clear the filters to see every tool.',
+    'tools.reset': 'Reset search',
+    'tools.genericTitle': 'BMO tool',
+    'category.all': 'All',
+    'category.math': 'Calculators',
+    'category.date': 'Date & time',
+    'category.money': 'Money',
+    'category.health': 'Health',
+    'category.study': 'Study',
+    'category.text': 'Text & design',
+    'category.utility': 'Utilities',
+    'category.documents': 'PDF tools',
+    'ads.text': 'Advertisement space',
+    'ads.slot': 'Reserved for ads when enabled.',
+
     'age-calculator.title': 'Age Calculator',
-    'age-calculator.desc': 'Calculate your age accurately in years, months, and days',
+    'age-calculator.desc': 'Find your age in years, months, and days.',
     'date-converter.title': 'Date Converter',
-    'date-converter.desc': 'Convert between Hijri and Gregorian dates',
+    'date-converter.desc': 'Convert between Hijri and Gregorian calendars.',
     'bmi-calculator.title': 'BMI Calculator',
-    'bmi-calculator.desc': 'Calculate body mass index and ideal weight',
+    'bmi-calculator.desc': 'Calculate body mass index from height and weight.',
     'percentage-calculator.title': 'Percentage Calculator',
-    'percentage-calculator.desc': 'Calculate percentages in different ways',
+    'percentage-calculator.desc': 'Calculate a percentage or its share of a total.',
     'random-generator.title': 'Random Number Generator',
-    'random-generator.desc': 'Generate random numbers between two values',
+    'random-generator.desc': 'Generate one or more random numbers in your chosen range.',
     'countdown-timer.title': 'Countdown Timer',
-    'countdown-timer.desc': 'Countdown timer for any date or time',
+    'countdown-timer.desc': 'Track the time remaining until an upcoming date.',
     'date-difference.title': 'Date Difference',
-    'date-difference.desc': 'Calculate the difference between two dates in days',
+    'date-difference.desc': 'Measure the time between two dates in days and weeks.',
     'tax-calculator.title': 'Tax Calculator',
-    'tax-calculator.desc': 'Calculate price after adding tax',
+    'tax-calculator.desc': 'Add a tax rate to a price and calculate the total.',
     'sqrt-calculator.title': 'Square Root Calculator',
-    'sqrt-calculator.desc': 'Calculate the square root of any number',
+    'sqrt-calculator.desc': 'Find the square root of any non-negative value.',
     'gpa-calculator.title': 'GPA Calculator',
-    'gpa-calculator.desc': 'Calculate your cumulative GPA',
+    'gpa-calculator.desc': 'Estimate your GPA using course grades and credits.',
     'unit-converter.title': 'Unit Converter',
-    'unit-converter.desc': 'Convert between different units of measurement',
+    'unit-converter.desc': 'Convert length, weight, volume, temperature, and more.',
     'password-generator.title': 'Password Generator',
-    'password-generator.desc': 'Generate strong and secure passwords',
-    'text-encoder.title': 'Text Encoder',
-    'text-encoder.desc': 'Encrypt and decrypt text using various methods',
+    'password-generator.desc': 'Create a password with the length and character types you choose.',
+    'text-encoder.title': 'Text Encoding Tool',
+    'text-encoder.desc': 'Transform text with simple encoding methods for learning and play.',
     'color-palette.title': 'Color Picker',
-    'color-palette.desc': 'Pick colors and convert between color systems',
-    
-    // Sections
-    'about.title': 'About Us',
-    'contact.title': 'Contact Us',
-    'contact.description': 'Do you have a suggestion for a new tool or improvement? We love hearing from you!',
-    'contact.email.title': 'Email',
-    'contact.website.title': 'Bemora Website',
-    'contact.website.description': 'Visit my personal website',
-    'contact.feedback.title': 'Feedback',
-    'contact.feedback.description': 'Share your experience and suggestions',
-    'footer.title': 'Daily Calculator Tools',
-    'footer.subtitle': 'Free and useful tools for everyone',
-    'footer.copyright': '© 2024 All rights reserved',
-    'footer.developed': 'Developed by',
-    'ads.text': 'Advertisement Area - Google AdSense can be placed here',
-    
-    // Language toggle
+    'color-palette.desc': 'Choose a color and view its codes in different formats.',
+    'discount-calculator.title': 'Discount Calculator',
+    'discount-calculator.desc': 'See the final price and your savings on a sale.',
+    'tip-calculator.title': 'Tip & Bill Split Calculator',
+    'tip-calculator.desc': 'Calculate a tip and split the total across a group.',
+    'loan-calculator.title': 'Loan Payment Calculator',
+    'loan-calculator.desc': 'Estimate monthly payments and total interest for a loan.',
+    'compound-interest.title': 'Savings Growth Calculator',
+    'compound-interest.desc': 'Estimate how regular contributions and compounding add up over time.',
+    'salary-calculator.title': 'Pay Calculator',
+    'salary-calculator.desc': 'Convert hourly pay into weekly, monthly, and yearly estimates.',
+    'text-counter.title': 'Word & Text Counter',
+    'text-counter.desc': 'See word, character, and reading-time counts as you type.',
+    'case-converter.title': 'Text Case Converter',
+    'case-converter.desc': 'Transform English text into upper, lower, or title case.',
+    'average-calculator.title': 'Average & Statistics Calculator',
+    'average-calculator.desc': 'Find the mean, median, sum, and range for a list of numbers.',
+    'date-calculator.title': 'Date Add / Subtract Calculator',
+    'date-calculator.desc': 'Add or subtract days, weeks, months, or years from a date.',
+    'percentage-change.title': 'Percentage Change Calculator',
+    'percentage-change.desc': 'Compare two values and see the size and direction of change.',
+    'pdf-toolkit.title': 'Free PDF Toolkit',
+    'pdf-toolkit.desc': 'Merge files, organize or remove pages, rotate them, and convert images to PDF locally.',
+    'pdf-toolkit.loading': 'Loading the PDF toolkit…',
+
+    'about.title': 'Simple tools. More time for what matters.',
+    'about.mostafa.name': 'Mostafa Mohamed',
+    'about.mostafa.title': 'Full-Stack Developer & AI Enthusiast',
+    'about.mostafa.description': 'I build practical digital tools that make everyday tasks clearer and easier.',
+    'about.mostafa.website': 'Personal website',
+    'about.mostafa.linkTree': 'Link tree',
+    'contact.title': 'Have an idea for a new tool?',
+    'contact.description': 'We welcome your ideas and feedback to help make BMO Tools better.',
+    'contact.email.title': 'Email us',
+    'contact.website.title': 'Personal website',
+    'contact.website.description': 'Explore more work from the developer.',
+    'contact.feedback.title': 'Suggestion or feedback',
+    'contact.feedback.description': 'Tell us what could be improved.',
+    'footer.title': 'BMO Tools',
+    'footer.subtitle': 'Free tools for calculations, text, dates, and PDF files — all in one place.',
+    'footer.copyright': '© 2026 All rights reserved',
+    'footer.developed': 'Made by',
     'lang.switch': 'العربية',
-  }
+  },
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Language>('ar');
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [language, setLanguageState] = useState<Language>(() => {
+    if (typeof window === 'undefined') return 'ar';
+    return window.localStorage.getItem('bmo-language') === 'en' ? 'en' : 'ar';
+  });
 
-  const t = (key: string): string => {
-    return (translations[language] as any)[key] || key;
-  };
+  useEffect(() => {
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = language;
+    window.localStorage.setItem('bmo-language', language);
+  }, [language]);
 
-  const contextValue = {
-    language,
-    setLanguage: (lang: Language) => {
-      setLanguage(lang);
-      // Update document direction
-      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      document.documentElement.lang = lang;
-    },
-    t,
-  };
+  const t = (key: string) => translations[language][key] ?? key;
+  const setLanguage = (nextLanguage: Language) => setLanguageState(nextLanguage);
 
   return (
-    <LanguageContext.Provider value={contextValue}>
+    <LanguageContext.Provider value={{ language, setLanguage, t }}>
       {children}
     </LanguageContext.Provider>
   );
@@ -164,8 +263,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
 export function useLanguage() {
   const context = useContext(LanguageContext);
-  if (context === undefined) {
-    throw new Error('useLanguage must be used within a LanguageProvider');
-  }
+  if (!context) throw new Error('useLanguage must be used within a LanguageProvider');
   return context;
 }

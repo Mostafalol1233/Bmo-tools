@@ -14,29 +14,29 @@ export default function MetaTags({
   title,
   description,
   keywords,
-  image = '/generated-icon.png',
+  image,
   url = '/',
   type = 'website'
 }: MetaTagsProps) {
   const { language } = useLanguage();
 
-  const baseUrl = 'https://bemora.vercel.app';
+  const baseUrl = 'https://bmo-tools.vercel.app';
   const fullUrl = `${baseUrl}${url}`;
-  const fullImageUrl = image.startsWith('http') ? image : `${baseUrl}${image}`;
+  const fullImageUrl = image ? (image.startsWith('http') ? image : `${baseUrl}${image}`) : '';
 
   const defaultTitle = language === 'ar' 
     ? 'BMO Tools - أدوات حسابية يومية مجانية'
     : 'BMO Tools - Daily Calculator Tools';
 
   const defaultDescription = language === 'ar'
-    ? 'أدوات BMO - مجموعة شاملة من الحاسبات والأدوات المجانية. حاسبة العمر، BMI، تشفير BMO، محول الوحدات وأكثر من 10 أدوات احترافية بواسطة مصطفى محمد.'
-    : 'BMO Tools - Comprehensive collection of free calculators and tools. Age calculator, BMI, BMO encryption, unit converter and more than 10 professional tools by Mostafa Mohamed.';
+    ? 'أدوات BMO المجانية: حاسبات يومية، محول وحدات، أدوات نصوص، وأدوات PDF لمعالجة الملفات محلياً في المتصفح.'
+    : 'Free BMO Tools: everyday calculators, a unit converter, text utilities, and browser-based PDF tools that process files on your device.';
 
   const finalTitle = title || defaultTitle;
   const finalDescription = description || defaultDescription;
   const finalKeywords = keywords || (language === 'ar' 
-    ? 'BMO Tools, مصطفى محمد, أدوات حسابية, تحويل وحدات, حساب العمر, BMI, مولد كلمات مرور, تشفير BMO, حاسبة ضريبة, جذر تربيعي, GPA'
-    : 'BMO Tools, Mostafa Mohamed, calculation tools, unit converter, age calculator, BMI, password generator, BMO encryption, tax calculator, square root, GPA');
+    ? 'BMO Tools, أدوات مجانية, حاسبات, تحويل وحدات, حساب العمر, BMI, مولد كلمات مرور, حاسبة ضريبة, PDF, دمج PDF, تدوير صفحات'
+    : 'BMO Tools, free calculators, unit converter, age calculator, BMI, password generator, tax calculator, PDF merge, PDF page tools');
 
   useEffect(() => {
     // Update document title
@@ -70,15 +70,23 @@ export default function MetaTags({
     updateMetaTag('og:description', finalDescription, true);
     updateMetaTag('og:type', type, true);
     updateMetaTag('og:url', fullUrl, true);
-    updateMetaTag('og:image', fullImageUrl, true);
+    if (fullImageUrl) {
+      updateMetaTag('og:image', fullImageUrl, true);
+    } else {
+      document.querySelector('meta[property="og:image"]')?.remove();
+    }
     updateMetaTag('og:locale', language === 'ar' ? 'ar_AR' : 'en_US', true);
     updateMetaTag('og:site_name', language === 'ar' ? 'أدوات BMO' : 'BMO Tools', true);
 
     // Twitter Card tags
-    updateMetaTag('twitter:card', 'summary_large_image');
+    updateMetaTag('twitter:card', fullImageUrl ? 'summary_large_image' : 'summary');
     updateMetaTag('twitter:title', finalTitle);
     updateMetaTag('twitter:description', finalDescription);
-    updateMetaTag('twitter:image', fullImageUrl);
+    if (fullImageUrl) {
+      updateMetaTag('twitter:image', fullImageUrl);
+    } else {
+      document.querySelector('meta[name="twitter:image"]')?.remove();
+    }
 
     // Update canonical link
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement;

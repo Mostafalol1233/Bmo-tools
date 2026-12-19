@@ -1,50 +1,88 @@
-import { useLanguage } from "@/contexts/LanguageContext";
+import { Star, ArrowUpRight, type LucideIcon } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext';
 
-interface Tool {
+export interface ToolItem {
   id: string;
   titleKey: string;
   descKey: string;
-  icon: string;
+  icon: LucideIcon;
   color: string;
+  category: string;
+  searchTerms: string[];
 }
 
 interface ToolCardProps {
-  tool: Tool;
+  tool: ToolItem;
   onClick: () => void;
+  favorite: boolean;
+  onToggleFavorite: () => void;
 }
 
-const colorClasses = {
-  blue: "bg-blue-100 hover:bg-blue-200 text-blue-600",
-  emerald: "bg-emerald-100 hover:bg-emerald-200 text-emerald-600",
-  amber: "bg-amber-100 hover:bg-amber-200 text-amber-600",
-  purple: "bg-purple-100 hover:bg-purple-200 text-purple-600",
-  red: "bg-red-100 hover:bg-red-200 text-red-600",
-  indigo: "bg-indigo-100 hover:bg-indigo-200 text-indigo-600",
-  teal: "bg-teal-100 hover:bg-teal-200 text-teal-600",
-  green: "bg-green-100 hover:bg-green-200 text-green-600",
-  orange: "bg-orange-100 hover:bg-orange-200 text-orange-600",
-  pink: "bg-pink-100 hover:bg-pink-200 text-pink-600",
-  cyan: "bg-cyan-100 hover:bg-cyan-200 text-cyan-600",
-  gray: "bg-gray-100 hover:bg-gray-200 text-gray-600",
-  violet: "bg-violet-100 hover:bg-violet-200 text-violet-600",
-  rose: "bg-rose-100 hover:bg-rose-200 text-rose-600",
+const colorClasses: Record<string, string> = {
+  sky: 'bg-sky-50 text-sky-700 ring-sky-100 group-hover:bg-sky-100',
+  emerald: 'bg-emerald-50 text-emerald-700 ring-emerald-100 group-hover:bg-emerald-100',
+  amber: 'bg-amber-50 text-amber-700 ring-amber-100 group-hover:bg-amber-100',
+  violet: 'bg-violet-50 text-violet-700 ring-violet-100 group-hover:bg-violet-100',
+  rose: 'bg-rose-50 text-rose-700 ring-rose-100 group-hover:bg-rose-100',
+  indigo: 'bg-indigo-50 text-indigo-700 ring-indigo-100 group-hover:bg-indigo-100',
+  teal: 'bg-teal-50 text-teal-700 ring-teal-100 group-hover:bg-teal-100',
+  blue: 'bg-blue-50 text-blue-700 ring-blue-100 group-hover:bg-blue-100',
+  orange: 'bg-orange-50 text-orange-700 ring-orange-100 group-hover:bg-orange-100',
+  pink: 'bg-pink-50 text-pink-700 ring-pink-100 group-hover:bg-pink-100',
+  cyan: 'bg-cyan-50 text-cyan-700 ring-cyan-100 group-hover:bg-cyan-100',
+  slate: 'bg-slate-100 text-slate-700 ring-slate-200 group-hover:bg-slate-200',
+  green: 'bg-green-50 text-green-700 ring-green-100 group-hover:bg-green-100',
 };
 
-export default function ToolCard({ tool, onClick }: ToolCardProps) {
+const categoryClasses: Record<string, string> = {
+  math: 'bg-blue-50 text-blue-700',
+  date: 'bg-violet-50 text-violet-700',
+  money: 'bg-emerald-50 text-emerald-700',
+  health: 'bg-rose-50 text-rose-700',
+  study: 'bg-amber-50 text-amber-700',
+  text: 'bg-indigo-50 text-indigo-700',
+  documents: 'bg-rose-50 text-rose-700',
+  utility: 'bg-slate-100 text-slate-700',
+};
+
+export default function ToolCard({ tool, onClick, favorite, onToggleFavorite }: ToolCardProps) {
   const { t } = useLanguage();
-  
+  const Icon = tool.icon;
+
   return (
-    <div 
-      className="tool-card bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer animate-fade-in"
-      onClick={onClick}
-    >
-      <div className="p-6 text-center">
-        <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 transition-colors ${colorClasses[tool.color as keyof typeof colorClasses]}`}>
-          <i className={`${tool.icon} text-2xl`}></i>
+    <article className="group relative h-full">
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex h-full min-h-[220px] w-full flex-col items-start rounded-2xl border border-slate-200/80 bg-white p-5 text-start shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+      >
+        <div className="mb-5 flex w-full items-start justify-between gap-3 pe-10">
+          <span className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ring-1 transition-colors ${colorClasses[tool.color] || colorClasses.sky}`}>
+            <Icon size={22} strokeWidth={1.9} aria-hidden="true" />
+          </span>
+          <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${categoryClasses[tool.category] || categoryClasses.utility}`}>
+            {t(`category.${tool.category}`)}
+          </span>
         </div>
-        <h3 className="text-lg font-semibold text-slate-800 mb-2">{t(tool.titleKey)}</h3>
-        <p className="text-slate-600 text-sm">{t(tool.descKey)}</p>
-      </div>
-    </div>
+        <h3 className="mb-2 text-base font-bold tracking-tight text-slate-900">{t(tool.titleKey)}</h3>
+        <p className="mb-5 line-clamp-2 text-sm leading-6 text-slate-500">{t(tool.descKey)}</p>
+        <span className="mt-auto inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700">
+          {t('tools.open')}
+          <ArrowUpRight size={14} aria-hidden="true" />
+        </span>
+      </button>
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation();
+          onToggleFavorite();
+        }}
+        aria-label={favorite ? t('tools.removeFavorite') : t('tools.addFavorite')}
+        aria-pressed={favorite}
+        className="absolute end-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-400 shadow-sm transition hover:border-amber-200 hover:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+      >
+        <Star size={16} fill={favorite ? 'currentColor' : 'none'} className={favorite ? 'text-amber-500' : ''} aria-hidden="true" />
+      </button>
+    </article>
   );
 }
