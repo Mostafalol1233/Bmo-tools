@@ -45,6 +45,7 @@ import SEOSchema from '@/components/seo-schema';
 import MetaTags from '@/components/meta-tags';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
+import { additionalTools } from '@/lib/additional-tool-catalog';
 
 const tools: ToolItem[] = [
   { id: 'age-calculator', titleKey: 'age-calculator.title', descKey: 'age-calculator.desc', icon: CalendarDays, color: 'sky', category: 'date', searchTerms: ['age', 'birthday', 'ميلاد', 'عمر'] },
@@ -72,9 +73,10 @@ const tools: ToolItem[] = [
   { id: 'date-calculator', titleKey: 'date-calculator.title', descKey: 'date-calculator.desc', icon: CalendarPlus, color: 'orange', category: 'date', searchTerms: ['add days', 'subtract months', 'تاريخ', 'إضافة أيام'] },
   { id: 'percentage-change', titleKey: 'percentage-change.title', descKey: 'percentage-change.desc', icon: Activity, color: 'cyan', category: 'math', searchTerms: ['percent increase', 'growth rate', 'تغير', 'زيادة', 'انخفاض'] },
   { id: 'pdf-toolkit', titleKey: 'pdf-toolkit.title', descKey: 'pdf-toolkit.desc', icon: FileText, color: 'rose', category: 'documents', searchTerms: ['pdf', 'merge', 'split', 'rotate', 'pages', 'images', 'document', 'دمج', 'تقسيم', 'تدوير', 'صور'] },
+  ...additionalTools,
 ];
 
-const categories = ['all', 'math', 'date', 'money', 'health', 'study', 'text', 'utility', 'documents'] as const;
+const categories = ['all', 'ai', 'developer', 'productivity', 'media', 'math', 'date', 'money', 'health', 'study', 'text', 'utility', 'documents'] as const;
 const favoriteStorageKey = 'bmo-favorite-tools';
 
 function loadFavorites(): string[] {
@@ -89,7 +91,7 @@ function loadFavorites(): string[] {
 
 export default function Home() {
   const [selectedTool, setSelectedTool] = useState<string | null>(null);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('q') || '');
   const [activeCategory, setActiveCategory] = useState<(typeof categories)[number]>('all');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
@@ -210,7 +212,7 @@ export default function Home() {
               </div>
 
               <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs font-medium text-slate-300">
-                <span className="inline-flex items-center gap-1.5"><span className="text-lg font-black text-white">{tools.length}+</span> {t('hero.stat.tools')}</span>
+                <span className="inline-flex items-center gap-1.5"><span className="text-lg font-black text-white">{tools.length}</span> {t('hero.stat.tools')}</span>
                 <span className="hidden h-4 w-px bg-white/15 sm:block" />
                 <span className="inline-flex items-center gap-1.5"><Check size={14} className="text-emerald-300" /> {t('hero.stat.free')}</span>
                 <span className="hidden h-4 w-px bg-white/15 sm:block" />

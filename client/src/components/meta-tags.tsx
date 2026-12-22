@@ -25,18 +25,18 @@ export default function MetaTags({
   const fullImageUrl = image ? (image.startsWith('http') ? image : `${baseUrl}${image}`) : '';
 
   const defaultTitle = language === 'ar' 
-    ? 'BMO Tools - أدوات حسابية يومية مجانية'
-    : 'BMO Tools - Daily Calculator Tools';
+    ? 'BMO Tools - أدوات الذكاء الاصطناعي والمطورين المجانية'
+    : 'BMO Tools - Free AI and Developer Tools';
 
   const defaultDescription = language === 'ar'
-    ? 'أدوات BMO المجانية: حاسبات يومية، محول وحدات، أدوات نصوص، وأدوات PDF لمعالجة الملفات محلياً في المتصفح.'
-    : 'Free BMO Tools: everyday calculators, a unit converter, text utilities, and browser-based PDF tools that process files on your device.';
+    ? '100 أداة مجانية للذكاء الاصطناعي والمطورين، مع أدوات النصوص والصور وملفات PDF والحسابات بالعربية والإنجليزية.'
+    : '100 free tools for AI and agent developers, plus text, image, PDF and calculator utilities in Arabic and English.';
 
   const finalTitle = title || defaultTitle;
   const finalDescription = description || defaultDescription;
   const finalKeywords = keywords || (language === 'ar' 
-    ? 'BMO Tools, أدوات مجانية, حاسبات, تحويل وحدات, حساب العمر, BMI, مولد كلمات مرور, حاسبة ضريبة, PDF, دمج PDF, تدوير صفحات'
-    : 'BMO Tools, free calculators, unit converter, age calculator, BMI, password generator, tax calculator, PDF merge, PDF page tools');
+    ? 'BMO Tools, أدوات ذكاء اصطناعي, أدوات مطورين, مطالبات, JSON, MCP, أدوات مجانية, صور, PDF'
+    : 'BMO Tools, free AI tools, developer tools, agent tools, prompt, JSON, MCP, image tools, PDF');
 
   useEffect(() => {
     // Update document title

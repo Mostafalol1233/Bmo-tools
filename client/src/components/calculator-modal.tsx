@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent } from "@/components/ui/card";
 import ExtraToolContent from "@/components/extra-tool-content";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { additionalTools } from "@/lib/additional-tool-catalog";
 import { 
   calculateAge, 
   convertDate, 
@@ -27,6 +28,14 @@ import {
 } from "@/lib/calculations";
 
 const PdfToolkit = lazy(() => import("@/components/pdf-toolkit"));
+const AdditionalToolContent = lazy(() => import("@/components/additional-tool-content"));
+const SpecialToolContent = lazy(() => import("@/components/special-tool-content"));
+const additionalToolIds = new Set(additionalTools.map((tool) => tool.id));
+const specialToolIds = new Set([
+  "pomodoro-timer", "stopwatch", "typing-speed-test", "regex-tester",
+  "image-resizer", "image-compressor", "image-format-converter", "image-color-sampler",
+  "image-palette-extractor", "favicon-maker", "image-metadata-cleaner", "image-data-url-builder",
+]);
 
 interface CalculatorModalProps {
   toolId: string;
@@ -344,6 +353,14 @@ export default function CalculatorModal({ toolId, onClose }: CalculatorModalProp
   const renderCalculator = () => {
     if (toolId === "pdf-toolkit") {
       return <Suspense fallback={<div role="status" className="py-8 text-center text-sm text-slate-500">{t('pdf-toolkit.loading')}</div>}><PdfToolkit /></Suspense>;
+    }
+
+    if (specialToolIds.has(toolId)) {
+      return <Suspense fallback={<div role="status" className="py-8 text-center text-sm text-slate-500">{t('tools.loading')}</div>}><SpecialToolContent toolId={toolId} /></Suspense>;
+    }
+
+    if (additionalToolIds.has(toolId)) {
+      return <Suspense fallback={<div role="status" className="py-8 text-center text-sm text-slate-500">{t('tools.loading')}</div>}><AdditionalToolContent toolId={toolId} /></Suspense>;
     }
 
     if (extraToolIds.has(toolId)) {
@@ -1276,7 +1293,7 @@ export default function CalculatorModal({ toolId, onClose }: CalculatorModalProp
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className={`max-h-[90vh] overflow-y-auto ${toolId === 'pdf-toolkit' ? 'max-w-3xl' : 'max-w-md'}`}>
+      <DialogContent className={`max-h-[90vh] overflow-y-auto ${toolId === 'pdf-toolkit' || additionalToolIds.has(toolId) ? 'max-w-3xl' : 'max-w-md'}`}>
         <DialogHeader>
           <DialogTitle>{getToolTitle()}</DialogTitle>
           <DialogDescription>{t(`${toolId}.desc`)}</DialogDescription>

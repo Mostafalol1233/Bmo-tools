@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { additionalToolTranslations } from '@/lib/additional-tool-translations';
 
 type Language = 'ar' | 'en';
 
@@ -20,7 +21,7 @@ const translations: Record<Language, Record<string, string>> = {
     'hero.badge': 'مساحة أدواتك اليومية',
     'hero.title': 'أنجزها ببساطة،',
     'hero.accent': 'كل أداة تحتاجها هنا.',
-    'hero.description': 'من الحسابات السريعة إلى النصوص والتواريخ وملفات PDF — أدوات عملية ومجانية للاستخدام اليومي.',
+    'hero.description': 'أدوات مجانية للذكاء الاصطناعي والمطورين، إلى جانب النصوص والصور والحسابات وملفات PDF — بالعربية والإنجليزية.',
     'hero.stat.tools': 'أداة مجانية',
     'hero.stat.free': 'بدون تسجيل',
     'hero.stat.languages': 'لغتان',
@@ -39,6 +40,7 @@ const translations: Record<Language, Record<string, string>> = {
     'tools.emptyText': 'جرّب كلمة مختلفة أو أزل الفلاتر لعرض كل الأدوات.',
     'tools.reset': 'إعادة ضبط البحث',
     'tools.genericTitle': 'أداة BMO',
+    'tools.loading': 'جارٍ تحميل الأداة…',
     'category.all': 'الكل',
     'category.math': 'حسابات',
     'category.date': 'تاريخ ووقت',
@@ -48,6 +50,10 @@ const translations: Record<Language, Record<string, string>> = {
     'category.text': 'نصوص وتصميم',
     'category.utility': 'أدوات عامة',
     'category.documents': 'ملفات PDF',
+    'category.ai': 'الذكاء الاصطناعي',
+    'category.developer': 'المطور',
+    'category.productivity': 'الإنتاجية',
+    'category.media': 'الوسائط',
     'ads.text': 'مساحة إعلانية',
     'ads.slot': 'تُستخدم هذه المساحة للإعلانات عند تفعيلها.',
 
@@ -117,7 +123,7 @@ const translations: Record<Language, Record<string, string>> = {
     'contact.feedback.title': 'اقتراح أو ملاحظة',
     'contact.feedback.description': 'أرسل لنا ما الذي يمكن تحسينه.',
     'footer.title': 'BMO Tools',
-    'footer.subtitle': 'أدوات مجانية للحساب والنصوص والتواريخ وملفات PDF — في مكان واحد.',
+    'footer.subtitle': 'أدوات مجانية للذكاء الاصطناعي والمطورين والنصوص والصور وملفات PDF — في مكان واحد.',
     'footer.copyright': '© 2026 جميع الحقوق محفوظة',
     'footer.developed': 'صُنع بواسطة',
     'lang.switch': 'English',
@@ -133,7 +139,7 @@ const translations: Record<Language, Record<string, string>> = {
     'hero.badge': 'Your everyday toolkit',
     'hero.title': 'Get it done simply,',
     'hero.accent': 'with the tools you need.',
-    'hero.description': 'From quick calculations to text, dates, and PDFs — practical, direct, free tools for everyday use.',
+    'hero.description': 'Free tools for AI and agent developers, plus text, images, calculations, and PDFs — in Arabic and English.',
     'hero.stat.tools': 'free tools',
     'hero.stat.free': 'No sign-up',
     'hero.stat.languages': 'Languages',
@@ -152,6 +158,7 @@ const translations: Record<Language, Record<string, string>> = {
     'tools.emptyText': 'Try a different search or clear the filters to see every tool.',
     'tools.reset': 'Reset search',
     'tools.genericTitle': 'BMO tool',
+    'tools.loading': 'Loading tool…',
     'category.all': 'All',
     'category.math': 'Calculators',
     'category.date': 'Date & time',
@@ -161,6 +168,10 @@ const translations: Record<Language, Record<string, string>> = {
     'category.text': 'Text & design',
     'category.utility': 'Utilities',
     'category.documents': 'PDF tools',
+    'category.ai': 'AI',
+    'category.developer': 'Developer',
+    'category.productivity': 'Productivity',
+    'category.media': 'Media',
     'ads.text': 'Advertisement space',
     'ads.slot': 'Reserved for ads when enabled.',
 
@@ -230,7 +241,7 @@ const translations: Record<Language, Record<string, string>> = {
     'contact.feedback.title': 'Suggestion or feedback',
     'contact.feedback.description': 'Tell us what could be improved.',
     'footer.title': 'BMO Tools',
-    'footer.subtitle': 'Free tools for calculations, text, dates, and PDF files — all in one place.',
+    'footer.subtitle': 'Free AI, developer, text, image, and PDF tools — all in one place.',
     'footer.copyright': '© 2026 All rights reserved',
     'footer.developed': 'Made by',
     'lang.switch': 'العربية',
@@ -251,7 +262,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem('bmo-language', language);
   }, [language]);
 
-  const t = (key: string) => translations[language][key] ?? key;
+  const t = (key: string) => translations[language][key] ?? additionalToolTranslations[language][key] ?? key;
   const setLanguage = (nextLanguage: Language) => setLanguageState(nextLanguage);
 
   return (

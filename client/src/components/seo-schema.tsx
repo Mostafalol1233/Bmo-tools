@@ -18,8 +18,8 @@ export default function SEOSchema({ type = 'website', toolName, toolDescription 
     '@type': 'WebSite',
     name: isArabic ? 'أدوات BMO' : 'BMO Tools',
     description: isArabic
-      ? 'أدوات BMO المجانية للحسابات اليومية والنصوص والتواريخ وملفات PDF؛ تتم معالجة ملفات PDF داخل المتصفح على جهازك.'
-      : 'Free BMO tools for everyday calculations, text, dates, and PDF tasks; PDF files are processed locally in your browser.',
+      ? 'أدوات BMO المجانية للذكاء الاصطناعي والمطورين والنصوص والصور وملفات PDF والحسابات، بالعربية والإنجليزية.'
+      : 'Free AI, developer, text, image, PDF and calculator tools in Arabic and English.',
     url: siteUrl,
     inLanguage: language,
     author: { '@type': 'Organization', name: 'BMO Tools' },
@@ -42,8 +42,8 @@ export default function SEOSchema({ type = 'website', toolName, toolDescription 
     name: 'BMO Tools',
     url: siteUrl,
     description: isArabic
-      ? 'منصة أدوات مجانية للحسابات والنصوص والتواريخ وملفات PDF، بالعربية والإنجليزية.'
-      : 'Free Arabic and English tools for calculations, text, dates, and PDF files.',
+      ? 'منصة أدوات مجانية للذكاء الاصطناعي والمطورين والنصوص والصور وملفات PDF، بالعربية والإنجليزية.'
+      : 'Free Arabic and English AI, developer, text, image, and PDF tools.',
     sameAs: [],
     contactPoint: {
       '@type': 'ContactPoint',

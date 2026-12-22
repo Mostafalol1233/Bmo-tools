@@ -35,6 +35,10 @@ const colorClasses: Record<string, string> = {
 };
 
 const categoryClasses: Record<string, string> = {
+  ai: 'bg-violet-50 text-violet-700',
+  developer: 'bg-blue-50 text-blue-700',
+  productivity: 'bg-amber-50 text-amber-700',
+  media: 'bg-pink-50 text-pink-700',
   math: 'bg-blue-50 text-blue-700',
   date: 'bg-violet-50 text-violet-700',
   money: 'bg-emerald-50 text-emerald-700',
