@@ -3,14 +3,14 @@
 ## Configuration Fixed
 - Removed conflicting `routes` property
 - Using modern `functions` + `rewrites` + `headers` approach
-- Serverless function created at `/api/index.ts`
+- API source is `scripts/api-handler.ts`; the build bundles it into the ESM function `api/index.js`
 - SEO endpoints working: robots.txt & sitemap.xml
 
 ## Deploy Steps
 1. Connect GitHub repo to Vercel
 2. Framework: Other
 3. Build: `npm run build`
-4. Output: `dist`
+4. Output: `dist/public`
 5. Deploy
 
 ## SEO Features Active

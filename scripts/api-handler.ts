@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { secondToolIds } from '../client/src/lib/second-tool-catalog';
-import { publicApi } from './public-api';
+import { publicApi } from '../api/public-api';
 
 const legacyToolIds = [
   'age-calculator', 'date-converter', 'bmi-calculator', 'percentage-calculator', 'random-generator', 'countdown-timer',

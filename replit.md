@@ -90,7 +90,7 @@ The application supports deployment to multiple platforms with platform-specific
 - **Auto-scaling**: Configured for automatic scaling based on demand
 
 ### Vercel Configuration
-- **API Handler**: Single TypeScript file (`api/index.ts`) with consolidated functionality
+- **API Handler**: `scripts/api-handler.ts` is bundled into the ESM function `api/index.js` during the build
 - **Build Command**: `npm run build` 
 - **Output**: Static files served from `dist/public`
 - **Features**: CORS headers, health check, robots.txt, sitemap.xml generation

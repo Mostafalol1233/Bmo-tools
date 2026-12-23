@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { PDFDocument } from 'pdf-lib';
-import handler from '../api/index';
+import handler from '../scripts/api-handler';
 import { additionalToolSpecs } from '../client/src/lib/additional-tool-specs';
 
 function listen() {

@@ -21,7 +21,7 @@ if (!fs.existsSync(apiDir)) {
   fs.mkdirSync(apiDir, { recursive: true });
 }
 
-// The serverless function is already created in api/index.ts, no need to generate it here
+// npm run build bundles scripts/api-handler.ts into the ESM function api/index.js
 
 console.log('✅ Build completed successfully!');
 console.log('🌟 Ready for Vercel deployment!');
