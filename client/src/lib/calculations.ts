@@ -1,43 +1,119 @@
+type DateParts = { year: number; month: number; day: number };
+
+function parseIsoDate(value: string): DateParts {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) throw new Error('Enter a valid date in YYYY-MM-DD format / أدخل تاريخًا صالحًا بصيغة YYYY-MM-DD');
+  const parts = { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
+  if (parts.year < 1 || parts.month < 1 || parts.month > 12 || parts.day < 1 || parts.day > 31) {
+    throw new Error('Date is out of range / التاريخ خارج النطاق');
+  }
+  const probe = new Date(0);
+  probe.setUTCHours(0, 0, 0, 0);
+  probe.setUTCFullYear(parts.year, parts.month - 1, parts.day);
+  if (probe.getUTCFullYear() !== parts.year || probe.getUTCMonth() !== parts.month - 1 || probe.getUTCDate() !== parts.day) {
+    throw new Error('Enter a real calendar date / أدخل تاريخًا تقويميًا صحيحًا');
+  }
+  return parts;
+}
+
+function utcDate(parts: DateParts) {
+  const date = new Date(0);
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(parts.year, parts.month - 1, parts.day);
+  return date;
+}
+
+const hijriFormatter = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {
+  year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC',
+});
+
+// Intl's Umm al-Qura data is defined for this published range; outside it,
+// some runtimes extrapolate instead of reporting that the calendar is unknown.
+const UMM_AL_QURA_MIN_GREGORIAN = { year: 1937, month: 3, day: 14 };
+const UMM_AL_QURA_MAX_GREGORIAN = { year: 2077, month: 11, day: 16 };
+const UMM_AL_QURA_MIN_HIJRI = { year: 1356, month: 1, day: 1 };
+const UMM_AL_QURA_MAX_HIJRI = { year: 1500, month: 12, day: 30 };
+
+function getHijriParts(date: Date): DateParts {
+  const parts = Object.fromEntries(hijriFormatter.formatToParts(date).map((part) => [part.type, part.value]));
+  const result = { year: Number(parts.year), month: Number(parts.month), day: Number(parts.day) };
+  if (!Number.isInteger(result.year) || !Number.isInteger(result.month) || !Number.isInteger(result.day)) {
+    throw new Error('Umm al-Qura calendar conversion is unavailable in this browser / تحويل تقويم أم القرى غير متاح في هذا المتصفح');
+  }
+  return result;
+}
+
+function compareDateParts(a: DateParts, b: DateParts) {
+  return a.year - b.year || a.month - b.month || a.day - b.day;
+}
+
+function parseHijriDate(value: string): DateParts {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) throw new Error('Enter a valid date in YYYY-MM-DD format / أدخل تاريخًا صالحًا بصيغة YYYY-MM-DD');
+  const parts = { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
+  if (parts.month < 1 || parts.month > 12 || parts.day < 1 || parts.day > 30) {
+    throw new Error('Invalid Hijri date / التاريخ الهجري غير صالح');
+  }
+  return parts;
+}
+
 export function calculateAge(birthDate: string) {
-  const birth = new Date(birthDate);
+  const parts = parseIsoDate(birthDate);
+  const birth = new Date(0);
+  birth.setHours(12, 0, 0, 0);
+  birth.setFullYear(parts.year, parts.month - 1, parts.day);
   const today = new Date();
-  
+  const todayOrdinal = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const birthOrdinal = utcDate(parts).getTime();
+  if (birthOrdinal > todayOrdinal) throw new Error('Birth date cannot be in the future / لا يمكن أن يكون تاريخ الميلاد في المستقبل');
+
   let years = today.getFullYear() - birth.getFullYear();
   let months = today.getMonth() - birth.getMonth();
   let days = today.getDate() - birth.getDate();
-
-  if (days < 0) {
-    months--;
-    days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
-  }
-  if (months < 0) {
-    years--;
-    months += 12;
-  }
-
-  const totalDays = Math.floor((today.getTime() - birth.getTime()) / (1000 * 60 * 60 * 24));
-
-  return { years, months, days, totalDays };
+  if (days < 0) { months--; days += new Date(today.getFullYear(), today.getMonth(), 0).getDate(); }
+  if (months < 0) { years--; months += 12; }
+  return { years, months, days, totalDays: Math.floor((todayOrdinal - birthOrdinal) / 86400000) };
 }
 
 export function convertDate(date: string, type: string) {
-  const inputDate = new Date(date);
-  
   if (type === 'gregorian-to-hijri') {
-    const hijriYear = Math.floor((inputDate.getFullYear() - 622) * 1.030684);
-    return {
-      convertedDate: `التاريخ الهجري التقريبي: ${hijriYear}/${inputDate.getMonth() + 1}/${inputDate.getDate()}`
-    };
-  } else {
-    return {
-      convertedDate: `التاريخ الميلادي: ${inputDate.toLocaleDateString('ar-SA')}`
-    };
+    const gregorian = parseIsoDate(date);
+    if (compareDateParts(gregorian, UMM_AL_QURA_MIN_GREGORIAN) < 0 || compareDateParts(gregorian, UMM_AL_QURA_MAX_GREGORIAN) > 0) {
+      throw new Error('Date is outside the supported Umm al-Qura range / التاريخ خارج نطاق تقويم أم القرى المدعوم');
+    }
+    const hijri = getHijriParts(utcDate(gregorian));
+    return { convertedDate: `${hijri.year}-${String(hijri.month).padStart(2, '0')}-${String(hijri.day).padStart(2, '0')} AH` };
   }
+  if (type !== 'hijri-to-gregorian') throw new Error('Unsupported conversion direction / اتجاه التحويل غير مدعوم');
+
+  const target = parseHijriDate(date);
+  if (compareDateParts(target, UMM_AL_QURA_MIN_HIJRI) < 0 || compareDateParts(target, UMM_AL_QURA_MAX_HIJRI) > 0) {
+    throw new Error('Date is outside the supported Umm al-Qura range / التاريخ خارج نطاق تقويم أم القرى المدعوم');
+  }
+  const estimatedGregorianYear = Math.floor((target.year - 1) * 0.970224 + 622);
+  let low = Date.UTC(estimatedGregorianYear - 1, 0, 1) / 86400000;
+  let high = Date.UTC(estimatedGregorianYear + 2, 0, 1) / 86400000;
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    const current = getHijriParts(new Date(middle * 86400000));
+    const comparison = compareDateParts(current, target);
+    if (comparison === 0) {
+      const gregorian = new Date(middle * 86400000);
+      return { convertedDate: `${gregorian.getUTCFullYear()}-${String(gregorian.getUTCMonth() + 1).padStart(2, '0')}-${String(gregorian.getUTCDate()).padStart(2, '0')}` };
+    }
+    if (comparison < 0) low = middle + 1;
+    else high = middle - 1;
+  }
+  throw new Error('This Hijri date is invalid or outside the browser calendar range / التاريخ الهجري غير صالح أو خارج نطاق التقويم المتاح');
 }
 
 export function calculateBMI(weight: number, height: number) {
+  if (!Number.isFinite(weight) || !Number.isFinite(height) || weight <= 0 || height <= 0) {
+    throw new Error('Weight and height must be finite positive numbers / يجب أن يكون الوزن والطول رقمين موجبين ومحدودين');
+  }
   const heightInMeters = height / 100;
   const bmi = weight / (heightInMeters * heightInMeters);
+  if (!Number.isFinite(bmi)) throw new Error('BMI is outside the supported numeric range / مؤشر كتلة الجسم خارج النطاق العددي المدعوم');
   
   let category = '';
   let colorClass = '';
@@ -63,15 +139,31 @@ export function calculateBMI(weight: number, height: number) {
 }
 
 export function calculatePercentage(number: number, total: number) {
+  if (!Number.isFinite(number) || !Number.isFinite(total) || total === 0) {
+    throw new Error('Enter finite numbers and a non-zero total / أدخل أرقامًا محدودة وإجماليًا غير صفري');
+  }
   const percentage = (number / total) * 100;
+  if (!Number.isFinite(percentage)) throw new Error('Percentage is outside the supported numeric range / النسبة خارج النطاق العددي المدعوم');
   return {
     percentage: percentage.toFixed(2),
     calculation: `${number} من ${total} = ${percentage.toFixed(2)}%`
   };
 }
 
+function secureRandomInt(min: number, max: number) {
+  if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min > max || max - min + 1 > 0x100000000) {
+    throw new Error('Bounds must be ordered integers in a supported range / يجب أن يكون الحدّان عددين صحيحين وضمن نطاق مدعوم');
+  }
+  if (!globalThis.crypto?.getRandomValues) throw new Error('Secure random generation is unavailable / التوليد العشوائي الآمن غير متاح');
+  const range = max - min + 1;
+  const limit = Math.floor(0x100000000 / range) * range;
+  const sample = new Uint32Array(1);
+  do { globalThis.crypto.getRandomValues(sample); } while (sample[0] >= limit);
+  return min + (sample[0] % range);
+}
+
 export function generateRandomNumber(min: number, max: number) {
-  const randomNum = Math.floor(Math.random() * (max - min + 1)) + min;
+  const randomNum = secureRandomInt(min, max);
   return {
     number: randomNum,
     min,
@@ -80,10 +172,9 @@ export function generateRandomNumber(min: number, max: number) {
 }
 
 export function calculateDateDifference(date1: string, date2: string) {
-  const d1 = new Date(date1);
-  const d2 = new Date(date2);
-  const timeDifference = Math.abs(d2.getTime() - d1.getTime());
-  const daysDifference = Math.ceil(timeDifference / (1000 * 3600 * 24));
+  const d1 = utcDate(parseIsoDate(date1));
+  const d2 = utcDate(parseIsoDate(date2));
+  const daysDifference = Math.abs(d2.getTime() - d1.getTime()) / 86400000;
   
   const weeks = Math.floor(daysDifference / 7);
   const remainingDays = daysDifference % 7;
@@ -96,8 +187,12 @@ export function calculateDateDifference(date1: string, date2: string) {
 }
 
 export function calculateTax(basePrice: number, taxRate: number) {
+  if (!Number.isFinite(basePrice) || basePrice < 0 || !Number.isFinite(taxRate) || taxRate < 0) {
+    throw new Error('Price and tax rate must be finite non-negative numbers / يجب أن يكون السعر ومعدل الضريبة رقمين محدودين وغير سالبين');
+  }
   const taxAmount = (basePrice * taxRate) / 100;
   const totalPrice = basePrice + taxAmount;
+  if (!Number.isFinite(taxAmount) || !Number.isFinite(totalPrice)) throw new Error('Tax result is outside the supported numeric range / نتيجة الضريبة خارج النطاق العددي المدعوم');
 
   return {
     basePrice: basePrice.toFixed(2),
@@ -108,6 +203,7 @@ export function calculateTax(basePrice: number, taxRate: number) {
 }
 
 export function calculateSquareRoot(number: number) {
+  if (!Number.isFinite(number) || number < 0) throw new Error('Enter a finite non-negative number / أدخل رقمًا محدودًا غير سالب');
   const result = Math.sqrt(number);
   const isExact = number === Math.pow(Math.floor(result), 2);
   
@@ -119,12 +215,16 @@ export function calculateSquareRoot(number: number) {
 }
 
 export function calculateGPA(courses: Array<{ grade: number; hours: number }>) {
+  if (!Array.isArray(courses) || courses.length === 0 || courses.some((course) =>
+    !course || !Number.isFinite(course.grade) || course.grade < 0 || course.grade > 100 ||
+    !Number.isFinite(course.hours) || course.hours <= 0
+  )) throw new Error('Each course needs a grade from 0 to 100 and positive credit hours / يجب أن تكون درجة كل مادة من 0 إلى 100 وساعاتها موجبة');
   let totalPoints = 0;
   let totalHours = 0;
   let validCourses = 0;
 
   courses.forEach(course => {
-    if (course.grade > 0 && course.hours > 0) {
+    if (course.hours > 0) {
       let gpaPoints;
       if (course.grade >= 90) gpaPoints = 4.0;
       else if (course.grade >= 80) gpaPoints = 3.0;
@@ -138,6 +238,7 @@ export function calculateGPA(courses: Array<{ grade: number; hours: number }>) {
     }
   });
 
+  if (totalHours === 0) throw new Error('Add at least one course with credit hours / أضف مادة واحدة على الأقل بساعات معتمدة');
   const gpa = totalPoints / totalHours;
 
   return {
@@ -148,6 +249,7 @@ export function calculateGPA(courses: Array<{ grade: number; hours: number }>) {
 }
 
 export function convertUnits(value: number, fromUnit: string, toUnit: string, category: string) {
+  if (!Number.isFinite(value)) throw new Error('Enter a finite value / أدخل قيمة رقمية محدودة');
   const conversions: { [key: string]: { [key: string]: number } } = {
     length: {
       meter: 1,
@@ -204,11 +306,17 @@ export function convertUnits(value: number, fromUnit: string, toUnit: string, ca
   };
 
   if (category === 'temperature') {
+    const supported = new Set(['celsius', 'fahrenheit', 'kelvin']);
+    if (!supported.has(fromUnit) || !supported.has(toUnit)) return { error: 'Unsupported temperature unit / وحدة درجة الحرارة غير مدعومة' };
+    const minimumKelvin = fromUnit === 'celsius' ? -273.15 : fromUnit === 'fahrenheit' ? -459.67 : 0;
+    if (value < minimumKelvin) return { error: 'Temperature is below absolute zero / درجة الحرارة أقل من الصفر المطلق' };
     let result = value;
     if (fromUnit === 'celsius' && toUnit === 'fahrenheit') {
       result = (value * 9/5) + 32;
     } else if (fromUnit === 'celsius' && toUnit === 'kelvin') {
       result = value + 273.15;
+    } else if (fromUnit === toUnit) {
+      result = value;
     } else if (fromUnit === 'fahrenheit' && toUnit === 'celsius') {
       result = (value - 32) * 5/9;
     } else if (fromUnit === 'fahrenheit' && toUnit === 'kelvin') {
@@ -219,6 +327,7 @@ export function convertUnits(value: number, fromUnit: string, toUnit: string, ca
       result = ((value - 273.15) * 9/5) + 32;
     }
     
+    if (!Number.isFinite(result)) return { error: 'Conversion result is outside the supported numeric range / نتيجة التحويل خارج النطاق العددي المدعوم' };
     return {
       result: result.toFixed(2),
       fromValue: value,
@@ -227,9 +336,10 @@ export function convertUnits(value: number, fromUnit: string, toUnit: string, ca
     };
   } else {
     const categoryConversions = conversions[category];
-    if (categoryConversions && categoryConversions[fromUnit] && categoryConversions[toUnit]) {
+    if (categoryConversions && Object.hasOwn(categoryConversions, fromUnit) && Object.hasOwn(categoryConversions, toUnit)) {
       const baseValue = value / categoryConversions[fromUnit];
       const result = baseValue * categoryConversions[toUnit];
+      if (!Number.isFinite(result)) return { error: 'Conversion result is outside the supported numeric range / نتيجة التحويل خارج النطاق العددي المدعوم' };
       return {
         result: result.toFixed(6),
         fromValue: value,
@@ -243,6 +353,7 @@ export function convertUnits(value: number, fromUnit: string, toUnit: string, ca
 }
 
 export function generatePassword(length: number, options: { uppercase: boolean; lowercase: boolean; numbers: boolean; symbols: boolean; useWords: boolean }) {
+  if (!Number.isInteger(length) || length < 4 || length > 50) throw new Error('Password length must be an integer from 4 to 50 / يجب أن يكون طول كلمة المرور عددًا صحيحًا من 4 إلى 50');
   const chars = {
     uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
     lowercase: 'abcdefghijklmnopqrstuvwxyz',
@@ -250,55 +361,40 @@ export function generatePassword(length: number, options: { uppercase: boolean; 
     symbols: '!@#$%^&*()_+-=[]{}|;:,.<>?'
   };
 
-  const commonWords = [
-    'apple', 'cloud', 'house', 'ocean', 'mountain', 'bridge', 'garden', 'forest', 
-    'river', 'sunset', 'flower', 'castle', 'dragon', 'wizard', 'knight', 'tiger',
-    'eagle', 'dolphin', 'thunder', 'rainbow', 'crystal', 'silver', 'golden', 'diamond'
-  ];
+  const groups = [
+    options.uppercase ? chars.uppercase : '',
+    options.lowercase ? chars.lowercase : '',
+    options.numbers ? chars.numbers : '',
+    options.symbols ? chars.symbols : '',
+  ].filter(Boolean);
+  if (!groups.length) throw new Error('Choose at least one character type / اختر نوعًا واحدًا على الأقل من الأحرف');
+  if (groups.length > length) throw new Error('Password is too short for the selected character types / كلمة المرور أقصر من أنواع الأحرف المختارة');
 
-  if (options.useWords && length >= 8) {
-    const word = commonWords[Math.floor(Math.random() * commonWords.length)];
-    const capitalizedWord = word.charAt(0).toUpperCase() + word.slice(1);
-    const numbers = Math.floor(Math.random() * 999) + 1;
-    const symbols = options.symbols ? chars.symbols[Math.floor(Math.random() * chars.symbols.length)] : '';
-    const password = capitalizedWord + numbers + symbols;
-    
-    return {
-      password,
-      strength: calculatePasswordStrength(password, length),
-      strengthText: getStrengthText(calculatePasswordStrength(password, length)),
-      length: password.length,
-      type: 'word-based'
-    };
+  const commonWords = ['blue', 'lake', 'book', 'star', 'apple', 'cloud', 'house', 'ocean', 'river', 'sunset', 'flower', 'castle', 'dragon', 'wizard', 'tiger', 'eagle', 'silver', 'golden'];
+  let prefix = '';
+  if (options.useWords) {
+    if (!options.uppercase && !options.lowercase) throw new Error('Word style requires uppercase or lowercase letters / يتطلب نمط الكلمات اختيار الأحرف الكبيرة أو الصغيرة');
+    const availableLength = length - groups.length;
+    const words = commonWords.filter((word) => word.length <= availableLength);
+    if (!words.length) throw new Error('Choose a longer password for word style / اختر طولًا أكبر لنمط الكلمات');
+    const word = words[secureRandomInt(0, words.length - 1)];
+    prefix = options.uppercase && !options.lowercase ? word.toUpperCase() : options.uppercase ? word[0].toUpperCase() + word.slice(1) : word;
   }
 
-  let characterPool = '';
-  if (options.uppercase) characterPool += chars.uppercase;
-  if (options.lowercase) characterPool += chars.lowercase;
-  if (options.numbers) characterPool += chars.numbers;
-  if (options.symbols) characterPool += chars.symbols;
-
-  if (!characterPool) {
-    return { error: 'يجب اختيار نوع واحد على الأقل من الأحرف' };
+  const characterPool = groups.join('');
+  const suffix = [] as string[];
+  for (const group of groups) suffix.push(group[secureRandomInt(0, group.length - 1)]);
+  while (prefix.length + suffix.length < length) suffix.push(characterPool[secureRandomInt(0, characterPool.length - 1)]);
+  for (let i = suffix.length - 1; i > 0; i--) {
+    const j = secureRandomInt(0, i);
+    [suffix[i], suffix[j]] = [suffix[j], suffix[i]];
   }
-
-  let password = '';
-  for (let i = 0; i < length; i++) {
-    password += characterPool.charAt(Math.floor(Math.random() * characterPool.length));
-  }
-
-  const strength = calculatePasswordStrength(password, length);
-
-  return {
-    password,
-    strength,
-    strengthText: getStrengthText(strength),
-    length: password.length,
-    type: 'random'
-  };
+  const password = prefix + suffix.join('');
+  const strength = calculatePasswordStrength(password);
+  return { password, strength, strengthText: getStrengthText(strength), length: password.length, type: options.useWords ? 'word-based' : 'random' };
 }
 
-function calculatePasswordStrength(password: string, minLength: number): number {
+function calculatePasswordStrength(password: string): number {
   let strength = 0;
   
   if (password.length >= 8) strength += 20;
@@ -329,103 +425,73 @@ function generateSalt(length: number): string {
   const chars = '0123456789abcdef';
   let result = '';
   for (let i = 0; i < length; i++) {
-    result += chars[Math.floor(Math.random() * chars.length)];
+    result += chars[secureRandomInt(0, chars.length - 1)];
   }
   return result;
 }
 
 function encodeBMO(text: string): string {
-  const timestamp = Date.now().toString();
-  const salt = generateSalt(8);
-  
-  let stage1 = text.split('').map((char, index) => {
-    const code = char.charCodeAt(0);
-    const noise = (index * 7 + parseInt(salt[index % salt.length], 16)) % 256;
-    return (code + noise).toString(16).padStart(4, '0');
-  }).join('');
-  
-  let stage2 = '';
-  for (let i = 0; i < stage1.length; i++) {
-    const char = stage1[i];
-    const keyIndex = (i + parseInt(timestamp.slice(-3))) % 16;
-    const key = parseInt(timestamp[keyIndex], 10) || 1;
-    const encrypted = (char.charCodeAt(0) ^ key).toString(16);
-    stage2 += encrypted.padStart(2, '0');
-  }
-  
-  const header = `${salt}${timestamp.slice(-6)}`;
-  const body = stage2;
-  
-  let final = header + body;
-  final = final.split('').map((char, i) => {
-    const shift = (i % 5) + 1;
-    return String.fromCharCode(char.charCodeAt(0) + shift);
-  }).join('');
-  
-  final = btoa(final).replace(/\+/g, '_').replace(/\//g, '-').replace(/=/g, '');
-  
-  return `BMO${final}END`;
+  return `BMO${encodeBase64Utf8(text).replace(/\+/g, '_').replace(/\//g, '-').replace(/=/g, '')}END`;
 }
 
-function decodeBMO(encryptedText: string): string {
+const decodeMessage = (language: 'en' | 'ar', english: string, arabic: string) => language === 'en' ? english : arabic;
+
+function decodeBMO(encryptedText: string, language: 'en' | 'ar' = 'ar'): string {
   try {
     if (!encryptedText.startsWith('BMO') || !encryptedText.endsWith('END')) {
-      return 'خطأ: نص غير مشفر بـ BMO';
+      return decodeMessage(language, 'Error: input does not use BMO encoding', 'خطأ: النص ليس بترميز BMO');
     }
-    
-    let encrypted = encryptedText.slice(3, -3);
-    
-    encrypted = encrypted.replace(/_/g, '+').replace(/-/g, '/');
-    while (encrypted.length % 4) encrypted += '=';
-    encrypted = atob(encrypted);
-    
-    encrypted = encrypted.split('').map((char, i) => {
-      const shift = (i % 5) + 1;
-      return String.fromCharCode(char.charCodeAt(0) - shift);
-    }).join('');
-    
-    const salt = encrypted.slice(0, 8);
-    const timestamp = encrypted.slice(8, 14);
-    const body = encrypted.slice(14);
-    
-    let stage2 = '';
-    for (let i = 0; i < body.length; i += 2) {
-      const encryptedByte = parseInt(body.slice(i, i + 2), 16);
-      const keyIndex = (i / 2 + parseInt(timestamp)) % 16;
-      const key = parseInt(timestamp[keyIndex % timestamp.length], 10) || 1;
-      const decrypted = encryptedByte ^ key;
-      stage2 += String.fromCharCode(decrypted);
-    }
-    
-    let result = '';
-    for (let i = 0; i < stage2.length; i += 4) {
-      const hexCode = stage2.slice(i, i + 4);
-      const code = parseInt(hexCode, 16);
-      const index = i / 4;
-      const noise = (index * 7 + parseInt(salt[index % salt.length], 16)) % 256;
-      const originalChar = code - noise;
-      result += String.fromCharCode(originalChar);
-    }
-    
-    return result;
-  } catch (error) {
-    return 'خطأ في فك تشفير BMO';
+    const payload = encryptedText.slice(3, -3);
+    if (!/^[A-Za-z0-9_-]*$/.test(payload)) return decodeMessage(language, 'Error: invalid BMO-encoded input', 'خطأ: نص BMO غير صالح');
+    return decodeBase64Utf8(payload.replace(/_/g, '+').replace(/-/g, '/') + '='.repeat((4 - payload.length % 4) % 4));
+  } catch {
+    return decodeMessage(language, 'Error: could not decode BMO input', 'خطأ في فك ترميز BMO');
   }
 }
 
-function autoDetectAndDecode(text: string): string {
+function encodeLOL(text: string): string {
+  return `LOL${encodeBase64Utf8(text).replace(/\+/g, '_').replace(/\//g, '-').replace(/=/g, '')}END`;
+}
+
+function decodeLOL(encodedText: string, language: 'en' | 'ar' = 'ar'): string {
+  try {
+    if (!encodedText.startsWith('LOL') || !encodedText.endsWith('END')) return decodeMessage(language, 'Error: input does not use LOL encoding', 'خطأ: النص ليس بترميز LOL');
+    const payload = encodedText.slice(3, -3);
+    if (!/^[A-Za-z0-9_-]*$/.test(payload)) return decodeMessage(language, 'Error: invalid LOL-encoded input', 'خطأ: نص LOL غير صالح');
+    return decodeBase64Utf8(payload.replace(/_/g, '+').replace(/-/g, '/') + '='.repeat((4 - payload.length % 4) % 4));
+  } catch {
+    return decodeMessage(language, 'Error: could not decode LOL input', 'خطأ في فك ترميز LOL');
+  }
+}
+
+function encodeBase64Utf8(text: string) {
+  const bytes = new TextEncoder().encode(text);
+  let binary = '';
+  for (let start = 0; start < bytes.length; start += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(start, start + 0x8000));
+  }
+  return btoa(binary);
+}
+
+function decodeBase64Utf8(text: string) {
+  const binary = atob(text.trim().replace(/\s+/g, ''));
+  const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+}
+
+function autoDetectAndDecode(text: string, language: 'en' | 'ar' = 'ar'): string {
   const detectionResults: Array<{method: string, result: string, confidence: number}> = [];
   
   if (text.startsWith('BMO') && text.endsWith('END')) {
-    const result = decodeBMO(text);
-    if (!result.startsWith('خطأ')) {
+    const result = decodeBMO(text, language);
+    if (!result.startsWith('Error:') && !result.startsWith('خطأ:')) {
       detectionResults.push({method: 'BMO', result, confidence: 95});
     }
   }
   
   try {
-    const base64Result = atob(text);
-    if (base64Result.length > 0 && /^[\x20-\x7E\u0600-\u06FF\s]*$/.test(base64Result)) {
+    const base64Result = decodeBase64Utf8(text);
+    if (base64Result.length > 0 && !/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(base64Result)) {
       detectionResults.push({method: 'Base64', result: base64Result, confidence: 80});
     }
   } catch {}
@@ -485,13 +551,13 @@ function autoDetectAndDecode(text: string): string {
   
   if (detectionResults.length > 0) {
     const best = detectionResults[0];
-    let output = `🔍 تم اكتشاف التشفير تلقائياً!\n\n`;
-    output += `طريقة التشفير: ${best.method}\n`;
-    output += `مستوى الثقة: ${best.confidence}%\n\n`;
-    output += `النص المفكوك:\n${best.result}\n\n`;
+    let output = language === 'en' ? `Encoding detected automatically\n\n` : `تم اكتشاف طريقة الترميز تلقائيًا\n\n`;
+    output += `${language === 'en' ? 'Method' : 'الطريقة'}: ${best.method}\n`;
+    output += `${language === 'en' ? 'Confidence' : 'الثقة'}: ${best.confidence}%\n\n`;
+    output += `${language === 'en' ? 'Decoded text' : 'النص بعد فك الترميز'}:\n${best.result}\n\n`;
     
     if (detectionResults.length > 1) {
-      output += `احتمالات أخرى:\n`;
+      output += `${language === 'en' ? 'Other possibilities' : 'احتمالات أخرى'}:\n`;
       detectionResults.slice(1, 3).forEach(result => {
         output += `• ${result.method} (${result.confidence}%): ${result.result.slice(0, 50)}${result.result.length > 50 ? '...' : ''}\n`;
       });
@@ -500,7 +566,7 @@ function autoDetectAndDecode(text: string): string {
     return output;
   }
   
-  return 'لم يتم التعرف على نوع التشفير. قد يكون النص غير مشفر أو يستخدم طريقة تشفير غير مدعومة.';
+  return decodeMessage(language, 'No supported encoding was detected. The text may be plain or use an unsupported method.', 'لم يُكتشف ترميز مدعوم. قد يكون النص عاديًا أو يستخدم طريقة غير مدعومة.');
 }
 
 export function encodeText(text: string, method: string) {
@@ -516,15 +582,10 @@ export function encodeText(text: string, method: string) {
       }).join('');
     
     case 'lol':
-      return text.split('').map(char => {
-        if (char.match(/[a-z]/i)) {
-          return char.toLowerCase().charCodeAt(0) - 96;
-        }
-        return char;
-      }).join('-');
+      return encodeLOL(text);
     
     case 'base64':
-      return btoa(text);
+      return encodeBase64Utf8(text);
     
     case 'reverse':
       return text.split('').reverse().join('');
@@ -549,7 +610,7 @@ export function encodeText(text: string, method: string) {
   }
 }
 
-export function decodeText(text: string, method: string) {
+export function decodeText(text: string, method: string, language: 'en' | 'ar' = 'ar') {
   switch (method) {
     case 'caesar':
       return text.split('').map(char => {
@@ -562,19 +623,13 @@ export function decodeText(text: string, method: string) {
       }).join('');
     
     case 'lol':
-      return text.split('-').map(part => {
-        const num = parseInt(part);
-        if (num >= 1 && num <= 26) {
-          return String.fromCharCode(num + 96);
-        }
-        return part;
-      }).join('');
+      return decodeLOL(text, language);
     
     case 'base64':
       try {
-        return atob(text);
+        return decodeBase64Utf8(text);
       } catch {
-        return 'خطأ في فك التشفير';
+        return decodeMessage(language, 'Error: invalid Base64 or UTF-8 input', 'خطأ: نص Base64 أو UTF-8 غير صالح');
       }
     
     case 'reverse':
@@ -593,10 +648,10 @@ export function decodeText(text: string, method: string) {
       }).join('');
     
     case 'bmo':
-      return decodeBMO(text);
+      return decodeBMO(text, language);
     
     case 'auto':
-      return autoDetectAndDecode(text);
+      return autoDetectAndDecode(text, language);
     
     default:
       return text;

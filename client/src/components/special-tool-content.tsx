@@ -53,7 +53,7 @@ function PomodoroTimer() {
   useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(() => {
-      const left = Math.ceil(((endAt.current ?? Date.now()) - Date.now()) / 1000);
+      const left = Math.ceil(((endAt.current ?? performance.now()) - performance.now()) / 1000);
       if (left <= 0) {
         setRunning(false);
         endAt.current = null;
@@ -72,12 +72,12 @@ function PomodoroTimer() {
 
   const toggle = () => {
     if (running) {
-      const left = Math.max(0, Math.ceil(((endAt.current ?? Date.now()) - Date.now()) / 1000));
+      const left = Math.max(0, Math.ceil(((endAt.current ?? performance.now()) - performance.now()) / 1000));
       setRemaining(left);
       setRunning(false);
       endAt.current = null;
     } else {
-      endAt.current = Date.now() + remaining * 1000;
+      endAt.current = performance.now() + remaining * 1000;
       setRunning(true);
     }
   };
@@ -110,7 +110,7 @@ function Stopwatch() {
   const [laps, setLaps] = useState<number[]>([]);
   useEffect(() => {
     if (startedAt === null) return;
-    const timer = window.setInterval(() => setElapsed(baseMs + Date.now() - startedAt), 80);
+    const timer = window.setInterval(() => setElapsed(baseMs + performance.now() - startedAt), 80);
     return () => window.clearInterval(timer);
   }, [startedAt, baseMs]);
   const display = (ms: number) => {
@@ -122,11 +122,11 @@ function Stopwatch() {
   };
   const toggle = () => {
     if (startedAt !== null) {
-      const value = baseMs + Date.now() - startedAt;
+      const value = baseMs + performance.now() - startedAt;
       setBaseMs(value);
       setElapsed(value);
       setStartedAt(null);
-    } else setStartedAt(Date.now());
+    } else setStartedAt(performance.now());
   };
   const reset = () => { setStartedAt(null); setBaseMs(0); setElapsed(0); setLaps([]); };
   return <div className="space-y-5 text-center">
@@ -156,26 +156,28 @@ function TypingSpeedTest() {
   }, [sample, startedAt]);
   useEffect(() => {
     if (startedAt === null || finished) return;
-    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - startedAt) / 1000)), 250);
+    const timer = window.setInterval(() => setElapsed(Math.floor((performance.now() - startedAt) / 1000)), 250);
     return () => window.clearInterval(timer);
   }, [startedAt, finished]);
   const finish = () => {
     if (startedAt === null || !typed.trim()) return;
-    const seconds = Math.max(1, (Date.now() - startedAt) / 1000);
+    const seconds = Math.max(1, (performance.now() - startedAt) / 1000);
     let correct = 0;
     const length = Math.min(testSample.length, typed.length);
     for (let i = 0; i < length; i += 1) if (typed[i] === testSample[i]) correct += 1;
-    const words = typed.trim().split(/\s+/u).length;
-    setResult({ wpm: Math.round(words / (seconds / 60)), accuracy: Math.round(correct / Math.max(1, typed.length) * 100), correct });
+    const typedWords = typed.trim().split(/\s+/u);
+    const targetWords = testSample.trim().split(/\s+/u);
+    const correctWords = typedWords.reduce((count, word, index) => count + (word === targetWords[index] ? 1 : 0), 0);
+    setResult({ wpm: Math.round(correctWords / (seconds / 60)), accuracy: Math.round(correct / Math.max(1, typed.length) * 100), correct });
     setFinished(true);
   };
   const reset = () => { setTyped(''); setStartedAt(null); setTestSample(sample); setFinished(false); setElapsed(0); setResult(null); };
   return <div className="space-y-4">
     <div className="rounded-xl bg-slate-50 p-4 text-sm leading-7 text-slate-700" dir={language === 'ar' ? 'rtl' : 'ltr'}>{testSample}</div>
-    <div className="space-y-2"><Label htmlFor="typing-test-input">{tx('اكتب النص هنا', 'Type the passage here')}</Label><textarea id="typing-test-input" value={typed} disabled={finished} onChange={(event) => { if (startedAt === null) setStartedAt(Date.now()); setTyped(event.target.value); }} rows={5} className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm leading-6 outline-none focus-visible:ring-2 focus-visible:ring-blue-500" dir={language === 'ar' ? 'rtl' : 'ltr'} /></div>
+    <div className="space-y-2"><Label htmlFor="typing-test-input">{tx('اكتب النص هنا', 'Type the passage here')}</Label><textarea id="typing-test-input" value={typed} disabled={finished} onChange={(event) => { if (startedAt === null) setStartedAt(performance.now()); setTyped(event.target.value); }} rows={5} className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm leading-6 outline-none focus-visible:ring-2 focus-visible:ring-blue-500" dir={language === 'ar' ? 'rtl' : 'ltr'} /></div>
     <div className="flex items-center justify-between text-sm text-slate-500"><span>{tx('الوقت', 'Elapsed')}: {elapsed} {tx('ث', 'sec')}</span><span>{typed.length} / {testSample.length}</span></div>
     <div className="flex gap-2"><Button type="button" className="flex-1" onClick={finish} disabled={finished || !typed.trim()}>{tx('إنهاء الاختبار', 'Finish test')}</Button><Button type="button" variant="outline" onClick={reset}>{tx('إعادة بدء', 'Restart')}</Button></div>
-    {result && <div className="grid grid-cols-3 gap-2 rounded-xl border border-blue-100 bg-blue-50 p-4 text-center"><div><strong className="block text-xl text-blue-800">{result.wpm}</strong><span className="text-xs">{tx('كلمة/دقيقة', 'WPM')}</span></div><div><strong className="block text-xl text-blue-800">{result.accuracy}%</strong><span className="text-xs">{tx('الدقة', 'Accuracy')}</span></div><div><strong className="block text-xl text-blue-800">{result.correct}</strong><span className="text-xs">{tx('حرف صحيح', 'Correct chars')}</span></div></div>}
+    {result && <div role="status" aria-live="polite" aria-atomic="true" className="grid grid-cols-3 gap-2 rounded-xl border border-blue-100 bg-blue-50 p-4 text-center"><div><strong className="block text-xl text-blue-800">{result.wpm}</strong><span className="text-xs">{tx('كلمة/دقيقة', 'WPM')}</span></div><div><strong className="block text-xl text-blue-800">{result.accuracy}%</strong><span className="text-xs">{tx('الدقة', 'Accuracy')}</span></div><div><strong className="block text-xl text-blue-800">{result.correct}</strong><span className="text-xs">{tx('حرف صحيح', 'Correct chars')}</span></div></div>}
   </div>;
 }
 
@@ -194,13 +196,11 @@ function useLocalImage() {
   const load = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    setImage(null);
+    setError('');
     const currentLoadId = loadId.current + 1;
     loadId.current = currentLoadId;
     event.currentTarget.value = '';
-    if (!file.type.startsWith('image/')) {
-      setError(tx('اختر ملف صورة صالحاً.', 'Choose a valid image file.'));
-      return;
-    }
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
@@ -271,8 +271,15 @@ function ImageTools({ toolId }: { toolId: string }) {
   const [sampledColor, setSampledColor] = useState('');
   const [palette, setPalette] = useState<string[]>([]);
   const [dataUrl, setDataUrl] = useState('');
+  const [sampleX, setSampleX] = useState(0);
+  const [sampleY, setSampleY] = useState(0);
+  const dataReader = useRef<FileReader | null>(null);
+  const dataRequestId = useRef(0);
 
   useEffect(() => {
+    dataRequestId.current += 1;
+    dataReader.current?.abort();
+    dataReader.current = null;
     if (!image) return;
     setWidth(image.image.naturalWidth);
     setHeight(image.image.naturalHeight);
@@ -281,6 +288,11 @@ function ImageTools({ toolId }: { toolId: string }) {
     setPalette([]);
     setDataUrl('');
   }, [image]);
+  useEffect(() => () => {
+    dataRequestId.current += 1;
+    dataReader.current?.abort();
+    dataReader.current = null;
+  }, []);
 
   const localNotice = <p className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">{tx('تُعالج الصورة محلياً داخل متصفحك ولا يتم رفعها.', 'The image is processed locally in your browser and is not uploaded.')}</p>;
   const preview = image ? <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2"><img src={image.url} alt={tx('معاينة الصورة المختارة', 'Selected image preview')} className="mx-auto max-h-64 max-w-full object-contain" /></div> : null;
@@ -289,8 +301,8 @@ function ImageTools({ toolId }: { toolId: string }) {
     if (!image) return;
     const outWidth = mode === 'resize' ? Math.round(width) : image.image.naturalWidth;
     const outHeight = mode === 'resize' ? Math.round(height) : image.image.naturalHeight;
-    if (!Number.isFinite(outWidth) || !Number.isFinite(outHeight) || outWidth < 1 || outHeight < 1 || outWidth > 10000 || outHeight > 10000) {
-      setStatus(tx('استخدم أبعاداً بين 1 و10000 بكسل.', 'Use dimensions between 1 and 10,000 pixels.'));
+    if (!Number.isFinite(outWidth) || !Number.isFinite(outHeight) || outWidth < 1 || outHeight < 1 || outWidth > 10000 || outHeight > 10000 || outWidth * outHeight > 40000000) {
+      setStatus(tx('استخدم أبعاداً بين 1 و10000 بكسل وبإجمالي لا يتجاوز 40 مليون بكسل.', 'Use dimensions from 1 to 10,000 pixels with no more than 40 million total pixels.'));
       return;
     }
     const mime = mode === 'resize' || mode === 'metadata-clean' ? 'image/png' : format;
@@ -310,15 +322,33 @@ function ImageTools({ toolId }: { toolId: string }) {
       setFailure();
     }
   };
+  const sampleAt = (requestedX: number, requestedY: number) => {
+    if (!image) return;
+    const x = Math.max(0, Math.min(image.image.naturalWidth - 1, Math.round(requestedX)));
+    const y = Math.max(0, Math.min(image.image.naturalHeight - 1, Math.round(requestedY)));
+    setSampleX(x);
+    setSampleY(y);
+    const canvas = document.createElement('canvas');
+    canvas.width = 1; canvas.height = 1;
+    const context = canvas.getContext('2d');
+    if (!context) { setFailure(); return; }
+    context.drawImage(image.image, x, y, 1, 1, 0, 0, 1, 1);
+    const data = context.getImageData(0, 0, 1, 1).data;
+    if (!data) return;
+    setSampledColor(`#${[data[0], data[1], data[2]].map((value) => value.toString(16).padStart(2, '0')).join('').toUpperCase()}`);
+  };
   const samplePixel = (event: React.MouseEvent<HTMLImageElement>) => {
     if (!image) return;
     const rect = event.currentTarget.getBoundingClientRect();
-    const x = Math.max(0, Math.min(image.image.naturalWidth - 1, Math.floor((event.clientX - rect.left) / rect.width * image.image.naturalWidth)));
-    const y = Math.max(0, Math.min(image.image.naturalHeight - 1, Math.floor((event.clientY - rect.top) / rect.height * image.image.naturalHeight)));
-    const canvas = renderToCanvas(image.image, image.image.naturalWidth, image.image.naturalHeight);
-    const data = canvas.getContext('2d')?.getImageData(x, y, 1, 1).data;
-    if (!data) return;
-    setSampledColor(`#${[data[0], data[1], data[2]].map((value) => value.toString(16).padStart(2, '0')).join('').toUpperCase()}`);
+    const scale = Math.min(rect.width / image.image.naturalWidth, rect.height / image.image.naturalHeight);
+    const drawnWidth = image.image.naturalWidth * scale;
+    const drawnHeight = image.image.naturalHeight * scale;
+    const offsetX = (rect.width - drawnWidth) / 2;
+    const offsetY = (rect.height - drawnHeight) / 2;
+    const localX = event.clientX - rect.left - offsetX;
+    const localY = event.clientY - rect.top - offsetY;
+    if (localX < 0 || localY < 0 || localX >= drawnWidth || localY >= drawnHeight) return;
+    sampleAt(Math.floor(localX / scale), Math.floor(localY / scale));
   };
   const extractPalette = () => {
     if (!image) return;
@@ -327,14 +357,15 @@ function ImageTools({ toolId }: { toolId: string }) {
     const data = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
     if (!data) { setFailure(); return; }
     const colors = new Map<string, number>();
-    for (let i = 0; i < data.length; i += 16) {
+    for (let i = 0; i < data.length; i += 4) {
       if (data[i + 3] < 100) continue;
       const channels = [data[i], data[i + 1], data[i + 2]].map((value) => Math.round(value / 17) * 17);
       const color = `#${channels.map((value) => Math.min(255, value).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
       colors.set(color, (colors.get(color) || 0) + 1);
     }
-    setPalette([...colors.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([color]) => color));
-    setStatus('');
+    const extracted = [...colors.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([color]) => color);
+    setPalette(extracted);
+    setStatus(extracted.length ? '' : tx('لم تُعثر على بكسلات معتمة كافية في الصورة.', 'No sufficiently opaque pixels were found in this image.'));
   };
   const createDataUrl = () => {
     if (!image) return;
@@ -342,13 +373,21 @@ function ImageTools({ toolId }: { toolId: string }) {
       setStatus(tx('اختر صورة أصغر من 5 ميجابايت لتجنّب نص إخراج ضخم.', 'Choose an image smaller than 5 MB to avoid an oversized output.'));
       return;
     }
+    dataReader.current?.abort();
+    const requestId = dataRequestId.current + 1;
+    dataRequestId.current = requestId;
+    const requestImage = image;
     const reader = new FileReader();
-    reader.onerror = setFailure;
+    dataReader.current = reader;
+    const isCurrent = () => requestId === dataRequestId.current && image === requestImage && dataReader.current === reader;
+    reader.onerror = () => { if (isCurrent()) setFailure(); };
     reader.onload = () => {
+      if (!isCurrent()) return;
       if (typeof reader.result === 'string') {
         setDataUrl(reader.result);
         setStatus(tx('تم إنشاء Data URI محلياً. تحقّق من حدود حجم الصور لدى واجهة API قبل استخدامه.', 'Data URI created locally. Check your API’s image-size limits before using it.'));
       } else setFailure();
+      dataReader.current = null;
     };
     reader.readAsDataURL(image.file);
   };
@@ -364,7 +403,7 @@ function ImageTools({ toolId }: { toolId: string }) {
       <Button type="button" className="w-full" onClick={() => void exportImage('resize')}>{tx('تغيير الحجم وتنزيل PNG', 'Resize and download PNG')}</Button>
     </>}
     {image && (toolId === 'image-compressor' || toolId === 'image-format-converter') && <>
-      {toolId === 'image-compressor' && <div className="space-y-2"><Label htmlFor="image-quality">{tx('جودة الضغط', 'Compression quality')}: {Math.round(quality * 100)}%</Label><input id="image-quality" type="range" min="0.2" max="0.95" step="0.05" value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="w-full" /></div>}
+      {toolId === 'image-compressor' && <div className="space-y-2"><Label htmlFor="image-quality">{tx('جودة الضغط', 'Compression quality')}: {Math.round(quality * 100)}%</Label><input id="image-quality" type="range" min="0.2" max="0.95" step="0.05" value={quality} disabled={format === 'image/png'} onChange={(e) => setQuality(Number(e.target.value))} className="w-full disabled:opacity-50" />{format === 'image/png' && <p className="text-xs text-slate-500">{tx('PNG تنسيق غير فاقد؛ لا يؤثر منزلق الجودة عليه.', 'PNG is lossless; the quality slider does not affect it.')}</p>}</div>}
       <div className="space-y-2"><Label htmlFor="image-format">{tx('تنسيق الإخراج', 'Output format')}</Label><select id="image-format" value={format} onChange={(e) => setFormat(e.target.value)} className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select></div>
       {format === 'image/jpeg' && <div className="space-y-2"><Label htmlFor="image-bg">{tx('لون الخلفية عند التحويل إلى JPEG', 'Background for JPEG transparency')}</Label><Input id="image-bg" type="color" value={background} onChange={(e) => setBackground(e.target.value)} /></div>}
       <Button type="button" className="w-full" onClick={() => void exportImage(toolId === 'image-compressor' ? 'compress' : 'convert')}>{toolId === 'image-compressor' ? tx('اضغط الصورة ونزّلها', 'Compress and download') : tx('حوّل الصورة ونزّلها', 'Convert and download')}</Button>
@@ -379,7 +418,9 @@ function ImageTools({ toolId }: { toolId: string }) {
       {dataUrl && <div className="space-y-2"><Label htmlFor="image-data-url-output">Data URI</Label><textarea id="image-data-url-output" readOnly value={dataUrl} rows={6} className="w-full break-all rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-xs" /><CopyButton text={dataUrl}>{tx('نسخ Data URI', 'Copy Data URI')}</CopyButton></div>}
     </div>}
     {image && toolId === 'image-color-sampler' && <>
-      <p className="text-sm text-slate-600">{tx('انقر على نقطة في الصورة لالتقاط لونها.', 'Click a point in the image to sample its color.')}</p>
+      <p className="text-sm text-slate-600">{tx('انقر على نقطة في الصورة، أو أدخل إحداثيات البكسل ثم اضغط أخذ العينة.', 'Click a point in the image, or enter pixel coordinates and press Sample.')}</p>
+      <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="sample-x">{tx('إحداثي X بالبكسل', 'X coordinate in pixels')}</Label><Input id="sample-x" type="number" min="0" max={Math.max(0, image.image.naturalWidth - 1)} value={sampleX} onChange={(event) => setSampleX(Math.max(0, Math.min(image.image.naturalWidth - 1, Number(event.target.value) || 0)))} /></div><div className="space-y-2"><Label htmlFor="sample-y">{tx('إحداثي Y بالبكسل', 'Y coordinate in pixels')}</Label><Input id="sample-y" type="number" min="0" max={Math.max(0, image.image.naturalHeight - 1)} value={sampleY} onChange={(event) => setSampleY(Math.max(0, Math.min(image.image.naturalHeight - 1, Number(event.target.value) || 0)))} /></div></div>
+      <Button type="button" className="w-full" onClick={() => sampleAt(sampleX, sampleY)}>{tx('أخذ العينة', 'Sample')}</Button>
       <div className="max-h-72 overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-2"><img src={image.url} alt={tx('انقر لاختيار لون', 'Click to sample a color')} onClick={samplePixel} className="mx-auto max-h-64 max-w-full cursor-crosshair object-contain" /></div>
       {sampledColor && <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-3"><span className="h-10 w-10 rounded-lg border border-slate-200" style={{ backgroundColor: sampledColor }} /><code className="flex-1 font-mono">{sampledColor}</code><CopyButton text={sampledColor}>{tx('نسخ HEX', 'Copy HEX')}</CopyButton></div>}
     </>}
@@ -399,15 +440,16 @@ function FaviconMaker() {
   const [foreground, setForeground] = useState('#ffffff');
   const [shape, setShape] = useState<'rounded' | 'circle' | 'square'>('rounded');
   const escapeXml = (value: string) => value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[character]!);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="${shape === 'circle' ? '32' : shape === 'square' ? '0' : '14'}" fill="${background}"/><text x="32" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-size="${text.length > 2 ? '23' : '32'}" font-weight="700" fill="${foreground}">${escapeXml(text.slice(0, 3))}</text></svg>`;
+  const safeText = Array.from(text.trim()).slice(0, 3).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="${shape === 'circle' ? '32' : shape === 'square' ? '0' : '14'}" fill="${background}"/><text x="32" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-size="${Array.from(safeText).length > 2 ? '23' : '32'}" font-weight="700" fill="${foreground}">${escapeXml(safeText)}</text></svg>`;
   const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  const download = () => downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), 'bmo-favicon.svg');
+  const download = () => { if (safeText) downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), 'bmo-favicon.svg'); };
   return <div className="space-y-4">
     <p className="text-xs leading-5 text-slate-500">{tx('أنشئ أيقونة SVG بسيطة بالكامل في متصفحك.', 'Create a simple SVG icon entirely in your browser.')}</p>
-    <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="favicon-text">{tx('الأحرف (حتى 3)', 'Letters (up to 3)')}</Label><Input id="favicon-text" maxLength={3} value={text} onChange={(e) => setText(e.target.value)} /></div><div className="space-y-2"><Label htmlFor="favicon-shape">{tx('الشكل', 'Shape')}</Label><select id="favicon-shape" value={shape} onChange={(e) => setShape(e.target.value as typeof shape)} className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="rounded">{tx('مربع مستدير', 'Rounded square')}</option><option value="circle">{tx('دائرة', 'Circle')}</option><option value="square">{tx('مربع', 'Square')}</option></select></div></div>
+    <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="favicon-text">{tx('الأحرف (حتى 3 نقاط Unicode)', 'Characters (up to 3 Unicode code points)')}</Label><Input id="favicon-text" maxLength={12} value={text} onChange={(e) => setText(e.target.value)} /></div><div className="space-y-2"><Label htmlFor="favicon-shape">{tx('الشكل', 'Shape')}</Label><select id="favicon-shape" value={shape} onChange={(e) => setShape(e.target.value as typeof shape)} className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="rounded">{tx('مربع مستدير', 'Rounded square')}</option><option value="circle">{tx('دائرة', 'Circle')}</option><option value="square">{tx('مربع', 'Square')}</option></select></div></div>
     <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="favicon-bg">{tx('لون الخلفية', 'Background color')}</Label><Input id="favicon-bg" type="color" value={background} onChange={(e) => setBackground(e.target.value)} /></div><div className="space-y-2"><Label htmlFor="favicon-fg">{tx('لون النص', 'Text color')}</Label><Input id="favicon-fg" type="color" value={foreground} onChange={(e) => setForeground(e.target.value)} /></div></div>
     <div className="flex items-center justify-center rounded-xl bg-slate-50 p-5"><img src={dataUrl} width="96" height="96" alt={tx('معاينة الأيقونة', 'Icon preview')} /></div>
-    <Button type="button" className="w-full" onClick={download}>{tx('تنزيل SVG', 'Download SVG')}</Button>
+    <Button type="button" className="w-full" disabled={!safeText} onClick={download}>{tx('تنزيل SVG', 'Download SVG')}</Button>
   </div>;
 }
 
@@ -416,7 +458,7 @@ function RegexTester() {
   const [pattern, setPattern] = useState('\\btool\\b');
   const [flags, setFlags] = useState('gi');
   const [text, setText] = useState('BMO Tools makes everyday tools simple.');
-  const [result, setResult] = useState<string[]>([]);
+  const [result, setResult] = useState<{ matches: string[]; truncated: boolean }>({ matches: [], truncated: false });
   const [error, setError] = useState('');
   const [hasRun, setHasRun] = useState(false);
   const activeWorker = useRef<Worker | null>(null);
@@ -428,28 +470,38 @@ function RegexTester() {
   const markDirty = () => {
     setHasRun(false);
     setError('');
-    setResult([]);
+    setResult({ matches: [], truncated: false });
   };
   const run = () => {
     activeWorker.current?.terminate();
     if (activeTimeout.current !== null) window.clearTimeout(activeTimeout.current);
     setError('');
-    setResult([]);
+    setResult({ matches: [], truncated: false });
     setHasRun(true);
-    const workerSource = `self.onmessage = (event) => { try { const { pattern, flags, text } = event.data; const safeFlags = [...new Set((flags + 'g').split(''))].join(''); const regex = new RegExp(pattern, safeFlags); const matches = [...text.matchAll(regex)].slice(0, 100).map((match) => match[0]); self.postMessage({ matches }); } catch (error) { self.postMessage({ error: error instanceof Error ? error.message : 'Invalid regular expression' }); } };`;
+    const unsupported = [...flags].filter((flag) => !'dgimsuvy'.includes(flag));
+    if (unsupported.length > 0) {
+      setError(tx(`خيارات غير مدعومة: ${[...new Set(unsupported)].join('، ')}. الخيارات المدعومة: d g i m s u v y.`, `Unsupported flag(s): ${[...new Set(unsupported)].join(', ')}. Supported flags: d g i m s u v y.`));
+      return;
+    }
+    const duplicates = [...new Set([...flags].filter((flag, index) => flags.indexOf(flag) !== index))];
+    if (duplicates.length > 0) {
+      setError(tx(`خيارات مكررة: ${duplicates.join('، ')}. احذف التكرار ثم أعد الاختبار.`, `Duplicate flag(s): ${duplicates.join(', ')}. Remove duplicates and try again.`));
+      return;
+    }
+    const workerSource = `self.onmessage = (event) => { try { const { pattern, flags, text } = event.data; const regex = new RegExp(pattern, flags.includes('g') ? flags : flags + 'g'); const allMatches = [...text.matchAll(regex)]; self.postMessage({ matches: allMatches.slice(0, 100).map((match) => match[0]), truncated: allMatches.length > 100 }); } catch (error) { self.postMessage({ error: error instanceof Error ? error.message : 'Invalid regular expression' }); } };`;
     const workerUrl = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
     const worker = new Worker(workerUrl);
     activeWorker.current = worker;
     const timeout = window.setTimeout(() => { worker.terminate(); URL.revokeObjectURL(workerUrl); if (activeWorker.current === worker) activeWorker.current = null; if (activeTimeout.current === timeout) activeTimeout.current = null; setError(tx('تجاوز النمط المهلة الزمنية؛ جرّب نمطاً أبسط.', 'Pattern timed out; try a simpler expression.')); }, 300);
     activeTimeout.current = timeout;
-    worker.onmessage = (event: MessageEvent<{ matches?: string[]; error?: string }>) => {
+    worker.onmessage = (event: MessageEvent<{ matches?: string[]; truncated?: boolean; error?: string }>) => {
       window.clearTimeout(timeout);
       worker.terminate();
       URL.revokeObjectURL(workerUrl);
       if (activeWorker.current === worker) activeWorker.current = null;
       if (activeTimeout.current === timeout) activeTimeout.current = null;
       if (event.data.error) setError(event.data.error);
-      else setResult(event.data.matches || []);
+      else setResult({ matches: event.data.matches || [], truncated: Boolean(event.data.truncated) });
     };
     worker.onerror = () => {
       window.clearTimeout(timeout);
@@ -459,16 +511,16 @@ function RegexTester() {
       if (activeTimeout.current === timeout) activeTimeout.current = null;
       setError(tx('تعذر تشغيل اختبار التعبير النمطي.', 'The regular expression test could not run.'));
     };
-    worker.postMessage({ pattern: pattern.slice(0, 256), flags: flags.replace(/[^dgimsuvy]/g, ''), text: text.slice(0, 10000) });
+    worker.postMessage({ pattern: pattern.slice(0, 256), flags, text: text.slice(0, 10000) });
   };
   return <div className="space-y-4">
-    <p className="text-xs leading-5 text-slate-500">{tx('يُنفّذ الاختبار محلياً مع مهلة قصيرة لتجنّب تجميد الصفحة.', 'Tests run locally in a worker with a short timeout to keep the page responsive.')}</p>
+    <p className="text-xs leading-5 text-slate-500">{tx('الحد الأقصى للنمط 256 محرفًا وللنص 10000 محرف. يُنفّذ الاختبار محليًا؛ تُعرض أول 100 مطابقة، وتنتهي المهلة بعد 300 مللي ثانية.', 'Limits: 256 characters per pattern and 10,000 characters of test text. Tests run locally; the first 100 matches are shown, and execution times out after 300 ms. Supported flags: d g i m s u v y.')}</p>
     <div className="grid grid-cols-[1fr_100px] gap-3"><div className="space-y-2"><Label htmlFor="regex-pattern">{tx('التعبير النمطي', 'Pattern')}</Label><Input id="regex-pattern" value={pattern} onChange={(e) => { setPattern(e.target.value); markDirty(); }} maxLength={256} className="font-mono" /></div><div className="space-y-2"><Label htmlFor="regex-flags">{tx('الخيارات', 'Flags')}</Label><Input id="regex-flags" value={flags} onChange={(e) => { setFlags(e.target.value); markDirty(); }} maxLength={8} className="font-mono" /></div></div>
     <div className="space-y-2"><Label htmlFor="regex-text">{tx('النص المراد اختباره', 'Test text')}</Label><textarea id="regex-text" rows={5} maxLength={10000} value={text} onChange={(e) => { setText(e.target.value); markDirty(); }} className="w-full rounded-xl border border-slate-200 bg-white p-3 font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-500" /></div>
     <Button type="button" className="w-full" onClick={run}>{tx('اختبر النمط', 'Test pattern')}</Button>
     {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-    {result.length > 0 && <div className="space-y-2 rounded-xl border border-emerald-100 bg-emerald-50 p-4"><p className="font-semibold text-emerald-900">{tx('التطابقات', 'Matches')}: {result.length}</p><ul className="flex flex-wrap gap-2">{result.map((match, index) => <li key={`${index}-${match}`}><code className="rounded bg-white px-2 py-1 text-xs">{match}</code></li>)}</ul></div>}
-    {hasRun && !error && result.length === 0 && <p role="status" className="text-sm text-slate-500">{tx('لم يتم العثور على تطابقات.', 'No matches found.')}</p>}
+    {result.matches.length > 0 && <div role="status" aria-live="polite" className="space-y-2 rounded-xl border border-emerald-100 bg-emerald-50 p-4"><p className="font-semibold text-emerald-900">{tx('التطابقات', 'Matches')}: {result.matches.length}{result.truncated ? tx(' (تُعرض أول 100؛ توجد نتائج إضافية)', ' (showing the first 100; more matches exist)') : ''}</p><ul className="flex flex-wrap gap-2">{result.matches.map((match, index) => <li key={`${index}-${match}`}><code className="rounded bg-white px-2 py-1 text-xs">{match}</code></li>)}</ul></div>}
+    {hasRun && !error && result.matches.length === 0 && <p role="status" className="text-sm text-slate-500">{tx('لم يتم العثور على تطابقات.', 'No matches found.')}</p>}
   </div>;
 }
 

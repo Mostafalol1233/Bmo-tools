@@ -3,6 +3,7 @@ import { PDFDocument, degrees } from 'pdf-lib';
 import { ArrowDown, ArrowUp, FilePlus2, Files, ImagePlus, RotateCw, Scissors, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { hasInteractiveFormFields } from '@/lib/pdf-safety';
 
 type ToolMode = 'merge' | 'pages' | 'rotate' | 'images';
 type Notice = { kind: 'success' | 'error'; message: string } | null;
@@ -134,6 +135,12 @@ export default function PdfToolkit() {
     const output = await PDFDocument.create();
     for (const file of mergeFiles) {
       const source = await readPdf(file);
+      if (hasInteractiveFormFields(source)) {
+        throw new Error(tx(
+          `يتضمن الملف "${file.name}" حقول نموذج تفاعلية؛ لا يدعم الدمج الحالي الحفاظ عليها. استخدم محرر PDF يحافظ على النماذج.`,
+          `"${file.name}" contains interactive form fields; this merge cannot preserve them. Use a form-preserving PDF editor.`,
+        ));
+      }
       const pages = await output.copyPages(source, source.getPageIndices());
       pages.forEach((page) => output.addPage(page));
     }
@@ -145,6 +152,12 @@ export default function PdfToolkit() {
   const organizePages = () => runJob(async () => {
     if (!pdfFile) throw new Error(tx('اختر ملف PDF أولاً.', 'Choose a PDF file first.'));
     const source = await readPdf(pdfFile);
+    if (hasInteractiveFormFields(source)) {
+      throw new Error(tx(
+        'يحتوي ملف PDF على حقول نموذج تفاعلية؛ استخراج الصفحات أو حذفها قد يفقد هذه الحقول. استخدم محرر PDF يحافظ على النماذج.',
+        'This PDF contains interactive form fields; extracting or removing pages would lose them. Use a form-preserving PDF editor.',
+      ));
+    }
     const selected = parsePageSelection(pageSelection, source.getPageCount());
     const pageIndexes = pageAction === 'keep'
       ? selected

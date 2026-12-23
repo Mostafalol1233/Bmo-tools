@@ -1,4 +1,5 @@
 import { Star, ArrowUpRight, type LucideIcon } from 'lucide-react';
+import { Link } from 'wouter';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 export interface ToolItem {
@@ -13,7 +14,6 @@ export interface ToolItem {
 
 interface ToolCardProps {
   tool: ToolItem;
-  onClick: () => void;
   favorite: boolean;
   onToggleFavorite: () => void;
 }
@@ -46,35 +46,43 @@ const categoryClasses: Record<string, string> = {
   study: 'bg-amber-50 text-amber-700',
   text: 'bg-indigo-50 text-indigo-700',
   documents: 'bg-rose-50 text-rose-700',
+  spreadsheets: 'bg-emerald-50 text-emerald-700',
+  'image-editing': 'bg-pink-50 text-pink-700',
+  'video-editing': 'bg-violet-50 text-violet-700',
+  'audio-editing': 'bg-cyan-50 text-cyan-700',
+  ocr: 'bg-teal-50 text-teal-700',
+  'cad-3d': 'bg-indigo-50 text-indigo-700',
+  'currency-tools': 'bg-emerald-50 text-emerald-700',
+  'developer-tools': 'bg-blue-50 text-blue-700',
+  generators: 'bg-amber-50 text-amber-700',
   utility: 'bg-slate-100 text-slate-700',
 };
 
-export default function ToolCard({ tool, onClick, favorite, onToggleFavorite }: ToolCardProps) {
+export default function ToolCard({ tool, favorite, onToggleFavorite }: ToolCardProps) {
   const { t } = useLanguage();
   const Icon = tool.icon;
 
   return (
     <article className="group relative h-full">
-      <button
-        type="button"
-        onClick={onClick}
-        className="flex h-full min-h-[220px] w-full flex-col items-start rounded-2xl border border-slate-200/80 bg-white p-5 text-start shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+      <Link
+        href={`/tools/${tool.id}`}
+        className="tool-card flex h-full min-h-[208px] w-full flex-col items-start rounded-[1.35rem] border border-slate-200/80 bg-white p-5 text-start shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-950/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:min-h-[220px]"
       >
         <div className="mb-5 flex w-full items-start justify-between gap-3 pe-10">
           <span className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ring-1 transition-colors ${colorClasses[tool.color] || colorClasses.sky}`}>
             <Icon size={22} strokeWidth={1.9} aria-hidden="true" />
           </span>
-          <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${categoryClasses[tool.category] || categoryClasses.utility}`}>
+          <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${categoryClasses[tool.category] || categoryClasses.utility}`}>
             {t(`category.${tool.category}`)}
           </span>
         </div>
-        <h3 className="mb-2 text-base font-bold tracking-tight text-slate-900">{t(tool.titleKey)}</h3>
+        <h3 className="mb-2 text-[15px] font-bold tracking-tight text-slate-900 sm:text-base">{t(tool.titleKey)}</h3>
         <p className="mb-5 line-clamp-2 text-sm leading-6 text-slate-500">{t(tool.descKey)}</p>
         <span className="mt-auto inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700">
           {t('tools.open')}
           <ArrowUpRight size={14} aria-hidden="true" />
         </span>
-      </button>
+      </Link>
       <button
         type="button"
         onClick={(event) => {
@@ -83,7 +91,7 @@ export default function ToolCard({ tool, onClick, favorite, onToggleFavorite }: 
         }}
         aria-label={favorite ? t('tools.removeFavorite') : t('tools.addFavorite')}
         aria-pressed={favorite}
-        className="absolute end-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-400 shadow-sm transition hover:border-amber-200 hover:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        className="absolute end-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-400 shadow-sm transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
       >
         <Star size={16} fill={favorite ? 'currentColor' : 'none'} className={favorite ? 'text-amber-500' : ''} aria-hidden="true" />
       </button>

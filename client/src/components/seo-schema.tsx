@@ -1,121 +1,62 @@
+import { useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 interface SEOSchemaProps {
+  // Kept for compatibility with existing page usage. Tool modals are not
+  // standalone URLs, so this component intentionally emits no tool schema.
   type?: 'website' | 'tool';
   toolName?: string;
   toolDescription?: string;
+  toolId?: string;
 }
 
-const siteUrl = 'https://bmo-tools.vercel.app';
+const siteUrl = 'https://tools.iammo.dev';
 
-export default function SEOSchema({ type = 'website', toolName, toolDescription }: SEOSchemaProps) {
+export default function SEOSchema({ type = 'website', toolName, toolDescription, toolId }: SEOSchemaProps) {
   const { language } = useLanguage();
   const isArabic = language === 'ar';
-  const toolUrl = toolName ? `${siteUrl}/tools/${toolName.toLowerCase().replace(/\s+/g, '-')}` : siteUrl;
+
+  useEffect(() => {
+    document.head.querySelector('script[data-bmo-tool-schema]')?.remove();
+  }, []);
 
   const websiteSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: isArabic ? 'أدوات BMO' : 'BMO Tools',
+    name: 'BMO Tools',
     description: isArabic
-      ? 'أدوات BMO المجانية للذكاء الاصطناعي والمطورين والنصوص والصور وملفات PDF والحسابات، بالعربية والإنجليزية.'
-      : 'Free AI, developer, text, image, PDF and calculator tools in Arabic and English.',
-    url: siteUrl,
-    inLanguage: language,
-    author: { '@type': 'Organization', name: 'BMO Tools' },
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-      availability: 'https://schema.org/InStock',
-    },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: `${siteUrl}/?q={search_term_string}`,
-      'query-input': 'required name=search_term_string',
-    },
+      ? 'أدوات BMO مجانية وعملية للذكاء الاصطناعي والمطورين والنصوص والصور وملفات PDF والحسابات، بالعربية والإنجليزية.'
+      : 'Free practical AI, developer, text, image, PDF and calculator tools in Arabic and English.',
+    url: `${siteUrl}/`,
+    inLanguage: ['ar', 'en'],
   };
 
   const organizationSchema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'BMO Tools',
-    url: siteUrl,
+    url: `${siteUrl}/`,
     description: isArabic
-      ? 'منصة أدوات مجانية للذكاء الاصطناعي والمطورين والنصوص والصور وملفات PDF، بالعربية والإنجليزية.'
-      : 'Free Arabic and English AI, developer, text, image, and PDF tools.',
-    sameAs: [],
-    contactPoint: {
-      '@type': 'ContactPoint',
-      contactType: 'customer service',
-      availableLanguage: ['Arabic', 'English'],
-    },
+      ? 'منصة أدوات مجانية وعملية للذكاء الاصطناعي والمطورين، بالعربية والإنجليزية.'
+      : 'A collection of free practical AI and developer tools in Arabic and English.',
   };
 
-  const toolSchema = toolName ? {
+  const toolSchema = type === 'tool' && toolName && toolDescription && toolId ? {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: toolName,
     description: toolDescription,
-    url: toolUrl,
-    applicationCategory: 'UtilityApplication',
-    operatingSystem: 'Web Browser',
+    url: `${siteUrl}/tools/${toolId}`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web browser',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    author: { '@type': 'Organization', name: 'BMO Tools' },
+    inLanguage: ['ar', 'en'],
   } : null;
-
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: isArabic ? 'الرئيسية' : 'Home',
-        item: siteUrl,
-      },
-      ...(toolName ? [{
-        '@type': 'ListItem',
-        position: 2,
-        name: toolName,
-        item: toolUrl,
-      }] : []),
-    ],
-  };
-
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: isArabic ? 'كيف تعمل أدوات PDF؟' : 'How do the PDF tools work?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: isArabic
-            ? 'تتم معالجة ملفات PDF والصور داخل المتصفح على جهازك؛ لا تُرفع الملفات إلى خادم بواسطة أداة PDF.'
-            : 'PDF and image files are processed in your browser on your device; the PDF toolkit does not upload them to a server.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: isArabic ? 'هل الأدوات مجانية؟' : 'Are the tools free?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: isArabic
-            ? 'نعم، الأدوات مجانية للاستخدام. تتم عمليات PDF محلياً من دون رسوم خدمة أو حد يومي مفروض من الخادم.'
-            : 'Yes, the tools are free to use. PDF tasks run locally without service fees or server-enforced daily limits.',
-        },
-      },
-    ],
-  };
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      {type === 'website' && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
       {toolSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolSchema) }} />}
     </>
   );

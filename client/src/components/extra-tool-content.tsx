@@ -12,6 +12,7 @@ import {
   calculateSalary,
   calculateStatistics,
   calculateTip,
+  convertCase,
   countText,
   shiftDate,
   type DateUnit,
@@ -77,7 +78,14 @@ export default function ExtraToolContent({ toolId }: ExtraToolContentProps) {
 
   const onSubmit = (event: FormEvent<HTMLFormElement>, calculate: (data: FormData) => Record<string, number> | null) => {
     event.preventDefault();
-    const next = calculate(new FormData(event.currentTarget));
+    let next: Record<string, number> | null;
+    try {
+      next = calculate(new FormData(event.currentTarget));
+    } catch {
+      setError(tx('تحقق من القيم المدخلة ثم حاول مرة أخرى.', 'Check the values and try again.'));
+      setResult(null);
+      return;
+    }
     if (!next) {
       setError(tx('تحقق من القيم المدخلة ثم حاول مرة أخرى.', 'Check the values and try again.'));
       setResult(null);
@@ -234,12 +242,6 @@ export default function ExtraToolContent({ toolId }: ExtraToolContentProps) {
     }
 
     case 'case-converter': {
-      const convert = (mode: string) => {
-        if (mode === 'upper') return text.toLocaleUpperCase();
-        if (mode === 'lower') return text.toLocaleLowerCase();
-        if (mode === 'title') return text.toLocaleLowerCase().replace(/\b\w/g, (character) => character.toLocaleUpperCase());
-        return text.toLocaleLowerCase().replace(/(^\s*[a-z]|[.!?؟]\s+[a-z])/g, (match) => match.toLocaleUpperCase());
-      };
       return (
         <div className="space-y-4">
           <div className="space-y-2">
@@ -252,11 +254,11 @@ export default function ExtraToolContent({ toolId }: ExtraToolContentProps) {
               ['lower', tx('أحرف صغيرة', 'lowercase')],
               ['title', tx('أول كل كلمة كبير', 'Title Case')],
               ['sentence', tx('بداية الجملة كبيرة', 'Sentence case')],
-            ].map(([mode, label]) => <Button key={mode} type="button" variant="outline" className="rounded-xl" onClick={() => setConvertedText(convert(mode))}>{label}</Button>)}
+            ].map(([mode, label]) => <Button key={mode} type="button" variant="outline" className="rounded-xl" onClick={() => setConvertedText(convertCase(text, mode as 'upper' | 'lower' | 'title' | 'sentence'))}>{label}</Button>)}
           </div>
           {convertedText && <div className="space-y-2">
-            <Label>{tx('النص بعد التنسيق', 'Transformed text')}</Label>
-            <textarea readOnly value={convertedText} rows={5} className="flex w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm" />
+            <Label htmlFor="case-converter-output">{tx('النص بعد التنسيق', 'Transformed text')}</Label>
+            <textarea id="case-converter-output" readOnly value={convertedText} rows={5} className="flex w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm" />
             <Button type="button" variant="secondary" className="w-full rounded-xl" onClick={() => void navigator.clipboard?.writeText(convertedText)}>{tx('نسخ النص', 'Copy text')}</Button>
           </div>}
         </div>
@@ -298,8 +300,13 @@ export default function ExtraToolContent({ toolId }: ExtraToolContentProps) {
             const amount = Number(data.get('amount'));
             const direction = data.get('direction') === 'subtract' ? -1 : 1;
             const unit = String(data.get('unit')) as DateUnit;
-            const nextDate = shiftDate(date, amount * direction, unit);
-            if (!nextDate || !Number.isInteger(amount) || amount < 0) {
+            let nextDate: Date | null = null;
+            try {
+              nextDate = shiftDate(date, amount * direction, unit);
+            } catch {
+              nextDate = null;
+            }
+            if (!nextDate || !Number.isInteger(amount) || amount < 0 || !Number.isFinite(nextDate.getTime())) {
               setError(tx('أدخل تاريخاً ومقداراً صحيحين.', 'Enter a valid date and whole-number amount.'));
               setDateResult(null);
               return;

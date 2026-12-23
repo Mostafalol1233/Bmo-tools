@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,28 +16,74 @@ export default function AdditionalToolContent({ toolId }: AdditionalToolContentP
   const [result, setResult] = useState<ToolResult | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const tokenWorker = useRef<Worker | null>(null);
   const tx = (ar: string, en: string) => language === 'ar' ? ar : en;
-  const outputText = useMemo(() => result?.rows.map((row) => `${row.label[language]}: ${row.value}`).join('\n\n') ?? '', [result, language]);
+  const outputText = useMemo(() => result?.rows.map((row) => row.block ? row.value : `${row.label[language]}: ${row.value}`).join('\n\n') ?? '', [result, language]);
 
   useEffect(() => {
+    tokenWorker.current?.terminate();
+    tokenWorker.current = null;
     setValues(spec?.smokeValues ?? {});
     setResult(null);
     setError('');
+    setBusy(false);
+    return () => {
+      tokenWorker.current?.terminate();
+      tokenWorker.current = null;
+    };
   }, [toolId, spec]);
 
   if (!spec) return null;
 
   const setValue = (key: string, value: string) => setValues((current) => ({ ...current, [key]: value }));
+  const runTokenEstimatorInWorker = (input: ToolInput): Promise<ToolResult> => {
+    tokenWorker.current?.terminate();
+    const worker = new Worker(new URL('../workers/prompt-token-estimator.worker.ts', import.meta.url), { type: 'module' });
+    tokenWorker.current = worker;
+    return new Promise((resolve, reject) => {
+      const finish = () => {
+        worker.terminate();
+        if (tokenWorker.current === worker) tokenWorker.current = null;
+      };
+      worker.onmessage = (event: MessageEvent<{ count?: number; error?: string }>) => {
+        finish();
+        if (typeof event.data.count === 'number') {
+          resolve({
+            rows: [
+              { label: { en: 'Exact token count', ar: 'عدد الرموز الدقيق' }, value: String(event.data.count) },
+              { label: { en: 'Encoding', ar: 'الترميز' }, value: input.encoding ?? '' },
+            ],
+            note: { en: 'Counted exactly in a background browser worker; no data is uploaded.', ar: 'حُسبت بدقة في عامل خلفي داخل المتصفح؛ لا يتم رفع البيانات.' },
+          });
+        } else {
+          reject(new Error(event.data.error ?? 'Could not process this input / تعذرت معالجة هذا الإدخال'));
+        }
+      };
+      worker.onerror = () => {
+        finish();
+        reject(new Error('Token estimation worker failed / تعذر تشغيل عامل تقدير الرموز'));
+      };
+      worker.onmessageerror = () => {
+        finish();
+        reject(new Error('Token estimation worker returned invalid data / أعاد عامل تقدير الرموز بيانات غير صالحة'));
+      };
+      worker.postMessage({ text: input.text ?? '', encoding: input.encoding ?? '' });
+    });
+  };
   const run = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setBusy(true);
     setError('');
     try {
-      setResult(await spec.run(values, language));
+      setResult(toolId === 'prompt-token-estimator'
+        ? await runTokenEstimatorInWorker(values)
+        : await spec.run(values, language));
     } catch (cause) {
       console.error(`Local tool ${toolId} failed`, cause);
       setResult(null);
-      setError(tx('تعذرت معالجة الإدخال. تحقّق من التنسيق والقيم ثم حاول مرة أخرى.', 'Could not process this input. Check its format and values, then try again.'));
+      const message = cause instanceof Error ? cause.message : tx('تعذرت معالجة الإدخال.', 'Could not process this input.');
+      const [english, arabic] = message.split(' / ');
+      setError(language === 'ar' ? arabic || english : english);
     } finally {
       setBusy(false);
     }
@@ -72,6 +118,7 @@ export default function AdditionalToolContent({ toolId }: AdditionalToolContentP
                   onChange={(event) => setValue(field.key, event.target.value)}
                   placeholder={placeholder}
                   rows={field.rows ?? 5}
+                  maxLength={field.max}
                   className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm leading-6 outline-none transition focus-visible:ring-2 focus-visible:ring-blue-500"
                   dir="auto"
                 />
@@ -93,6 +140,7 @@ export default function AdditionalToolContent({ toolId }: AdditionalToolContentP
                   placeholder={placeholder}
                   min={field.min}
                   max={field.max}
+                  maxLength={field.type === 'text' ? field.max : undefined}
                   step={field.step}
                   dir={field.type === 'text' ? 'auto' : undefined}
                 />

@@ -1,154 +1,39 @@
-import { useLanguage } from '@/contexts/LanguageContext';
-import { ExternalLink, Github, Linkedin, Mail, Globe, Code, Zap } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, ArrowUpRight, Mail } from 'lucide-react';
 import MetaTags from '@/components/meta-tags';
-import SEOSchema from '@/components/seo-schema';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function About() {
-  const { t, language } = useLanguage();
-
-  const skills = [
-    'React', 'TypeScript', 'Node.js', 'Python', 'AI/ML', 'Next.js', 
-    'Express', 'PostgreSQL', 'MongoDB', 'AWS', 'Docker', 'GraphQL'
-  ];
-
-  const links = [
-    {
-      title: 'BMO Tools Website',
-      description: 'Professional calculator tools for daily use',
-      url: 'https://bemora.vercel.app',
-      icon: <Globe className="w-5 h-5" />,
-      color: 'bg-blue-500 hover:bg-blue-600'
-    },
-    {
-      title: 'GitHub Profile',
-      description: 'Open source projects and contributions',
-      url: 'https://github.com/Mustafa-Bemo',
-      icon: <Github className="w-5 h-5" />,
-      color: 'bg-gray-800 hover:bg-gray-900'
-    },
-    {
-      title: 'LinkedIn',
-      description: 'Professional networking and career updates',
-      url: 'https://linkedin.com/in/mustafa-bemo',
-      icon: <Linkedin className="w-5 h-5" />,
-      color: 'bg-blue-600 hover:bg-blue-700'
-    },
-    {
-      title: 'Email Contact',
-      description: 'Get in touch for projects and collaborations',
-      url: 'mailto:mustafa.bemo@gmail.com',
-      icon: <Mail className="w-5 h-5" />,
-      color: 'bg-green-500 hover:bg-green-600'
-    },
-    {
-      title: 'Portfolio Website',
-      description: 'Showcase of projects and achievements',
-      url: 'https://mustafa-bemo.vercel.app',
-      icon: <Code className="w-5 h-5" />,
-      color: 'bg-purple-500 hover:bg-purple-600'
-    }
-  ];
+  const { language } = useLanguage();
+  const ar = language === 'ar';
+  const title = ar ? 'عن BMO Tools' : 'About BMO Tools';
+  const description = ar
+    ? 'أدوات عملية للنصوص والحسابات والملفات والوسائط، في مكان واحد.'
+    : 'Practical tools for text, calculations, documents, and media, all in one place.';
 
   return (
-    <div className={`min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 py-8 px-4 ${language === 'ar' ? 'rtl' : 'ltr'}`}>
-      <MetaTags 
-        title={`${t('about.mostafa.name')} - ${t('about.mostafa.title')}`}
-        description={t('about.mostafa.description')}
-        keywords="Mostafa Mohamed, Full-Stack Developer, AI Specialist, BMO Tools, Web Development"
-      />
-      <SEOSchema type="website" />
-      
-      <div className="max-w-2xl mx-auto">
-        {/* Profile Header */}
-        <div className="text-center mb-8">
-          <div className="w-32 h-32 mx-auto mb-6 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-4xl font-bold shadow-xl">
-            MB
+    <main className="min-h-screen bg-[#f5f7fb] px-4 py-8 text-slate-900 sm:px-6">
+      <MetaTags title={`${title} | BMO Tools`} description={description} url="/about" />
+      <div className="mx-auto max-w-3xl">
+        <a href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:underline">
+          <ArrowLeft size={16} aria-hidden="true" /> {ar ? 'كل الأدوات' : 'All tools'}
+        </a>
+        <section className="mt-6 rounded-3xl bg-white p-7 shadow-sm ring-1 ring-slate-200 sm:p-10">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700">BMO Tools</p>
+          <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">{title}</h1>
+          <p className="mt-4 text-base leading-8 text-slate-600">{description}</p>
+          <p className="mt-4 text-sm leading-7 text-slate-600">
+            {ar ? 'تعمل العديد من الأدوات محليًا في متصفحك. راجع إرشادات كل أداة لمعرفة طريقة عملها وحدودها.' : 'Many tools run locally in your browser. Check each tool’s instructions for its capabilities and limits.'}
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a href="mailto:contact@iammo.dev" className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800">
+              <Mail size={16} aria-hidden="true" /> contact@iammo.dev
+            </a>
+            <a href="https://www.iammo.dev/" className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              {ar ? 'الموقع الشخصي' : 'Personal website'} <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
           </div>
-          
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            {t('about.mostafa.name')}
-          </h1>
-          
-          <p className="text-xl text-gray-600 dark:text-gray-300 mb-4">
-            {t('about.mostafa.title')}
-          </p>
-          
-          <p className="text-gray-500 dark:text-gray-400 max-w-md mx-auto">
-            {t('about.mostafa.description')}
-          </p>
-          
-          <div className="flex items-center justify-center gap-2 mt-4">
-            <Zap className="w-5 h-5 text-yellow-500" />
-            <span className="text-sm text-gray-600 dark:text-gray-400">
-              Available for freelance projects
-            </span>
-          </div>
-        </div>
-
-        {/* Skills */}
-        <Card className="mb-8">
-          <CardContent className="p-6">
-            <h2 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">
-              Technical Skills
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {skills.map((skill) => (
-                <Badge key={skill} variant="secondary" className="text-sm">
-                  {skill}
-                </Badge>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Links */}
-        <div className="space-y-4">
-          {links.map((link, index) => (
-            <Card key={index} className="transition-all duration-200 hover:scale-105 hover:shadow-lg">
-              <CardContent className="p-0">
-                <Button 
-                  asChild 
-                  variant="ghost" 
-                  className={`w-full h-auto p-6 justify-start text-left ${link.color} text-white hover:text-white transition-colors`}
-                >
-                  <a 
-                    href={link.url} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-4"
-                  >
-                    <div className="flex-shrink-0">
-                      {link.icon}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-lg mb-1">
-                        {link.title}
-                      </h3>
-                      <p className="text-sm opacity-90">
-                        {link.description}
-                      </p>
-                    </div>
-                    <ExternalLink className="w-4 h-4 flex-shrink-0 opacity-70" />
-                  </a>
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {/* Footer */}
-        <div className="text-center mt-12 pb-8">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            © 2024 Mostafa Mohamed. Built with React & TypeScript
-          </p>
-          <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
-            BMO Tools - Professional Calculator Suite
-          </p>
-        </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

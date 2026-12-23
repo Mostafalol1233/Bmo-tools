@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { additionalToolTranslations } from '@/lib/additional-tool-translations';
+import { secondToolTranslations } from '@/lib/second-tool-translations';
 
 type Language = 'ar' | 'en';
 
@@ -28,6 +29,15 @@ const translations: Record<Language, Record<string, string>> = {
     'hero.quickTitle': 'ابدأ بالأكثر استخداماً',
     'search.placeholder': 'ابحث عن أداة أو مهمة…',
     'search.clear': 'مسح البحث',
+    'search.suggestions': 'اقتراحات البحث',
+    'search.try': 'جرّب:',
+    'search.showing': 'تبحث عن',
+    'search.browseHint': 'ابحث بالاسم أو المهمة أو التقنية للوصول للأداة المناسبة.',
+    'search.suggestion.ai': 'ذكاء اصطناعي',
+    'search.suggestion.developer': 'مطور',
+    'search.suggestion.json': 'JSON',
+    'search.suggestion.prompt': 'مطالبات',
+    'search.suggestion.api': 'API',
     'tools.select': 'كل الأدوات، جاهزة وقتما تحتاجها',
     'tools.sectionSubtitle': 'اختر أداة وابدأ فوراً — نتائج واضحة من دون خطوات معقدة.',
     'tools.open': 'افتح الأداة',
@@ -49,7 +59,7 @@ const translations: Record<Language, Record<string, string>> = {
     'category.study': 'دراسة',
     'category.text': 'نصوص وتصميم',
     'category.utility': 'أدوات عامة',
-    'category.documents': 'ملفات PDF',
+    'category.documents': 'PDF والمستندات',
     'category.ai': 'الذكاء الاصطناعي',
     'category.developer': 'المطور',
     'category.productivity': 'الإنتاجية',
@@ -66,7 +76,7 @@ const translations: Record<Language, Record<string, string>> = {
     'percentage-calculator.title': 'حاسبة النسبة المئوية',
     'percentage-calculator.desc': 'احسب قيمة النسبة أو نسبتها من إجمالي.',
     'random-generator.title': 'مولد الأرقام العشوائية',
-    'random-generator.desc': 'ولّد رقماً أو مجموعة أرقام ضمن نطاق تختاره.',
+    'random-generator.desc': 'ولّد رقماً عشوائياً ضمن نطاق تختاره.',
     'countdown-timer.title': 'العداد التنازلي',
     'countdown-timer.desc': 'تابع الوقت المتبقي حتى موعدك القادم.',
     'date-difference.title': 'الفرق بين التواريخ',
@@ -98,7 +108,7 @@ const translations: Record<Language, Record<string, string>> = {
     'text-counter.title': 'عداد الكلمات والنصوص',
     'text-counter.desc': 'اعرف عدد الكلمات والحروف ووقت القراءة مباشرة.',
     'case-converter.title': 'تنسيق حالة الأحرف',
-    'case-converter.desc': 'حوّل النص الإنجليزي إلى أحرف كبيرة أو صغيرة أو عنوان.',
+    'case-converter.desc': 'حوّل النص إلى أحرف كبيرة أو صغيرة أو نمط العنوان أو حالة الجملة.',
     'average-calculator.title': 'حاسبة المتوسط والإحصاءات',
     'average-calculator.desc': 'احسب المتوسط والوسيط والمجموع والمدى لقائمة أرقام.',
     'date-calculator.title': 'حاسبة إضافة أو طرح مدة',
@@ -146,6 +156,15 @@ const translations: Record<Language, Record<string, string>> = {
     'hero.quickTitle': 'Start with a popular tool',
     'search.placeholder': 'Search for a tool or task…',
     'search.clear': 'Clear search',
+    'search.suggestions': 'Search suggestions',
+    'search.try': 'Try:',
+    'search.showing': 'Showing matches for',
+    'search.browseHint': 'Search by name, task, or technology to find the right tool faster.',
+    'search.suggestion.ai': 'AI',
+    'search.suggestion.developer': 'Developer',
+    'search.suggestion.json': 'JSON',
+    'search.suggestion.prompt': 'Prompts',
+    'search.suggestion.api': 'API',
     'tools.select': 'All your tools, ready when you are',
     'tools.sectionSubtitle': 'Pick a tool and get started — clear results without extra steps.',
     'tools.open': 'Open tool',
@@ -167,7 +186,7 @@ const translations: Record<Language, Record<string, string>> = {
     'category.study': 'Study',
     'category.text': 'Text & design',
     'category.utility': 'Utilities',
-    'category.documents': 'PDF tools',
+    'category.documents': 'PDF & documents',
     'category.ai': 'AI',
     'category.developer': 'Developer',
     'category.productivity': 'Productivity',
@@ -184,7 +203,7 @@ const translations: Record<Language, Record<string, string>> = {
     'percentage-calculator.title': 'Percentage Calculator',
     'percentage-calculator.desc': 'Calculate a percentage or its share of a total.',
     'random-generator.title': 'Random Number Generator',
-    'random-generator.desc': 'Generate one or more random numbers in your chosen range.',
+    'random-generator.desc': 'Generate a random number in your chosen range.',
     'countdown-timer.title': 'Countdown Timer',
     'countdown-timer.desc': 'Track the time remaining until an upcoming date.',
     'date-difference.title': 'Date Difference',
@@ -216,7 +235,7 @@ const translations: Record<Language, Record<string, string>> = {
     'text-counter.title': 'Word & Text Counter',
     'text-counter.desc': 'See word, character, and reading-time counts as you type.',
     'case-converter.title': 'Text Case Converter',
-    'case-converter.desc': 'Transform English text into upper, lower, or title case.',
+    'case-converter.desc': 'Transform text into upper, lower, title, or sentence case.',
     'average-calculator.title': 'Average & Statistics Calculator',
     'average-calculator.desc': 'Find the mean, median, sum, and range for a list of numbers.',
     'date-calculator.title': 'Date Add / Subtract Calculator',
@@ -248,6 +267,10 @@ const translations: Record<Language, Record<string, string>> = {
   },
 };
 
+export function translateForLanguage(language: Language, key: string): string {
+  return translations[language][key] ?? additionalToolTranslations[language][key] ?? secondToolTranslations[language][key] ?? key;
+}
+
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -262,7 +285,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem('bmo-language', language);
   }, [language]);
 
-  const t = (key: string) => translations[language][key] ?? additionalToolTranslations[language][key] ?? key;
+  const t = (key: string) => translateForLanguage(language, key);
   const setLanguage = (nextLanguage: Language) => setLanguageState(nextLanguage);
 
   return (

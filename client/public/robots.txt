@@ -2,5 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://bmo-tools.vercel.app/sitemap.xml
-Host: bmo-tools.vercel.app
+Sitemap: https://tools.iammo.dev/sitemap.xml

@@ -65,10 +65,30 @@
   body {
     @apply bg-background text-foreground font-cairo antialiased;
     font-family: 'Cairo', sans-serif;
+    background-image: radial-gradient(circle at 10% 0%, rgba(59, 130, 246, 0.06), transparent 28rem), radial-gradient(circle at 92% 18%, rgba(124, 58, 237, 0.045), transparent 24rem);
   }
 
   html {
     direction: rtl;
+    scroll-behavior: smooth;
+  }
+
+  ::selection {
+    background: rgba(59, 130, 246, 0.2);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 

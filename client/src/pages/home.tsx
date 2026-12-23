@@ -40,14 +40,14 @@ import {
   X,
 } from 'lucide-react';
 import ToolCard, { type ToolItem } from '@/components/tool-card';
-import CalculatorModal from '@/components/calculator-modal';
 import SEOSchema from '@/components/seo-schema';
 import MetaTags from '@/components/meta-tags';
-import { useLanguage } from '@/contexts/LanguageContext';
+import { translateForLanguage, useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { additionalTools } from '@/lib/additional-tool-catalog';
+import { secondToolGroups, secondToolItems } from '@/lib/second-tool-catalog';
 
-const tools: ToolItem[] = [
+export const tools: ToolItem[] = [
   { id: 'age-calculator', titleKey: 'age-calculator.title', descKey: 'age-calculator.desc', icon: CalendarDays, color: 'sky', category: 'date', searchTerms: ['age', 'birthday', 'ميلاد', 'عمر'] },
   { id: 'date-converter', titleKey: 'date-converter.title', descKey: 'date-converter.desc', icon: Calendar, color: 'violet', category: 'date', searchTerms: ['hijri', 'gregorian', 'هجري', 'ميلادي'] },
   { id: 'bmi-calculator', titleKey: 'bmi-calculator.title', descKey: 'bmi-calculator.desc', icon: HeartPulse, color: 'rose', category: 'health', searchTerms: ['weight', 'height', 'body mass', 'وزن', 'طول'] },
@@ -74,10 +74,16 @@ const tools: ToolItem[] = [
   { id: 'percentage-change', titleKey: 'percentage-change.title', descKey: 'percentage-change.desc', icon: Activity, color: 'cyan', category: 'math', searchTerms: ['percent increase', 'growth rate', 'تغير', 'زيادة', 'انخفاض'] },
   { id: 'pdf-toolkit', titleKey: 'pdf-toolkit.title', descKey: 'pdf-toolkit.desc', icon: FileText, color: 'rose', category: 'documents', searchTerms: ['pdf', 'merge', 'split', 'rotate', 'pages', 'images', 'document', 'دمج', 'تقسيم', 'تدوير', 'صور'] },
   ...additionalTools,
+  ...secondToolItems,
 ];
 
-const categories = ['all', 'ai', 'developer', 'productivity', 'media', 'math', 'date', 'money', 'health', 'study', 'text', 'utility', 'documents'] as const;
+const categories = ['all', 'ai', 'developer', 'productivity', 'media', 'math', 'date', 'money', 'health', 'study', 'text', 'utility', 'documents', ...secondToolGroups.filter(({ slug }) => slug !== 'documents').map(({ slug }) => slug)] as const;
 const favoriteStorageKey = 'bmo-favorite-tools';
+
+const normalizeSearch = (value: string) => value.normalize('NFKD').toLocaleLowerCase()
+  .replace(/[\u064b-\u065f\u0670\u0640]/g, '')
+  .replace(/[أإآٱ]/g, 'ا')
+  .replace(/ى/g, 'ي');
 
 function loadFavorites(): string[] {
   if (typeof window === 'undefined') return [];
@@ -90,9 +96,8 @@ function loadFavorites(): string[] {
 }
 
 export default function Home() {
-  const [selectedTool, setSelectedTool] = useState<string | null>(null);
   const [search, setSearch] = useState(() => typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('q') || '');
-  const [activeCategory, setActiveCategory] = useState<(typeof categories)[number]>('all');
+  const [activeCategory, setActiveCategory] = useState<string>('all');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -119,15 +124,24 @@ export default function Home() {
   }, []);
 
   const filteredTools = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase();
+    const query = normalizeSearch(search.trim());
     return tools.filter((tool) => {
       const matchesCategory = activeCategory === 'all' || tool.category === activeCategory;
       const matchesFavorite = !favoritesOnly || favorites.includes(tool.id);
-      const searchText = [t(tool.titleKey), t(tool.descKey), ...tool.searchTerms].join(' ').toLocaleLowerCase();
+      const searchText = normalizeSearch([
+        tool.id.replaceAll('-', ' '),
+        tool.category,
+        ...(['ar', 'en'] as const).flatMap((lang) => [
+          translateForLanguage(lang, `category.${tool.category}`),
+          translateForLanguage(lang, tool.titleKey),
+          translateForLanguage(lang, tool.descKey),
+        ]),
+        ...tool.searchTerms,
+      ].join(' '));
       const matchesSearch = !query || searchText.includes(query);
       return matchesCategory && matchesFavorite && matchesSearch;
     });
-  }, [activeCategory, favorites, favoritesOnly, search, t]);
+  }, [activeCategory, favorites, favoritesOnly, search]);
 
   const toggleFavorite = (toolId: string) => {
     setFavorites((current) => current.includes(toolId)
@@ -211,6 +225,15 @@ export default function Home() {
                 {search ? <button type="button" onClick={() => setSearch('')} aria-label={t('search.clear')} className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"><X size={16} /></button> : <kbd className="hidden rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-semibold text-slate-400 sm:block">⌘ K</kbd>}
               </div>
 
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs" aria-label={t('search.suggestions')}>
+                <span className="me-1 text-slate-400">{t('search.try')}</span>
+                {['ai', 'developer', 'json', 'prompt', 'api'].map((suggestion) => (
+                  <button key={suggestion} type="button" onClick={() => setSearch(suggestion)} className={`rounded-full border px-2.5 py-1 font-semibold transition ${search.toLocaleLowerCase() === suggestion ? 'border-blue-300 bg-blue-500/20 text-blue-100' : 'border-white/15 bg-white/5 text-slate-300 hover:border-white/30 hover:bg-white/10 hover:text-white'}`}>
+                    {t(`search.suggestion.${suggestion}`)}
+                  </button>
+                ))}
+              </div>
+
               <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs font-medium text-slate-300">
                 <span className="inline-flex items-center gap-1.5"><span className="text-lg font-black text-white">{tools.length}</span> {t('hero.stat.tools')}</span>
                 <span className="hidden h-4 w-px bg-white/15 sm:block" />
@@ -253,7 +276,7 @@ export default function Home() {
               <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">{t('tools.select')}</h2>
               <p className="mt-2 text-sm text-slate-500">{t('tools.sectionSubtitle')}</p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
               <Button type="button" variant={favoritesOnly ? 'default' : 'outline'} size="sm" className="rounded-full" onClick={() => setFavoritesOnly((value) => !value)}>
                 <Star size={15} className="me-1.5" fill={favoritesOnly ? 'currentColor' : 'none'} />
                 {favoritesOnly ? t('tools.showAll') : t('tools.showFavorites')}
@@ -272,8 +295,13 @@ export default function Home() {
             })}
           </div>
 
+          <div className="mb-4 flex min-h-6 items-center justify-between gap-3 text-xs text-slate-500" aria-live="polite">
+            <span>{search ? `${t('search.showing')} “${search}”` : t('search.browseHint')}</span>
+            {search && <button type="button" onClick={() => setSearch('')} className="font-semibold text-blue-700 hover:text-blue-900">{t('search.clear')}</button>}
+          </div>
+
           {filteredTools.length > 0 ? <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredTools.map((tool) => <ToolCard key={tool.id} tool={tool} onClick={() => setSelectedTool(tool.id)} favorite={favorites.includes(tool.id)} onToggleFavorite={() => toggleFavorite(tool.id)} />)}
+            {filteredTools.map((tool) => <ToolCard key={tool.id} tool={tool} favorite={favorites.includes(tool.id)} onToggleFavorite={() => toggleFavorite(tool.id)} />)}
           </div> : <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500"><Search size={22} /></div>
             <h3 className="mt-4 text-lg font-bold text-slate-900">{t('tools.emptyTitle')}</h3>
@@ -298,7 +326,7 @@ export default function Home() {
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 font-bold text-white">MM</div>
               <div><p className="font-bold text-slate-900">{t('about.mostafa.name')}</p><p className="mt-0.5 text-xs text-slate-500">{t('about.mostafa.title')}</p></div>
-              <a href="https://mustaf.vercel.app/" target="_blank" rel="noopener noreferrer" className="ms-auto inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">
+              <a href="https://www.iammo.dev/" target="_blank" rel="noopener noreferrer" className="ms-auto inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">
                 {t('about.mostafa.website')} <ArrowUpRight size={14} />
               </a>
             </div>
@@ -309,11 +337,11 @@ export default function Home() {
             <h2 className="mt-5 text-2xl font-extrabold tracking-tight">{t('contact.title')}</h2>
             <p className="mt-3 text-sm leading-7 text-slate-300">{t('contact.description')}</p>
             <div className="mt-6 grid gap-3">
-              <a href="mailto:contact@mustaf.vercel.app" className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4 transition hover:bg-white/10">
-                <span><span className="block text-xs font-semibold text-slate-300">{t('contact.email.title')}</span><span className="mt-1 block text-sm font-semibold">contact@mustaf.vercel.app</span></span>
+              <a href="mailto:contact@iammo.dev" className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4 transition hover:bg-white/10">
+                <span><span className="block text-xs font-semibold text-slate-300">{t('contact.email.title')}</span><span className="mt-1 block text-sm font-semibold">contact@iammo.dev</span></span>
                 <ArrowUpRight size={17} className="text-blue-200" />
               </a>
-              <a href="https://bemora.vercel.app" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4 transition hover:bg-white/10">
+              <a href="https://www.iammo.dev/" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4 transition hover:bg-white/10">
                 <span><span className="block text-xs font-semibold text-slate-300">{t('contact.website.title')}</span><span className="mt-1 block text-sm">{t('contact.website.description')}</span></span>
                 <ArrowUpRight size={17} className="text-blue-200" />
               </a>
@@ -325,11 +353,10 @@ export default function Home() {
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-7 text-center sm:flex-row sm:px-6 sm:text-start lg:px-8">
           <div><p className="font-extrabold tracking-tight text-slate-900">{t('footer.title')}</p><p className="mt-1 text-xs text-slate-500">{t('footer.subtitle')}</p></div>
-          <p className="text-xs text-slate-500">{t('footer.copyright')} <span className="mx-1 text-slate-300">•</span> {t('footer.developed')} <a href="https://mustaf.vercel.app/" className="font-semibold text-blue-700 hover:underline">{t('about.mostafa.name')}</a></p>
+          <p className="text-xs text-slate-500">{t('footer.copyright')} <span className="mx-1 text-slate-300">•</span> {t('footer.developed')} <a href="https://www.iammo.dev/" className="font-semibold text-blue-700 hover:underline">{t('about.mostafa.name')}</a></p>
         </div>
       </footer>
 
-      {selectedTool && <CalculatorModal toolId={selectedTool} onClose={() => setSelectedTool(null)} />}
     </div>
   );
 }
