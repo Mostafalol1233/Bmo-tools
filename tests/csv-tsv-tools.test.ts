@@ -10,6 +10,7 @@ assert.deepEqual(rows, [
 ]);
 assert.equal(parseDelimited('a\tb\n\t\n', '\t')[1][0], '');
 assert.equal(convertDelimited('a,b\n"=SUM(1,2)",@cmd\n', 'csv', 'tsv', true), "a\tb\r\n'=SUM(1,2)\t'@cmd\r\n");
+assert.equal(convertDelimited('a\n"  =1+1"\n', 'csv', 'tsv', true), "a\r\n'  =1+1\r\n");
 assert.equal(convertDelimited('a,b\n"=SUM(1,2)",@cmd\n', 'csv', 'tsv', false), 'a\tb\r\n=SUM(1,2)\t@cmd\r\n');
 assert.equal(stringifyDelimited([['a', 'x\ty'], ['']], 'tsv'), 'a\t"x\ty"\r\n\r\n');
 assert.throws(() => parseDelimited('"unterminated', ','), /Unclosed quoted field/);

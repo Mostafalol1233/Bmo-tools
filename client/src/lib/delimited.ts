@@ -40,7 +40,7 @@ export function parseDelimited(input: string, delimiter: ',' | '\t'): string[][]
 
 export function escapeDelimitedCell(value: string, delimiter: ',' | '\t', safeForSpreadsheets = true): string {
   let output = value.replace(/\r\n|\r|\n/g, '\n');
-  if (safeForSpreadsheets && /^[=+\-@]/.test(output)) output = `'${output}`;
+  if (safeForSpreadsheets && /^\s*[=+\-@]/u.test(output)) output = `'${output}`;
   if (output.includes('"') || output.includes(delimiter) || output.includes('\n')) return `"${output.replace(/"/g, '""')}"`;
   return output;
 }
