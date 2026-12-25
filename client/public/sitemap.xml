@@ -115,7 +115,9 @@
   <url><loc>https://tools.iammo.dev/tools/pdf-extract-pages</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-delete-pages</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-reorder-pages</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-duplicate-pages</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-page-numbers</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-bates-numbering</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-watermark</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-header-footer</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-add-blank-pages</loc></url>

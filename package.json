@@ -10,6 +10,7 @@
     "check": "tsc",
     "test:image-batch": "tsx tests/image-batch-regression.ts",
     "test:zip": "tsx tests/zip-tools-regression.ts",
+    "test:pdf-pages": "tsx tests/pdf-page-tools.test.ts",
     "test:seo": "node tests/prerender-regression.mjs",
     "db:push": "drizzle-kit push"
   },

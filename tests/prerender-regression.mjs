@@ -14,7 +14,7 @@ if (generated.length !== 233) throw new Error(`Expected 233 generated tools, fou
 if (generated.length !== sitemapTools.length) throw new Error(`Generated ${generated.length} tools, sitemap lists ${sitemapTools.length}`);
 if (generated.join('\n') !== sitemapTools.join('\n')) throw new Error('Generated tool ids do not exactly match sitemap tool ids');
 
-for (const id of ['age-calculator', 'prompt-template-builder', 'json-formatter', 'typing-speed-test', 'pdf-to-text', 'xlsx-to-csv', 'image-crop', 'video-trim', 'arabic-english-ocr', 'currency-converter', 'scientific-calculator', 'zip-creator', 'zip-extractor']) {
+for (const id of ['age-calculator', 'prompt-template-builder', 'json-formatter', 'typing-speed-test', 'pdf-to-text', 'pdf-duplicate-pages', 'pdf-bates-numbering', 'xlsx-to-csv', 'image-crop', 'video-trim', 'arabic-english-ocr', 'currency-converter', 'scientific-calculator', 'zip-creator', 'zip-extractor']) {
   const file = path.join(toolsDir, id, 'index.html');
   if (!fs.existsSync(file)) throw new Error(`Missing generated page: ${id}`);
   const html = fs.readFileSync(file, 'utf8');

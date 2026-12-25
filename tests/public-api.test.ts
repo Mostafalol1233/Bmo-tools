@@ -66,10 +66,10 @@ try {
 
   const capabilities = response = await request(port, '/api/v1/capabilities');
   assert.equal(capabilities.status, 200);
-  for (const toolId of ['json-to-xml', 'html-formatter', 'css-minifier', 'sql-formatter', 'qr-code-generator', 'barcode-generator', 'invoice-generator', 'resume-generator', 'currency-converter', 'pdf-page-report', 'pdf-split-pages', 'pdf-extract-pages', 'pdf-delete-pages', 'pdf-reorder-pages', 'pdf-add-blank-pages', 'pdf-edit-metadata', 'pdf-clean-metadata', 'pdf-resave', 'pdf-page-numbers', 'pdf-watermark']) {
+  for (const toolId of ['json-to-xml', 'html-formatter', 'css-minifier', 'sql-formatter', 'qr-code-generator', 'barcode-generator', 'invoice-generator', 'resume-generator', 'currency-converter', 'pdf-page-report', 'pdf-split-pages', 'pdf-extract-pages', 'pdf-delete-pages', 'pdf-reorder-pages', 'pdf-duplicate-pages', 'pdf-add-blank-pages', 'pdf-edit-metadata', 'pdf-clean-metadata', 'pdf-resave', 'pdf-page-numbers', 'pdf-bates-numbering', 'pdf-watermark']) {
     assert.ok(capabilities.json.capabilities.some((item: any) => item.id === toolId), `missing capability ${toolId}`);
   }
-  assert.equal(capabilities.json.capabilities.length, 89);
+  assert.equal(capabilities.json.capabilities.length, 91);
   assert.equal(capabilities.json.limits.max_body_bytes, 512 * 1024);
 
   response = await request(port, '/api/v1/tools/json-to-xml', 'POST', { values: { text: '{"message":"A&B"}', root: 'root' } }, '192.0.2.101');
@@ -121,6 +121,9 @@ try {
   assert.equal(response.status, 200); assert.equal((await PDFDocument.load(Buffer.from(response.json.data.files[0].base64, 'base64'))).getPageCount(), 2);
   response = await pdfRequest('pdf-reorder-pages', { pages: [3, 2, 1] }, '192.0.2.125');
   assert.equal(response.status, 200); assert.equal((await PDFDocument.load(Buffer.from(response.json.data.files[0].base64, 'base64'))).getPageCount(), 3);
+  response = await pdfRequest('pdf-duplicate-pages', { copies: 2 }, '192.0.2.135');
+  const duplicate = await PDFDocument.load(Buffer.from(response.json.data.files[0].base64, 'base64'));
+  assert.equal(response.status, 200); assert.deepEqual(duplicate.getPages().map((page) => page.getWidth()), [100, 200, 300, 100, 200, 300]);
   response = await pdfRequest('pdf-add-blank-pages', { count: 1, position: 'start' }, '192.0.2.126');
   assert.equal(response.status, 200); assert.equal((await PDFDocument.load(Buffer.from(response.json.data.files[0].base64, 'base64'))).getPageCount(), 4);
   response = await pdfRequest('pdf-edit-metadata', { title: 'Updated title', author: 'Test' }, '192.0.2.127');
@@ -131,6 +134,8 @@ try {
   assert.equal(response.status, 200); assert.equal((await PDFDocument.load(Buffer.from(response.json.data.files[0].base64, 'base64'))).getPageCount(), 3);
   response = await pdfRequest('pdf-page-numbers', { format: 'Page {n}' }, '192.0.2.130');
   assert.equal(response.status, 200);
+  response = await pdfRequest('pdf-bates-numbering', { prefix: 'CASE-', start_at: 7, digits: 4, format: '{prefix}{number}' }, '192.0.2.136');
+  assert.equal(response.status, 200); assert.equal((await PDFDocument.load(Buffer.from(response.json.data.files[0].base64, 'base64'))).getPageCount(), 3);
   response = await pdfRequest('pdf-watermark', { text: 'DRAFT' }, '192.0.2.131');
   assert.equal(response.status, 200);
   response = await pdfRequest('pdf-extract-pages', { pages: [0] }, '192.0.2.132');

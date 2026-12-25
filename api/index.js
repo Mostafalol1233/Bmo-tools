@@ -6,6 +6,7 @@ import {
   Brush,
   CheckCircle2,
   Columns2,
+  Copy,
   Crop,
   FileImage,
   KeyRound,
@@ -104,7 +105,9 @@ var second_tool_manifest_default = {
     { id: "pdf-extract-pages", group: "documents", op: "pdfExtract", form: "pageList", accept: "application/pdf,.pdf", files: 1, title: { en: "Extract PDF pages", ar: "\u0627\u0633\u062A\u062E\u0631\u0627\u062C \u0635\u0641\u062D\u0627\u062A \u0645\u0646 PDF" }, description: { en: "Keep only the page numbers you choose and save them as a new PDF.", ar: "\u0627\u062D\u062A\u0641\u0638 \u0628\u0627\u0644\u0635\u0641\u062D\u0627\u062A \u0627\u0644\u062A\u064A \u062A\u062E\u062A\u0627\u0631\u0647\u0627 \u0641\u0642\u0637 \u0648\u0627\u062D\u0641\u0638\u0647\u0627 \u0641\u064A \u0645\u0644\u0641 PDF \u062C\u062F\u064A\u062F." } },
     { id: "pdf-delete-pages", group: "documents", op: "pdfDelete", form: "pageList", accept: "application/pdf,.pdf", files: 1, title: { en: "Delete PDF pages", ar: "\u062D\u0630\u0641 \u0635\u0641\u062D\u0627\u062A \u0645\u0646 PDF" }, description: { en: "Remove selected pages from a PDF while preserving the remaining page order.", ar: "\u0627\u062D\u0630\u0641 \u0635\u0641\u062D\u0627\u062A \u0645\u062D\u062F\u062F\u0629 \u0645\u0646 PDF \u0645\u0639 \u0627\u0644\u062D\u0641\u0627\u0638 \u0639\u0644\u0649 \u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u0635\u0641\u062D\u0627\u062A \u0627\u0644\u0645\u062A\u0628\u0642\u064A\u0629." } },
     { id: "pdf-reorder-pages", group: "documents", op: "pdfReorder", form: "pageOrder", accept: "application/pdf,.pdf", files: 1, title: { en: "Reorder PDF pages", ar: "\u0625\u0639\u0627\u062F\u0629 \u062A\u0631\u062A\u064A\u0628 \u0635\u0641\u062D\u0627\u062A PDF" }, description: { en: "Arrange every PDF page in a custom order, for example 3,1,2,4.", ar: "\u0631\u062A\u0651\u0628 \u0635\u0641\u062D\u0627\u062A PDF \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u0630\u064A \u062A\u0631\u064A\u062F\u0647\u060C \u0645\u062B\u0644 3\u060C1\u060C2\u060C4." } },
+    { id: "pdf-duplicate-pages", group: "documents", op: "pdfDuplicate", form: "duplicatePages", accept: "application/pdf,.pdf", files: 1, title: { en: "Duplicate PDF pages", ar: "\u0646\u0633\u062E \u0635\u0641\u062D\u0627\u062A PDF \u0645\u0643\u0631\u0631\u0629" }, description: { en: "Repeat every page in order a chosen number of times and save one PDF.", ar: "\u0643\u0631\u0651\u0631 \u0643\u0644 \u0635\u0641\u062D\u0629 \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0639\u062F\u062F\u064B\u0627 \u062A\u062E\u062A\u0627\u0631\u0647 \u0648\u0627\u062D\u0641\u0638 \u0645\u0644\u0641 PDF \u0648\u0627\u062D\u062F\u064B\u0627." } },
     { id: "pdf-page-numbers", group: "documents", op: "pdfPageNumbers", form: "pageNumbers", accept: "application/pdf,.pdf", files: 1, title: { en: "Add PDF page numbers", ar: "\u0625\u0636\u0627\u0641\u0629 \u0623\u0631\u0642\u0627\u0645 \u0635\u0641\u062D\u0627\u062A PDF" }, description: { en: "Add numbered footers to PDF pages with a starting number and adjustable size.", ar: "\u0623\u0636\u0641 \u062A\u0631\u0642\u064A\u0645\u064B\u0627 \u0623\u0633\u0641\u0644 \u0635\u0641\u062D\u0627\u062A PDF \u0645\u0639 \u062A\u062D\u062F\u064A\u062F \u0631\u0642\u0645 \u0627\u0644\u0628\u062F\u0627\u064A\u0629 \u0648\u062D\u062C\u0645 \u0627\u0644\u062E\u0637." } },
+    { id: "pdf-bates-numbering", group: "documents", op: "pdfBates", form: "batesNumbering", accept: "application/pdf,.pdf", files: 1, title: { en: "Add Bates numbers to a PDF", ar: "\u0625\u0636\u0627\u0641\u0629 \u062A\u0631\u0642\u064A\u0645 Bates \u0625\u0644\u0649 PDF" }, description: { en: "Stamp sequential Bates identifiers with a prefix, padded digits, and placement.", ar: "\u0623\u0636\u0641 \u0645\u0639\u0631\u0651\u0641\u0627\u062A Bates \u0645\u062A\u0633\u0644\u0633\u0644\u0629 \u0628\u0628\u0627\u062F\u0626\u0629 \u0648\u062E\u0627\u0646\u0627\u062A \u0645\u0645\u0644\u0648\u0621\u0629 \u0648\u0645\u0648\u0636\u0639 \u062A\u062E\u062A\u0627\u0631\u0647." } },
     { id: "pdf-watermark", group: "documents", op: "pdfWatermark", form: "watermark", accept: "application/pdf,.pdf", files: 1, title: { en: "Watermark a PDF", ar: "\u0625\u0636\u0627\u0641\u0629 \u0639\u0644\u0627\u0645\u0629 \u0645\u0627\u0626\u064A\u0629 \u0625\u0644\u0649 PDF" }, description: { en: "Stamp a light, angled text watermark across each page of a PDF.", ar: "\u0636\u0639 \u0639\u0644\u0627\u0645\u0629 \u0645\u0627\u0626\u064A\u0629 \u0646\u0635\u064A\u0629 \u0645\u0627\u0626\u0644\u0629 \u0648\u0634\u0641\u0627\u0641\u0629 \u0639\u0644\u0649 \u0635\u0641\u062D\u0627\u062A \u0645\u0644\u0641 PDF." } },
     { id: "pdf-header-footer", group: "documents", op: "pdfHeaderFooter", form: "headerFooter", accept: "application/pdf,.pdf", files: 1, title: { en: "Add PDF headers and footers", ar: "\u0625\u0636\u0627\u0641\u0629 \u062A\u0631\u0648\u064A\u0633\u0629 \u0648\u062A\u0630\u064A\u064A\u0644 \u0625\u0644\u0649 PDF" }, description: { en: "Add custom header or footer text to every page, with optional page numbering.", ar: "\u0623\u0636\u0641 \u0646\u0635\u064B\u0627 \u0645\u062E\u0635\u0635\u064B\u0627 \u0641\u064A \u062A\u0631\u0648\u064A\u0633\u0629 \u0623\u0648 \u062A\u0630\u064A\u064A\u0644 \u0643\u0644 \u0635\u0641\u062D\u0629 \u0645\u0639 \u062E\u064A\u0627\u0631 \u062A\u0631\u0642\u064A\u0645 \u0627\u0644\u0635\u0641\u062D\u0627\u062A." } },
     { id: "pdf-add-blank-pages", group: "documents", op: "pdfBlankPages", form: "blankPages", accept: "application/pdf,.pdf", files: 1, title: { en: "Insert blank PDF pages", ar: "\u0625\u062F\u0631\u0627\u062C \u0635\u0641\u062D\u0627\u062A \u0641\u0627\u0631\u063A\u0629 \u0641\u064A PDF" }, description: { en: "Insert one or more blank pages before a selected page in an existing PDF.", ar: "\u0623\u062F\u0631\u062C \u0635\u0641\u062D\u0629 \u0641\u0627\u0631\u063A\u0629 \u0623\u0648 \u0623\u0643\u062B\u0631 \u0642\u0628\u0644 \u0635\u0641\u062D\u0629 \u062A\u062E\u062A\u0627\u0631\u0647\u0627 \u062F\u0627\u062E\u0644 \u0645\u0644\u0641 PDF." } },
@@ -170,7 +173,7 @@ var second_tool_manifest_default = {
     { id: "image-split-grid", group: "image-editing", op: "imageGridSplit", form: "imageGrid", accept: "image/*", files: 1, title: { en: "Split an image into a grid", ar: "\u062A\u0642\u0633\u064A\u0645 \u0635\u0648\u0631\u0629 \u0625\u0644\u0649 \u0634\u0628\u0643\u0629" }, description: { en: "Slice an image into equal rows and columns and download the pieces in a ZIP.", ar: "\u0642\u0633\u0651\u0645 \u0627\u0644\u0635\u0648\u0631\u0629 \u0625\u0644\u0649 \u0635\u0641\u0648\u0641 \u0648\u0623\u0639\u0645\u062F\u0629 \u0645\u062A\u0633\u0627\u0648\u064A\u0629 \u0648\u0646\u0632\u0651\u0644 \u0627\u0644\u0623\u062C\u0632\u0627\u0621 \u0641\u064A ZIP." } },
     { id: "image-add-padding", group: "image-editing", op: "imagePadding", form: "imagePadding", accept: "image/*", files: 1, title: { en: "Add image padding", ar: "\u0625\u0636\u0627\u0641\u0629 \u0645\u0633\u0627\u062D\u0629 \u062D\u0648\u0644 \u0627\u0644\u0635\u0648\u0631\u0629" }, description: { en: "Expand the canvas with a chosen background color and even padding.", ar: "\u0648\u0633\u0651\u0639 \u0645\u0633\u0627\u062D\u0629 Canvas \u0628\u0644\u0648\u0646 \u062E\u0644\u0641\u064A\u0629 \u062A\u062E\u062A\u0627\u0631\u0647 \u0648\u0647\u0648\u0627\u0645\u0634 \u0645\u062A\u0633\u0627\u0648\u064A\u0629." } },
     { id: "image-tile-pattern", group: "image-editing", op: "imageTile", form: "imageTile", accept: "image/*", files: 1, title: { en: "Repeat an image as a tile pattern", ar: "\u062A\u0643\u0631\u0627\u0631 \u0627\u0644\u0635\u0648\u0631\u0629 \u0643\u0646\u0645\u0637 \u0645\u062A\u062A\u0627\u0628\u0639" }, description: { en: "Repeat a small image across a larger canvas to create a seamless tile pattern.", ar: "\u0643\u0631\u0651\u0631 \u0635\u0648\u0631\u0629 \u0635\u063A\u064A\u0631\u0629 \u0639\u0644\u0649 \u0645\u0633\u0627\u062D\u0629 \u0623\u0643\u0628\u0631 \u0644\u0625\u0646\u0634\u0627\u0621 \u0646\u0645\u0637 \u0645\u062A\u062A\u0627\u0628\u0639." } },
-    { id: "image-batch-resize", group: "image-editing", op: "imageBatchResize", form: "imageBatch", accept: "image/*", files: 2, title: { en: "Resize multiple images", ar: "\u062A\u063A\u064A\u064A\u0631 \u062D\u062C\u0645 \u0639\u062F\u0629 \u0635\u0648\u0631 \u062F\u0641\u0639\u0629 \u0648\u0627\u062D\u062F\u0629" }, description: { en: "Resize a batch of images to fit within maximum dimensions and download them together.", ar: "\u063A\u064A\u0651\u0631 \u062D\u062C\u0645 \u0645\u062C\u0645\u0648\u0639\u0629 \u0635\u0648\u0631 \u0644\u062A\u0646\u0627\u0633\u0628 \u0623\u0628\u0639\u0627\u062F\u064B\u0627 \u0642\u0635\u0648\u0649 \u0648\u0646\u0632\u0651\u0644\u0647\u0627 \u0645\u062C\u0645\u0639\u0629." } },
+    { id: "image-batch-resize", group: "image-editing", op: "imageBatchResize", form: "imageBatch", accept: "image/*", files: 2, title: { en: "Resize and compress multiple images", ar: "\u062A\u063A\u064A\u064A\u0631 \u062D\u062C\u0645 \u0648\u0636\u063A\u0637 \u0639\u062F\u0629 \u0635\u0648\u0631 \u062F\u0641\u0639\u0629 \u0648\u0627\u062D\u062F\u0629" }, description: { en: "Resize and encode a batch of images as JPG, PNG, or WebP with selectable quality, transparency handling, and a ZIP download.", ar: "\u063A\u064A\u0651\u0631 \u062D\u062C\u0645 \u0645\u062C\u0645\u0648\u0639\u0629 \u0635\u0648\u0631 \u0648\u0627\u0636\u063A\u0637\u0647\u0627 \u0628\u0635\u064A\u063A\u0629 JPG \u0623\u0648 PNG \u0623\u0648 WebP \u0645\u0639 \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u062C\u0648\u062F\u0629 \u0648\u0627\u0644\u062D\u0641\u0627\u0638 \u0639\u0644\u0649 \u0627\u0644\u0634\u0641\u0627\u0641\u064A\u0629 \u0648\u062A\u0646\u0632\u064A\u0644 ZIP." } },
     { id: "image-meme-maker", group: "image-editing", op: "imageMeme", form: "imageMeme", accept: "image/*", files: 1, title: { en: "Make an image meme", ar: "\u0625\u0646\u0634\u0627\u0621 \u0645\u064A\u0645 \u0645\u0646 \u0635\u0648\u0631\u0629" }, description: { en: "Add classic top and bottom caption text with a bold outline to an image.", ar: "\u0623\u0636\u0641 \u0639\u0628\u0627\u0631\u062A\u064A\u0646 \u0623\u0639\u0644\u0649 \u0627\u0644\u0635\u0648\u0631\u0629 \u0648\u0623\u0633\u0641\u0644\u0647\u0627 \u0628\u062E\u0637 \u0639\u0631\u064A\u0636 \u0648\u062D\u062F\u0648\u062F \u0648\u0627\u0636\u062D\u0629." } },
     { id: "video-metadata", group: "video-editing", op: "videoMetadata", form: "none", accept: "video/*,.mp4,.webm,.mov,.m4v", files: 1, title: { en: "Video metadata report", ar: "\u062A\u0642\u0631\u064A\u0631 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0641\u064A\u062F\u064A\u0648" }, description: { en: "Inspect local video duration, dimensions, frame ratio, and available playback details.", ar: "\u0627\u0641\u062D\u0635 \u0645\u062F\u0629 \u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0648\u0623\u0628\u0639\u0627\u062F\u0647 \u0648\u0646\u0633\u0628\u0629 \u0627\u0644\u0625\u0637\u0627\u0631 \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u0645\u062A\u0627\u062D\u0629 \u0645\u062D\u0644\u064A\u064B\u0627." } },
     { id: "video-thumbnail", group: "video-editing", op: "videoThumbnail", form: "videoTime", accept: "video/*,.mp4,.webm,.mov,.m4v", files: 1, title: { en: "Capture a video thumbnail", ar: "\u0627\u0644\u062A\u0642\u0627\u0637 \u0635\u0648\u0631\u0629 \u0645\u0635\u063A\u0631\u0629 \u0645\u0646 \u0641\u064A\u062F\u064A\u0648" }, description: { en: "Extract a still frame from a chosen timestamp and save it as a PNG image.", ar: "\u0627\u0633\u062A\u062E\u0631\u062C \u0625\u0637\u0627\u0631\u064B\u0627 \u062B\u0627\u0628\u062A\u064B\u0627 \u0645\u0646 \u0648\u0642\u062A \u062A\u062E\u062A\u0627\u0631\u0647 \u0648\u0627\u062D\u0641\u0638\u0647 \u0643\u0635\u0648\u0631\u0629 PNG." } },
@@ -244,7 +247,9 @@ var formProfiles = {
   splitPages: [area("groups", "Page groups (separate with semicolons)", "\u0645\u062C\u0645\u0648\u0639\u0627\u062A \u0627\u0644\u0635\u0641\u062D\u0627\u062A (\u0627\u0641\u0635\u0644 \u0628\u064A\u0646\u0647\u0627 \u0628\u0641\u0627\u0635\u0644\u0629 \u0645\u0646\u0642\u0648\u0637\u0629)", "", P("1-3; 4-7; 8-end", "1-3\u061B 4-7\u061B 8-end"))],
   pageList: [text("pages", "Page numbers", "\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0635\u0641\u062D\u0627\u062A", "1", P("e.g. 1,3-5", "\u0645\u062B\u0627\u0644: 1\u060C3-5"))],
   pageOrder: [text("order", "New page order", "\u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u0635\u0641\u062D\u0627\u062A \u0627\u0644\u062C\u062F\u064A\u062F", "1,2,3", P("List every page once, e.g. 3,1,2", "\u0627\u0643\u062A\u0628 \u0643\u0644 \u0635\u0641\u062D\u0629 \u0645\u0631\u0629\u060C \u0645\u062B\u0627\u0644: 3\u060C1\u060C2"))],
+  duplicatePages: [number("copies", "Copies of each page", "\u0639\u062F\u062F \u0646\u0633\u062E \u0643\u0644 \u0635\u0641\u062D\u0629", "2", 2, 100)],
   pageNumbers: [number("start", "Starting number", "\u0631\u0642\u0645 \u0627\u0644\u0628\u062F\u0627\u064A\u0629", "1", 1, 999999), number("fontSize", "Font size", "\u062D\u062C\u0645 \u0627\u0644\u062E\u0637", "12", 6, 36), select("position", "Position", "\u0627\u0644\u0645\u0648\u0636\u0639", positionOptions, "bottom-right")],
+  batesNumbering: [text("prefix", "Bates prefix", "\u0628\u0627\u062F\u0626\u0629 Bates", "BMO-"), number("start", "Starting number", "\u0631\u0642\u0645 \u0627\u0644\u0628\u062F\u0627\u064A\u0629", "1", 1, 999999999), number("digits", "Minimum digits", "\u0639\u062F\u062F \u0627\u0644\u062E\u0627\u0646\u0627\u062A \u0627\u0644\u0623\u062F\u0646\u0649", "6", 1, 20), text("format", "Format ({prefix}, {number})", "\u0627\u0644\u062A\u0646\u0633\u064A\u0642 ({prefix}\u060C {number})", "{prefix}{number}"), number("fontSize", "Font size", "\u062D\u062C\u0645 \u0627\u0644\u062E\u0637", "10", 6, 36), select("position", "Position", "\u0627\u0644\u0645\u0648\u0636\u0639", positionOptions, "bottom-right")],
   watermark: [text("watermark", "Watermark text", "\u0646\u0635 \u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u0645\u0627\u0626\u064A\u0629", "DRAFT"), number("opacity", "Opacity (%)", "\u0627\u0644\u0634\u0641\u0627\u0641\u064A\u0629 (%)", "22", 5, 60), number("fontSize", "Font size", "\u062D\u062C\u0645 \u0627\u0644\u062E\u0637", "48", 12, 100)],
   headerFooter: [text("header", "Header text (optional)", "\u0646\u0635 \u0627\u0644\u062A\u0631\u0648\u064A\u0633\u0629 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)"), text("footer", "Footer text (optional)", "\u0646\u0635 \u0627\u0644\u062A\u0630\u064A\u064A\u0644 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)"), select("numberPages", "Add page number to footer", "\u0625\u0636\u0627\u0641\u0629 \u0631\u0642\u0645 \u0627\u0644\u0635\u0641\u062D\u0629 \u0625\u0644\u0649 \u0627\u0644\u062A\u0630\u064A\u064A\u0644", [["no", "No", "\u0644\u0627"], ["yes", "Yes", "\u0646\u0639\u0645"]], "no")],
   blankPages: [number("beforePage", "Insert before page number", "\u0623\u062F\u0631\u062C \u0642\u0628\u0644 \u0631\u0642\u0645 \u0627\u0644\u0635\u0641\u062D\u0629", "1", 1, 1e5), number("count", "Blank pages to insert", "\u0639\u062F\u062F \u0627\u0644\u0635\u0641\u062D\u0627\u062A \u0627\u0644\u0641\u0627\u0631\u063A\u0629", "1", 1, 20)],
@@ -275,7 +280,7 @@ var formProfiles = {
   imageGrid: [number("rows", "Rows", "\u0627\u0644\u0635\u0641\u0648\u0641", "2", 1, 12), number("columns", "Columns", "\u0627\u0644\u0623\u0639\u0645\u062F\u0629", "2", 1, 12)],
   imagePadding: [number("padding", "Padding (px)", "\u0627\u0644\u0645\u0633\u0627\u062D\u0629 \u0627\u0644\u0625\u0636\u0627\u0641\u064A\u0629 (\u0628\u0643\u0633\u0644)", "40", 0, 500), color("color", "Canvas color", "\u0644\u0648\u0646 \u0627\u0644\u0645\u0633\u0627\u062D\u0629", "#ffffff")],
   imageTile: [number("columns", "Tiles across", "\u0639\u062F\u062F \u0627\u0644\u062A\u0643\u0631\u0627\u0631\u0627\u062A \u0623\u0641\u0642\u064A\u064B\u0627", "4", 1, 20), number("rows", "Tiles down", "\u0639\u062F\u062F \u0627\u0644\u062A\u0643\u0631\u0627\u0631\u0627\u062A \u0639\u0645\u0648\u062F\u064A\u064B\u0627", "4", 1, 20), color("background", "Background color", "\u0644\u0648\u0646 \u0627\u0644\u062E\u0644\u0641\u064A\u0629", "#ffffff")],
-  imageBatch: [number("maxWidth", "Maximum width (px)", "\u0623\u0642\u0635\u0649 \u0639\u0631\u0636 (\u0628\u0643\u0633\u0644)", "1600", 1, 1e4), number("maxHeight", "Maximum height (px)", "\u0623\u0642\u0635\u0649 \u0627\u0631\u062A\u0641\u0627\u0639 (\u0628\u0643\u0633\u0644)", "1600", 1, 1e4)],
+  imageBatch: [select("format", "Output format", "\u0635\u064A\u063A\u0629 \u0627\u0644\u0625\u062E\u0631\u0627\u062C", [["jpg", "JPG (white background)", "JPG (\u062E\u0644\u0641\u064A\u0629 \u0628\u064A\u0636\u0627\u0621)"], ["png", "PNG (preserve transparency)", "PNG (\u064A\u062D\u0627\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u0634\u0641\u0627\u0641\u064A\u0629)"], ["webp", "WebP (preserve transparency)", "WebP (\u064A\u062D\u0627\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u0634\u0641\u0627\u0641\u064A\u0629)"]], "jpg"), number("quality", "Quality (%)", "\u0627\u0644\u062C\u0648\u062F\u0629 (%)", "90", 10, 100), number("maxWidth", "Maximum width (px)", "\u0623\u0642\u0635\u0649 \u0639\u0631\u0636 (\u0628\u0643\u0633\u0644)", "1600", 1, 1e4), number("maxHeight", "Maximum height (px)", "\u0623\u0642\u0635\u0649 \u0627\u0631\u062A\u0641\u0627\u0639 (\u0628\u0643\u0633\u0644)", "1600", 1, 1e4)],
   imageMeme: [text("top", "Top caption", "\u0627\u0644\u0646\u0635 \u0627\u0644\u0639\u0644\u0648\u064A"), text("bottom", "Bottom caption", "\u0627\u0644\u0646\u0635 \u0627\u0644\u0633\u0641\u0644\u064A"), number("fontSize", "Font size (px)", "\u062D\u062C\u0645 \u0627\u0644\u062E\u0637 (\u0628\u0643\u0633\u0644)", "48", 12, 160)],
   videoTime: [number("time", "Frame time (seconds)", "\u0648\u0642\u062A \u0627\u0644\u0625\u0637\u0627\u0631 (\u062B\u0648\u0627\u0646\u064D)", "0", 0, 86400, 0.1)],
   videoContact: [number("frames", "Number of preview frames", "\u0639\u062F\u062F \u0625\u0637\u0627\u0631\u0627\u062A \u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0629", "6", 2, 20)],
@@ -287,7 +292,7 @@ var formProfiles = {
   videoWatermark: [text("text", "Watermark text", "\u0646\u0635 \u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u0645\u0627\u0626\u064A\u0629", "BMO Tools"), select("position", "Placement", "\u0627\u0644\u0645\u0648\u0636\u0639", positionOptions, "bottom-right"), number("fontSize", "Font size (px)", "\u062D\u062C\u0645 \u0627\u0644\u062E\u0637 (\u0628\u0643\u0633\u0644)", "28", 10, 120)],
   videoQuality: [select("quality", "Output quality", "\u062C\u0648\u062F\u0629 \u0627\u0644\u0625\u062E\u0631\u0627\u062C", [["low", "Smaller file", "\u0645\u0644\u0641 \u0623\u0635\u063A\u0631"], ["medium", "Balanced", "\u0645\u062A\u0648\u0627\u0632\u0646\u0629"]], "low")],
   videoSplit: [number("splitAt", "Split time (seconds)", "\u0648\u0642\u062A \u0627\u0644\u062A\u0642\u0633\u064A\u0645 (\u062B\u0648\u0627\u0646\u064D)", "5", 0.1, 86400, 0.1)],
-  pdfMaxPages: [number("maxPages", "Maximum pages to scan", "\u0627\u0644\u062D\u062F \u0627\u0644\u0623\u0642\u0635\u0649 \u0644\u0644\u0635\u0641\u062D\u0627\u062A", "50", 1, 100)],
+  pdfMaxPages: [number("maxPages", "Maximum pages to scan", "\u0627\u0644\u062D\u062F \u0627\u0644\u0623\u0642\u0635\u0649 \u0644\u0644\u0635\u0641\u062D\u0627\u062A", "50", 1, 100), number("rowTolerance", "Row grouping tolerance (PDF points)", "\u0647\u0627\u0645\u0634 \u062A\u062C\u0645\u064A\u0639 \u0627\u0644\u0635\u0641\u0648\u0641 (\u0646\u0642\u0627\u0637 PDF)", "3.5", 0.5, 20, 0.5), number("columnTolerance", "Column grouping tolerance (PDF points)", "\u0647\u0627\u0645\u0634 \u062A\u062C\u0645\u064A\u0639 \u0627\u0644\u0623\u0639\u0645\u062F\u0629 (\u0646\u0642\u0627\u0637 PDF)", "14", 2, 50, 1), select("outputMode", "Output layout", "\u062A\u062E\u0637\u064A\u0637 \u0627\u0644\u0625\u062E\u0631\u0627\u062C", [["single", "One table / \u062C\u062F\u0648\u0644 \u0648\u0627\u062D\u062F", "\u062C\u062F\u0648\u0644 \u0648\u0627\u062D\u062F"], ["per-page", "Separate page outputs / \u0645\u062E\u0631\u062C\u0627\u062A \u0644\u0643\u0644 \u0635\u0641\u062D\u0629", "\u0645\u062E\u0631\u062C\u0627\u062A \u0645\u0646\u0641\u0635\u0644\u0629 \u0644\u0643\u0644 \u0635\u0641\u062D\u0629"]], "single")],
   pdfPptx: [number("maxPages", "Maximum pages", "\u0627\u0644\u062D\u062F \u0627\u0644\u0623\u0642\u0635\u0649 \u0644\u0644\u0635\u0641\u062D\u0627\u062A", "50", 1, 50), number("scale", "Render scale", "\u062F\u0642\u0629 \u0627\u0644\u0639\u0631\u0636", "1.5", 0.5, 2.5, 0.1)],
   jpegQuality: [number("quality", "JPEG quality (0.1\u20131)", "\u062C\u0648\u062F\u0629 JPEG (\u0645\u0646 0.1 \u0625\u0644\u0649 1)", "0.92", 0.1, 1, 0.01)],
   videoGif: [number("start", "Start time (seconds)", "\u0648\u0642\u062A \u0627\u0644\u0628\u062F\u0627\u064A\u0629 (\u062B\u0648\u0627\u0646\u064D)", "0", 0, 86400, 0.1), number("end", "End time (blank = clip end)", "\u0648\u0642\u062A \u0627\u0644\u0646\u0647\u0627\u064A\u0629 (\u0627\u062A\u0631\u0643\u0647 \u0641\u0627\u0631\u063A\u064B\u0627 \u0644\u0646\u0647\u0627\u064A\u0629 \u0627\u0644\u0645\u0642\u0637\u0639)", "", 0, 86400, 0.1), number("fps", "Frames per second", "\u0625\u0637\u0627\u0631 \u0641\u064A \u0627\u0644\u062B\u0627\u0646\u064A\u0629", "10", 1, 15, 1), number("resolution", "Maximum width (px)", "\u0623\u0642\u0635\u0649 \u0639\u0631\u0636 (\u0628\u0643\u0633\u0644)", "480", 16, 640, 1)],
@@ -323,7 +328,9 @@ var toolIcons = {
   pdfExtract: Scissors,
   pdfDelete: Scissors,
   pdfReorder: ListOrdered,
+  pdfDuplicate: Copy,
   pdfPageNumbers: TextCursorInput,
+  pdfBates: ListOrdered,
   pdfWatermark: Stamp,
   pdfHeaderFooter: BookOpen,
   pdfBlankPages: FileText,
@@ -1786,6 +1793,11 @@ function integerValue(values, keys, fallback) {
   if (value !== void 0 && (!Number.isInteger(value) || value < 1)) fail(`${keys[0]} must be a positive integer.`);
   return value;
 }
+function boundedInteger(values, keys, fallback, maximum, label) {
+  const value = integerValue(values, keys, fallback);
+  if (value > maximum) fail(`${label} must be no greater than ${maximum}.`);
+  return value;
+}
 function decodeInput(values) {
   const encoded = stringValue(values, "file_base64", true);
   if (encoded.length > Math.ceil(MAX_PDF_BYTES / 3) * 4) fail("PDF input must be 256 KiB (262144 bytes) or smaller.");
@@ -1909,6 +1921,13 @@ async function runPdfTool(toolId, input) {
       if (indices.length !== count || new Set(indices).size !== count) fail("pages must contain every page exactly once for reordering.");
       return oneFile(await copyDocument(pdf, indices), outputName(inputName, "-reordered"));
     }
+    case "pdf-duplicate-pages": {
+      const copies = boundedInteger(values, ["copies", "duplicate_count", "number_of_copies"], 2, 100, "copies");
+      if (copies < 2) fail("copies must be at least 2.");
+      const order = Array.from({ length: count }, (_, page) => page);
+      const repeated = Array.from({ length: copies }, () => order).flat();
+      return oneFile(await copyDocument(pdf, repeated), outputName(inputName, "-duplicated"));
+    }
     case "pdf-add-blank-pages": {
       const amount = integerValue(values, ["count", "blank_pages", "number_of_pages"]);
       if (!amount || amount > 100) fail("count must be a positive integer no greater than 100.");
@@ -1951,6 +1970,32 @@ async function runPdfTool(toolId, input) {
         page.drawText(text3, { x: numberValue(values, ["x"], 36), y: numberValue(values, ["y"], 24), size, font, color: rgb(0, 0, 0) });
       });
       return oneFile(pdf, outputName(inputName, "-numbered"));
+    }
+    case "pdf-bates-numbering": {
+      const prefix = stringValue(values, "prefix") ?? "";
+      if (prefix.length > 80) fail("prefix must be 80 characters or fewer.");
+      const start = integerValue(values, ["start_at", "start_number"], 1);
+      const digits = boundedInteger(values, ["digits", "minimum_digits"], 6, 20, "digits");
+      const format = stringValue(values, "format") ?? "{prefix}{number}";
+      if (!format.includes("{number}")) fail("format must contain {number}.");
+      if (format.length > 200) fail("format must be 200 characters or fewer.");
+      const size = numberValue(values, ["font_size", "size"], 10);
+      if (size <= 0 || size > 200) fail("font_size must be greater than 0 and no greater than 200.");
+      const position = String(values.position ?? "bottom-right");
+      if (!["bottom-right", "bottom-left", "top-right", "top-left", "center"].includes(position)) fail("position is invalid.");
+      const font = await pdf.embedFont(StandardFonts.Helvetica);
+      pdf.getPages().forEach((page, index) => {
+        const number2 = String(start + index).padStart(digits, "0");
+        const text3 = format.replaceAll("{prefix}", prefix).replaceAll("{number}", number2);
+        const width = page.getWidth();
+        const height = page.getHeight();
+        const textWidth = font.widthOfTextAtSize(text3, size);
+        const margin = size + 14;
+        const x = position === "center" ? (width - textWidth) / 2 : position.endsWith("left") ? margin : width - textWidth - margin;
+        const y = position.startsWith("top") ? height - margin : margin - 4;
+        page.drawText(text3, { x, y, size, font, color: rgb(0.25, 0.25, 0.25) });
+      });
+      return oneFile(pdf, outputName(inputName, "-bates-numbered"));
     }
     case "pdf-watermark": {
       const text3 = stringValue(values, "text", true);
@@ -2260,11 +2305,13 @@ var pdfToolDefinitions = [
   { id: "pdf-extract-pages", fields: "file_base64, optional file_name, pages (1-based array)" },
   { id: "pdf-delete-pages", fields: "file_base64, optional file_name, pages (1-based array)" },
   { id: "pdf-reorder-pages", fields: "file_base64, optional file_name, pages (complete 1-based order)" },
+  { id: "pdf-duplicate-pages", fields: "file_base64, optional file_name, copies (2-100)" },
   { id: "pdf-add-blank-pages", fields: "file_base64, optional file_name, count, optional position=start|end" },
   { id: "pdf-edit-metadata", fields: "file_base64, optional file_name, metadata fields" },
   { id: "pdf-clean-metadata", fields: "file_base64, optional file_name" },
   { id: "pdf-resave", fields: "file_base64, optional file_name" },
   { id: "pdf-page-numbers", fields: "file_base64, optional file_name, optional start_at, format, font_size, x, y" },
+  { id: "pdf-bates-numbering", fields: "file_base64, optional file_name, prefix, start_at, digits, format, font_size, position" },
   { id: "pdf-watermark", fields: "file_base64, optional file_name, text, font_size, opacity, rotation, color, x, y" }
 ].map((tool) => ({
   ...tool,

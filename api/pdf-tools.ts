@@ -54,6 +54,12 @@ function integerValue(values: Values, keys: string[], fallback?: number): number
   return value;
 }
 
+function boundedInteger(values: Values, keys: string[], fallback: number, maximum: number, label: string): number {
+  const value = integerValue(values, keys, fallback)!;
+  if (value > maximum) fail(`${label} must be no greater than ${maximum}.`);
+  return value;
+}
+
 /** Decode strict standard base64 and enforce the raw 256 KiB limit. */
 function decodeInput(values: Values): { bytes: Uint8Array; inputName: string } {
   const encoded = stringValue(values, 'file_base64', true)!;
@@ -188,6 +194,13 @@ export async function runPdfTool(toolId: string, input: unknown): Promise<PdfRes
       if (indices.length !== count || new Set(indices).size !== count) fail('pages must contain every page exactly once for reordering.');
       return oneFile(await copyDocument(pdf, indices), outputName(inputName, '-reordered'));
     }
+    case 'pdf-duplicate-pages': {
+      const copies = boundedInteger(values, ['copies', 'duplicate_count', 'number_of_copies'], 2, 100, 'copies');
+      if (copies < 2) fail('copies must be at least 2.');
+      const order = Array.from({ length: count }, (_, page) => page);
+      const repeated = Array.from({ length: copies }, () => order).flat();
+      return oneFile(await copyDocument(pdf, repeated), outputName(inputName, '-duplicated'));
+    }
     case 'pdf-add-blank-pages': {
       const amount = integerValue(values, ['count', 'blank_pages', 'number_of_pages']);
       if (!amount || amount > 100) fail('count must be a positive integer no greater than 100.');
@@ -227,6 +240,30 @@ export async function runPdfTool(toolId: string, input: unknown): Promise<PdfRes
         page.drawText(text, { x: numberValue(values, ['x'], 36), y: numberValue(values, ['y'], 24), size, font, color: rgb(0, 0, 0) });
       });
       return oneFile(pdf, outputName(inputName, '-numbered'));
+    }
+    case 'pdf-bates-numbering': {
+      const prefix = stringValue(values, 'prefix') ?? '';
+      if (prefix.length > 80) fail('prefix must be 80 characters or fewer.');
+      const start = integerValue(values, ['start_at', 'start_number'], 1)!;
+      const digits = boundedInteger(values, ['digits', 'minimum_digits'], 6, 20, 'digits');
+      const format = stringValue(values, 'format') ?? '{prefix}{number}';
+      if (!format.includes('{number}')) fail('format must contain {number}.');
+      if (format.length > 200) fail('format must be 200 characters or fewer.');
+      const size = numberValue(values, ['font_size', 'size'], 10)!;
+      if (size <= 0 || size > 200) fail('font_size must be greater than 0 and no greater than 200.');
+      const position = String(values.position ?? 'bottom-right');
+      if (!['bottom-right', 'bottom-left', 'top-right', 'top-left', 'center'].includes(position)) fail('position is invalid.');
+      const font = await pdf.embedFont(StandardFonts.Helvetica);
+      pdf.getPages().forEach((page, index) => {
+        const number = String(start + index).padStart(digits, '0');
+        const text = format.replaceAll('{prefix}', prefix).replaceAll('{number}', number);
+        const width = page.getWidth(); const height = page.getHeight();
+        const textWidth = font.widthOfTextAtSize(text, size); const margin = size + 14;
+        const x = position === 'center' ? (width - textWidth) / 2 : position.endsWith('left') ? margin : width - textWidth - margin;
+        const y = position.startsWith('top') ? height - margin : margin - 4;
+        page.drawText(text, { x, y, size, font, color: rgb(0.25, 0.25, 0.25) });
+      });
+      return oneFile(pdf, outputName(inputName, '-bates-numbered'));
     }
     case 'pdf-watermark': {
       const text = stringValue(values, 'text', true)!;

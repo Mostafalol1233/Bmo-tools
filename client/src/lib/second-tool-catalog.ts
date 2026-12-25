@@ -1,5 +1,5 @@
 import {
-  AlignLeft, AudioLines, BookOpen, Brush, CheckCircle2, Columns2, Crop, FileImage, KeyRound,
+  AlignLeft, AudioLines, BookOpen, Brush, CheckCircle2, Columns2, Copy, Crop, FileImage, KeyRound,
   FileText, Film, FlipHorizontal, Grid2X2, Image, Info, ListOrdered, Maximize2,
   Palette, Play, RotateCw, Scissors, ShieldCheck, SlidersHorizontal, Sparkles,
   Stamp, Table2, TextCursorInput, Video, VolumeX, WandSparkles, type LucideIcon,
@@ -61,7 +61,9 @@ const formProfiles: Record<string, SecondField[]> = {
   splitPages: [area('groups', 'Page groups (separate with semicolons)', 'مجموعات الصفحات (افصل بينها بفاصلة منقوطة)', '', P('1-3; 4-7; 8-end', '1-3؛ 4-7؛ 8-end'))],
   pageList: [text('pages', 'Page numbers', 'أرقام الصفحات', '1', P('e.g. 1,3-5', 'مثال: 1،3-5'))],
   pageOrder: [text('order', 'New page order', 'ترتيب الصفحات الجديد', '1,2,3', P('List every page once, e.g. 3,1,2', 'اكتب كل صفحة مرة، مثال: 3،1،2'))],
+  duplicatePages: [number('copies', 'Copies of each page', 'عدد نسخ كل صفحة', '2', 2, 100)],
   pageNumbers: [number('start', 'Starting number', 'رقم البداية', '1', 1, 999999), number('fontSize', 'Font size', 'حجم الخط', '12', 6, 36), select('position', 'Position', 'الموضع', positionOptions, 'bottom-right')],
+  batesNumbering: [text('prefix', 'Bates prefix', 'بادئة Bates', 'BMO-'), number('start', 'Starting number', 'رقم البداية', '1', 1, 999999999), number('digits', 'Minimum digits', 'عدد الخانات الأدنى', '6', 1, 20), text('format', 'Format ({prefix}, {number})', 'التنسيق ({prefix}، {number})', '{prefix}{number}'), number('fontSize', 'Font size', 'حجم الخط', '10', 6, 36), select('position', 'Position', 'الموضع', positionOptions, 'bottom-right')],
   watermark: [text('watermark', 'Watermark text', 'نص العلامة المائية', 'DRAFT'), number('opacity', 'Opacity (%)', 'الشفافية (%)', '22', 5, 60), number('fontSize', 'Font size', 'حجم الخط', '48', 12, 100)],
   headerFooter: [text('header', 'Header text (optional)', 'نص الترويسة (اختياري)'), text('footer', 'Footer text (optional)', 'نص التذييل (اختياري)'), select('numberPages', 'Add page number to footer', 'إضافة رقم الصفحة إلى التذييل', [['no', 'No', 'لا'], ['yes', 'Yes', 'نعم']], 'no')],
   blankPages: [number('beforePage', 'Insert before page number', 'أدرج قبل رقم الصفحة', '1', 1, 100000), number('count', 'Blank pages to insert', 'عدد الصفحات الفارغة', '1', 1, 20)],
@@ -135,7 +137,7 @@ const groupIcons: Record<string, LucideIcon> = {
 };
 const toolIcons: Record<string, LucideIcon> = {
   pdfToText: AlignLeft, pdfRenderPng: FileImage, pdfRenderJpg: FileImage, pdfSplit: Scissors,
-  pdfExtract: Scissors, pdfDelete: Scissors, pdfReorder: ListOrdered, pdfPageNumbers: TextCursorInput,
+  pdfExtract: Scissors, pdfDelete: Scissors, pdfReorder: ListOrdered, pdfDuplicate: Copy, pdfPageNumbers: TextCursorInput, pdfBates: ListOrdered,
   pdfWatermark: Stamp, pdfHeaderFooter: BookOpen, pdfBlankPages: FileText, pdfCrop: Crop,
   pdfEditMetadata: SlidersHorizontal, pdfCleanMetadata: ShieldCheck, pdfFillForm: CheckCircle2,
   pdfFlattenForm: CheckCircle2, pdfPageReport: Info, pdfCompare: AlignLeft, pdfResave: FileText,

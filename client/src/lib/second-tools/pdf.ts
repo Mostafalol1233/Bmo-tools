@@ -153,15 +153,31 @@ export async function runPdfTool(tool: SecondTool, files: File[], values: Record
     return { files: [onePdfOutput(file, await result.save(), op === 'pdfDelete' ? 'pages-removed' : op === 'pdfReorder' ? 'pages-reordered' : 'pages-extracted')], summary: `${indexes.length} page${indexes.length === 1 ? '' : 's'} saved in the new PDF.` };
   }
 
-  if (op === 'pdfPageNumbers' || op === 'pdfWatermark' || op === 'pdfHeaderFooter') {
+  if (op === 'pdfDuplicate') {
+    const source = await loadPdf(file);
+    const copies = Math.floor(Number(values.copies || 2));
+    if (!Number.isInteger(copies) || copies < 2 || copies > 100) throw new Error('Choose between 2 and 100 copies of each page.');
+    const result = await PDFDocument.create();
+    const indexes = Array.from({ length: copies }, () => Array.from({ length: source.getPageCount() }, (_, i) => i)).flat();
+    const pages = await result.copyPages(source, indexes);
+    pages.forEach((page) => result.addPage(page));
+    return { files: [onePdfOutput(file, await result.save(), 'duplicated')], summary: `Each page was repeated ${copies} times in the original order.` };
+  }
+
+  if (op === 'pdfPageNumbers' || op === 'pdfBates' || op === 'pdfWatermark' || op === 'pdfHeaderFooter') {
     const doc = await loadPdf(file);
     const font = await embeddedFont(doc);
     const pages = doc.getPages();
-    if (op === 'pdfPageNumbers') {
+    if (op === 'pdfPageNumbers' || op === 'pdfBates') {
       const start = Math.max(1, Math.floor(Number(values.start || 1)));
       const size = Math.max(6, Math.min(36, Number(values.fontSize || 12)));
+      const digits = Math.max(1, Math.min(20, Math.floor(Number(values.digits || 6))));
+      const prefix = (values.prefix || '').slice(0, 80);
+      const format = values.format || '{prefix}{number}';
+      if (op === 'pdfBates' && !format.includes('{number}')) throw new Error('Format must contain {number}.');
       pages.forEach((page, i) => {
-        const label = String(start + i);
+        const number = op === 'pdfBates' ? String(start + i).padStart(digits, '0') : String(start + i);
+        const label = op === 'pdfBates' ? format.replaceAll('{prefix}', prefix).replaceAll('{number}', number) : number;
         const w = page.getWidth();
         const h = page.getHeight();
         const textWidth = font.widthOfTextAtSize(label, size);
@@ -192,7 +208,7 @@ export async function runPdfTool(tool: SecondTool, files: File[], values: Record
         if (footerText) page.drawText(footerText, { x: 32, y: 18, size, font, color: rgb(0.25, 0.25, 0.25) });
       });
     }
-    return { files: [onePdfOutput(file, await doc.save(), op === 'pdfWatermark' ? 'watermarked' : op === 'pdfPageNumbers' ? 'numbered' : 'header-footer')], summary: 'Updated PDF saved with the selected text overlay.' };
+    return { files: [onePdfOutput(file, await doc.save(), op === 'pdfWatermark' ? 'watermarked' : op === 'pdfPageNumbers' ? 'numbered' : op === 'pdfBates' ? 'bates-numbered' : 'header-footer')], summary: 'Updated PDF saved with the selected text overlay.' };
   }
 
   if (op === 'pdfBlankPages') {

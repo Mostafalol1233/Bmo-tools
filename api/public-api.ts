@@ -63,11 +63,13 @@ const pdfToolDefinitions = [
   { id: 'pdf-extract-pages', fields: 'file_base64, optional file_name, pages (1-based array)' },
   { id: 'pdf-delete-pages', fields: 'file_base64, optional file_name, pages (1-based array)' },
   { id: 'pdf-reorder-pages', fields: 'file_base64, optional file_name, pages (complete 1-based order)' },
+  { id: 'pdf-duplicate-pages', fields: 'file_base64, optional file_name, copies (2-100)' },
   { id: 'pdf-add-blank-pages', fields: 'file_base64, optional file_name, count, optional position=start|end' },
   { id: 'pdf-edit-metadata', fields: 'file_base64, optional file_name, metadata fields' },
   { id: 'pdf-clean-metadata', fields: 'file_base64, optional file_name' },
   { id: 'pdf-resave', fields: 'file_base64, optional file_name' },
   { id: 'pdf-page-numbers', fields: 'file_base64, optional file_name, optional start_at, format, font_size, x, y' },
+  { id: 'pdf-bates-numbering', fields: 'file_base64, optional file_name, prefix, start_at, digits, format, font_size, position' },
   { id: 'pdf-watermark', fields: 'file_base64, optional file_name, text, font_size, opacity, rotation, color, x, y' },
 ].map((tool) => ({
   ...tool,
