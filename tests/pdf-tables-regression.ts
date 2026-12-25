@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { buildPdfTableDetail, normalizePdfTableOptions, smokePdfTableRows } from '../client/src/lib/next-tools/pdf-tables';
+import { buildPdfTableDetail, normalizePdfTableOptions, smokePdfTableRows, pdfTableWarning, safeCsvRows } from '../client/src/lib/next-tools/pdf-tables';
 
 const defaults = normalizePdfTableOptions({});
 assert.deepEqual(defaults, { maxPages: 50, rowTolerance: 3.5, columnTolerance: 14, outputMode: 'single' });
@@ -32,4 +32,7 @@ assert.match(detail, /WARNING: 5 text item\(s\)/);
 assert.match(detail, /تحذير: لم تتم معالجة 2 صفحة/);
 assert.match(detail, /لا تُرفع بيانات PDF/);
 
-console.log('5/5 PDF table extraction regression checks passed');
+assert.match(pdfTableWarning({ totalPages: 12, processedPages: 10, skippedPages: 2, textItemsSeen: 25, textItemsSkipped: 0, emptyTextPages: 0 }), /output may be incomplete/);
+assert.equal(pdfTableWarning({ totalPages: 1, processedPages: 1, skippedPages: 0, textItemsSeen: 2, textItemsSkipped: 0, emptyTextPages: 0 }), '');
+assert.deepEqual(safeCsvRows([['-12.50', '-1+2', ' =1+2', '+cmd', '@cmd', 'ordinary']]), [['-12.50', "'-1+2", "' =1+2", "'+cmd", "'@cmd", 'ordinary']]);
+console.log('PDF table extraction regression checks passed');

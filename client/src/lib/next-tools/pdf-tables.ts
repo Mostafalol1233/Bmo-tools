@@ -95,13 +95,13 @@ function rowsToTable(rows: PositionedText[][], columnTolerance: number): TableRo
     while (result.length && cells.length < result[0].length) cells.push('');
     result.push(cells);
   }
-  const width = Math.max(0, ...result.map((row) => row.length));
+  const width = result.reduce((max, row) => Math.max(max, row.length), 0);
   return result.map((row) => [...row, ...Array(Math.max(0, width - row.length)).fill('')]);
 }
 
 function cleanTable(rows: TableRow[]): TableRow[] {
   const nonEmpty = rows.filter((row) => row.some((cell) => cell.trim() !== ''));
-  const width = Math.max(0, ...nonEmpty.map((row) => row.length));
+  const width = nonEmpty.reduce((max, row) => Math.max(max, row.length), 0);
   return nonEmpty.map((row) => row.map((cell) => cell.trim()).concat(Array(Math.max(0, width - row.length)).fill('')));
 }
 
@@ -146,15 +146,25 @@ async function xlsxLib(): Promise<any> { return import('xlsx'); }
 
 function worksheetFile(lib: any, rows: TableRow[], name: string, rowsByPage?: Map<number, TableRow[]>): OutputFile {
   const workbook = lib.utils.book_new();
-  if (rowsByPage && rowsByPage.size > 1) {
+  if (rowsByPage && rowsByPage.size > 0) {
     for (const [page, pageRows] of rowsByPage) lib.utils.book_append_sheet(workbook, lib.utils.aoa_to_sheet(pageRows), `Page ${page}`.slice(0, 31));
   } else lib.utils.book_append_sheet(workbook, lib.utils.aoa_to_sheet(rows), 'Extracted table');
   const bytes = lib.write(workbook, { bookType: 'xlsx', type: 'array', compression: true });
   return makeOutput(name, bytes, XLSX_MIME);
 }
 
-function safeCsvRows(rows: TableRow[]): TableRow[] {
-  return rows.map((row) => row.map((value) => /^[\s]*[=+@]/.test(value) || /^[\s]*-[^\d]/.test(value) ? `'${value}` : value));
+export function safeCsvRows(rows: TableRow[]): TableRow[] {
+  return rows.map((row) => row.map((value) => {
+    const trimmed = value.trimStart();
+    // A genuine negative number remains numeric; other formula-like input is escaped.
+    const negativeNumber = /^-(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(trimmed);
+    return /^[=+@-]/.test(trimmed) && !negativeNumber ? `'${value}` : value;
+  }));
+}
+
+export function pdfTableWarning(stats: ExtractionStats): string {
+  if (!stats.skippedPages && !stats.textItemsSkipped && !stats.emptyTextPages) return '';
+  return ` Warning: output may be incomplete (${stats.skippedPages} pages skipped, ${stats.textItemsSkipped} text items skipped, ${stats.emptyTextPages} pages without selectable text). See details. / تحذير: قد تكون النتيجة غير مكتملة (${stats.skippedPages} صفحات لم تُعالج، ${stats.textItemsSkipped} عناصر نصية لم تُعالج، ${stats.emptyTextPages} صفحات بلا نص قابل للتحديد). راجع التفاصيل.`;
 }
 
 export function buildPdfTableDetail(stats: ExtractionStats, rowCount: number, columnCount: number, options: ReturnType<typeof normalizePdfTableOptions>) {
@@ -184,18 +194,19 @@ export async function runNextPdfTableTool(tool: { id: string; op: string }, file
   if (file.type && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) throw new Error('Choose a PDF file. / اختر ملف PDF.');
   const options = normalizePdfTableOptions(values);
   const extraction = await extractTable(file, values, progress);
-  const columns = Math.max(0, ...extraction.rows.map((row) => row.length));
+  const columns = extraction.rows.reduce((max, row) => Math.max(max, row.length), 0);
   const detail = buildPdfTableDetail(extraction.stats, extraction.rows.length, columns, options);
   const stem = fileStem(file);
+  const warning = pdfTableWarning(extraction.stats);
   if (tool.op === 'pdfToExcel') {
     const output = worksheetFile(await xlsxLib(), extraction.rows, `${stem}-table.xlsx`, options.outputMode === 'per-page' ? extraction.rowsByPage : undefined);
-    return { files: [output], summary: `Extracted ${extraction.rows.length} table rows into an XLSX workbook. / تم استخراج ${extraction.rows.length} صفوف جدول إلى مصنف XLSX.`, detail };
+    return { files: [output], summary: `Extracted ${extraction.rows.length} table rows into an XLSX workbook. / تم استخراج ${extraction.rows.length} صفوف جدول إلى مصنف XLSX.${warning}`, detail };
   }
-  if (options.outputMode === 'per-page' && extraction.rowsByPage.size > 1) {
+  if (options.outputMode === 'per-page' && extraction.rowsByPage.size > 0) {
     const files = [...extraction.rowsByPage.entries()].map(([page, rows]) => outputText(`${stem}-page-${page}.csv`, `\ufeff${toCsv(safeCsvRows(rows))}`, CSV_MIME));
-    return { files, summary: `Extracted ${extraction.rows.length} bank-statement rows into ${files.length} page CSV files. / تم استخراج ${extraction.rows.length} صفوف من كشف الحساب إلى ${files.length} ملفات CSV حسب الصفحة.`, detail };
+    return { files, summary: `Extracted ${extraction.rows.length} bank-statement rows into ${files.length} page CSV files. / تم استخراج ${extraction.rows.length} صفوف من كشف الحساب إلى ${files.length} ملفات CSV حسب الصفحة.${warning}`, detail };
   }
-  return { files: [outputText(`${stem}-bank-statement.csv`, `\ufeff${toCsv(safeCsvRows(extraction.rows))}`, CSV_MIME)], summary: `Extracted ${extraction.rows.length} bank-statement rows into CSV. / تم استخراج ${extraction.rows.length} صفوف من كشف الحساب إلى CSV.`, detail };
+  return { files: [outputText(`${stem}-bank-statement.csv`, `\ufeff${toCsv(safeCsvRows(extraction.rows))}`, CSV_MIME)], summary: `Extracted ${extraction.rows.length} bank-statement rows into CSV. / تم استخراج ${extraction.rows.length} صفوف من كشف الحساب إلى CSV.${warning}`, detail };
 }
 
 /** Small module-local smoke helper for validating row clustering without loading PDF.js. */
