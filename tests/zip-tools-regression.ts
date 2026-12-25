@@ -65,4 +65,21 @@ const tooMany = new JSZip();
 for (let index = 0; index < 201; index += 1) tooMany.file(`entry-${index}.txt`, 'x');
 const tooManyBytes = await tooMany.generateAsync({ type: 'uint8array' });
 assert.throws(() => readArchive(tooManyBytes), /more than 200 entries/);
+
+// Forging the header's record count must not bypass the parser-time limit.
+const dishonestCount = tooManyBytes.slice();
+const end = dishonestCount.length - 22;
+assert.deepEqual(Array.from(dishonestCount.subarray(end, end + 4)), [0x50, 0x4b, 0x05, 0x06]);
+const endView = new DataView(dishonestCount.buffer, dishonestCount.byteOffset + end);
+endView.setUint16(8, 1, true);
+endView.setUint16(10, 1, true);
+assert.throws(() => readArchive(dishonestCount), /more than 200 entries/);
+
+// JSZip ordinarily accepts this inconsistency, but silently omitting records is unsafe.
+const missingRecord = bytes.slice();
+const smallEnd = missingRecord.length - 22;
+const missingView = new DataView(missingRecord.buffer, missingRecord.byteOffset + smallEnd);
+missingView.setUint16(8, entries.length + 1, true);
+missingView.setUint16(10, entries.length + 1, true);
+assert.throws(() => readArchive(missingRecord), /incomplete central directory/);
 console.log('ZIP safety regression passed.');

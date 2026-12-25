@@ -1,0 +1,570 @@
+[
+  {
+    "source_name": "Images to PDF",
+    "source_url": "https://jellykit.site/tools/images-to-pdf/",
+    "source_description": "Combine images into a single PDF",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No image-to-PDF implementation was found in the supplied BMO document/PDF dispatchers; image tools are not evidence of PDF assembly."
+  },
+  {
+    "source_name": "PDF Editor",
+    "source_url": "https://jellykit.site/tools/pdf-editor/",
+    "source_description": "Add text, images and signatures, fill forms, organize pages and redact PDFs",
+    "status": "candidate_unverified",
+    "bmo_ids": [],
+    "rationale": "Broad aggregate editor (text/images/signatures/forms/page organization/redaction) has no single BMO implementation; individual names are not treated as equivalent."
+  },
+  {
+    "source_name": "PDF Studio",
+    "source_url": "https://jellykit.site/tools/pdf-studio/",
+    "source_description": "Organize, annotate, sign and watermark, all in one workspace",
+    "status": "candidate_unverified",
+    "bmo_ids": [],
+    "rationale": "Broad aggregate workspace has no single BMO implementation; individual overlapping operations do not establish workspace parity."
+  },
+  {
+    "source_name": "PDF Viewer",
+    "source_url": "https://jellykit.site/tools/pdf-viewer/",
+    "source_description": "Fast, private PDF reading with zoom and search",
+    "status": "candidate_unverified",
+    "bmo_ids": [],
+    "rationale": "BMO uses PDF.js internally for other operations, but no user-facing viewer with zoom/search was identified."
+  },
+  {
+    "source_name": "Compress PDF",
+    "source_url": "https://jellykit.site/tools/pdf-compress/",
+    "source_description": "Reduce PDF file size locally",
+    "status": "partial",
+    "bmo_ids": [
+      "pdf-raster-compress"
+    ],
+    "rationale": "BMO rasterizes every page into a JPEG-based PDF at selected scale/quality, reducing size but losing selectable text, links, and form elements; this is narrower than general PDF compression."
+  },
+  {
+    "source_name": "Merge PDF",
+    "source_url": "https://jellykit.site/tools/pdf-merge/",
+    "source_description": "Combine multiple PDFs in any order",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No multi-PDF merge operation is present in the supplied manifest or inspected implementations."
+  },
+  {
+    "source_name": "Split PDF",
+    "source_url": "https://jellykit.site/tools/pdf-split/",
+    "source_description": "Split by ranges, every page or every N pages",
+    "status": "partial",
+    "bmo_ids": [
+      "pdf-split-pages"
+    ],
+    "rationale": "BMO splits by explicit semicolon-separated page groups/ranges; the source also advertises every-page and every-N-pages modes, which are not exposed."
+  },
+  {
+    "source_name": "Extract Pages",
+    "source_url": "https://jellykit.site/tools/pdf-extract/",
+    "source_description": "Pick pages and save them as a new PDF",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "pdf-extract-pages"
+    ],
+    "rationale": "BMO selects page numbers/ranges, copies those pages into a new PDF, and preserves their selected order."
+  },
+  {
+    "source_name": "Delete Pages",
+    "source_url": "https://jellykit.site/tools/pdf-delete-pages/",
+    "source_description": "Remove unwanted pages",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "pdf-delete-pages"
+    ],
+    "rationale": "BMO removes selected page numbers/ranges and preserves the remaining page order, rejecting an empty result."
+  },
+  {
+    "source_name": "Reorder Pages",
+    "source_url": "https://jellykit.site/tools/pdf-reorder/",
+    "source_description": "Drag pages into a new order",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "pdf-reorder-pages"
+    ],
+    "rationale": "BMO requires every page exactly once and creates a PDF in that custom order."
+  },
+  {
+    "source_name": "Rotate Pages",
+    "source_url": "https://jellykit.site/tools/pdf-rotate/",
+    "source_description": "Turn individual pages or all of them",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No PDF page rotation operation was found."
+  },
+  {
+    "source_name": "Duplicate Pages",
+    "source_url": "https://jellykit.site/tools/pdf-duplicate/",
+    "source_description": "Copy pages within a document",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No PDF page duplication operation was found."
+  },
+  {
+    "source_name": "Reverse Pages",
+    "source_url": "https://jellykit.site/tools/pdf-reverse/",
+    "source_description": "Flip the page order",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No PDF reverse-page-order operation was found."
+  },
+  {
+    "source_name": "Page Organizer",
+    "source_url": "https://jellykit.site/tools/pdf-organizer/",
+    "source_description": "Visual page grid for any document",
+    "status": "candidate_unverified",
+    "bmo_ids": [],
+    "rationale": "No visual page-grid organizer was found; page reorder exists but is not the source visual organizer capability."
+  },
+  {
+    "source_name": "PDF Annotator",
+    "source_url": "https://jellykit.site/tools/pdf-annotate/",
+    "source_description": "Highlight, underline, draw and comment",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No highlight/underline/draw/comment annotation implementation was found."
+  },
+  {
+    "source_name": "Sign PDF",
+    "source_url": "https://jellykit.site/tools/pdf-sign/",
+    "source_description": "Draw or type a signature and place it",
+    "status": "candidate_unverified",
+    "bmo_ids": [],
+    "rationale": "No PDF signature placement implementation was found; form filling is not signature parity."
+  },
+  {
+    "source_name": "PDF to Images",
+    "source_url": "https://jellykit.site/tools/pdf-to-images/",
+    "source_description": "Render pages to PNG, JPEG or WebP at up to 300 DPI",
+    "status": "partial",
+    "bmo_ids": [
+      "pdf-to-png",
+      "pdf-to-jpg"
+    ],
+    "rationale": "BMO renders selected pages as PNG or JPEG. The source also promises WebP and up to 300 DPI; those capabilities are not present."
+  },
+  {
+    "source_name": "PDF to Text",
+    "source_url": "https://jellykit.site/tools/pdf-to-text/",
+    "source_description": "Extract the text layer from every page",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "pdf-to-text"
+    ],
+    "rationale": "BMO extracts the selectable text layer from every page into a downloadable text file; it does not OCR image-only pages, consistent with the source text-layer description."
+  },
+  {
+    "source_name": "PDF Metadata",
+    "source_url": "https://jellykit.site/tools/pdf-inspector/",
+    "source_description": "View and edit title, author and document info",
+    "status": "partial",
+    "bmo_ids": [
+      "pdf-edit-metadata"
+    ],
+    "rationale": "BMO can set title, author, subject, and keywords, but does not provide the source view/report experience for existing document info."
+  },
+  {
+    "source_name": "Remove PDF Metadata",
+    "source_url": "https://jellykit.site/tools/pdf-remove-metadata/",
+    "source_description": "Strip author, software and XMP metadata",
+    "status": "partial",
+    "bmo_ids": [
+      "pdf-clean-metadata"
+    ],
+    "rationale": "BMO clears common metadata fields (title, author, subject, keywords, creator, producer), but the source explicitly includes XMP and broader metadata stripping."
+  },
+  {
+    "source_name": "PDF Size Analyzer",
+    "source_url": "https://jellykit.site/tools/pdf-size-analyzer/",
+    "source_description": "See what makes a PDF large: images, fonts, pages",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No PDF size breakdown/analyzer implementation was found."
+  },
+  {
+    "source_name": "Add Watermark",
+    "source_url": "https://jellykit.site/tools/pdf-watermark/",
+    "source_description": "Stamp text diagonally across pages",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "pdf-watermark"
+    ],
+    "rationale": "BMO draws a light angled text watermark across every page with configurable text, opacity, size, and rotation."
+  },
+  {
+    "source_name": "Remove PDF Watermark",
+    "source_url": "https://jellykit.site/tools/pdf-watermark-remover/",
+    "source_description": "Find and remove watermarks, stamps and overlays added to PDF pages",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No watermark/stamp/overlay removal implementation was found."
+  },
+  {
+    "source_name": "Add Page Numbers",
+    "source_url": "https://jellykit.site/tools/pdf-page-numbers/",
+    "source_description": "Number pages with your choice of format and position",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "pdf-page-numbers"
+    ],
+    "rationale": "BMO adds numbered footers with configurable starting number, position, and font size."
+  },
+  {
+    "source_name": "Extract PDF Images",
+    "source_url": "https://jellykit.site/tools/pdf-images/",
+    "source_description": "Save the images embedded inside a PDF",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No extraction of embedded PDF image objects was found; page rendering is a different capability."
+  },
+  {
+    "source_name": "PDF Screenshot",
+    "source_url": "https://jellykit.site/tools/pdf-screenshot/",
+    "source_description": "Capture a region of a page as a crisp PNG",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No region screenshot capture operation was found."
+  },
+  {
+    "source_name": "Remove Pages by Range",
+    "source_url": "https://jellykit.site/tools/pdf-delete-blank/",
+    "source_description": "Drop page ranges like 2-4, 9",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "pdf-delete-pages"
+    ],
+    "rationale": "BMO accepts page lists/ranges and removes those pages while preserving the remainder; the source page name is range-oriented, not necessarily blank-page detection."
+  },
+  {
+    "source_name": "Compare PDFs",
+    "source_url": "https://jellykit.site/tools/pdf-compare/",
+    "source_description": "Side-by-side, overlay, blink and difference views with per-page change scores",
+    "status": "partial",
+    "bmo_ids": [
+      "pdf-compare-text"
+    ],
+    "rationale": "BMO extracts selectable text from two PDFs and emits line-level differences, but does not provide side-by-side, overlay, blink, image difference, or per-page change scores."
+  },
+  {
+    "source_name": "Redact PDF (secure)",
+    "source_url": "https://jellykit.site/tools/pdf-redact/",
+    "source_description": "Black out text so it’s truly removed, search or draw, then flatten",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No secure redaction implementation that removes/ flattens selected text or drawn regions was found."
+  },
+  {
+    "source_name": "PDF Header & Footer",
+    "source_url": "https://jellykit.site/tools/pdf-header-footer/",
+    "source_description": "Add file name, dates and page numbers to the top and bottom",
+    "status": "partial",
+    "bmo_ids": [
+      "pdf-header-footer"
+    ],
+    "rationale": "BMO adds custom header/footer text and optional page numbers, but does not expose automatic filename and date tokens described by the source."
+  },
+  {
+    "source_name": "Add Date to PDF",
+    "source_url": "https://jellykit.site/tools/pdf-add-date/",
+    "source_description": "Stamp today’s (or any) date on every page",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "pdf-header-footer"
+    ],
+    "rationale": "BMO can place arbitrary footer text, but no date-token/current-date operation was found; the related header/footer ID is only a review lead, not verified parity."
+  },
+  {
+    "source_name": "Bates Numbering",
+    "source_url": "https://jellykit.site/tools/pdf-bates/",
+    "source_description": "Sequential legal numbering like ACME-000001",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sequential Bates numbering operation was found."
+  },
+  {
+    "source_name": "Flatten PDF Form",
+    "source_url": "https://jellykit.site/tools/pdf-flatten/",
+    "source_description": "Turn filled-in form fields into fixed page content",
+    "status": "partial",
+    "bmo_ids": [
+      "pdf-flatten-form"
+    ],
+    "rationale": "BMO flattens supported interactive form fields, but the implementation explicitly rejects PDFs with no supported interactive fields and does not claim all form types."
+  },
+  {
+    "source_name": "PDF Structure Inspector",
+    "source_url": "https://jellykit.site/tools/pdf-structure/",
+    "source_description": "Version, pages, fonts, attachments, color spaces and annotations",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No structure inspector covering version, fonts, attachments, color spaces, and annotations was found."
+  },
+  {
+    "source_name": "PDF Page Counter",
+    "source_url": "https://jellykit.site/tools/pdf-page-counter/",
+    "source_description": "How many pages: plus paper sizes and orientation",
+    "status": "partial",
+    "bmo_ids": [
+      "pdf-page-report"
+    ],
+    "rationale": "BMO reports page count and page dimensions/rotation plus common metadata, but not paper-size names and orientation reporting as described."
+  },
+  {
+    "source_name": "PDF Page Size & Orientation",
+    "source_url": "https://jellykit.site/tools/pdf-page-dimensions/",
+    "source_description": "Exact size, paper name, rotation and boxes for every page",
+    "status": "partial",
+    "bmo_ids": [
+      "pdf-page-report"
+    ],
+    "rationale": "BMO reports per-page dimensions and rotation, but not paper names or all PDF page boxes."
+  },
+  {
+    "source_name": "PDF Version Checker",
+    "source_url": "https://jellykit.site/tools/pdf-version/",
+    "source_description": "PDF version, encryption, tagging and fast web view",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No PDF version/encryption/tagging/fast-web-view checker was found."
+  },
+  {
+    "source_name": "PDF Font Inspector",
+    "source_url": "https://jellykit.site/tools/pdf-fonts/",
+    "source_description": "Which fonts are used, embedded or substituted",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No PDF font inventory/embedded/substituted-font inspector was found."
+  },
+  {
+    "source_name": "PDF Attachment Extractor",
+    "source_url": "https://jellykit.site/tools/pdf-attachments/",
+    "source_description": "List and save files embedded inside a PDF",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No embedded PDF attachment listing/extraction operation was found."
+  },
+  {
+    "source_name": "PDF Color Space Inspector",
+    "source_url": "https://jellykit.site/tools/pdf-color-space/",
+    "source_description": "Image color spaces (RGB, CMYK, gray) and annotation types",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No PDF image color-space or annotation-type inspector was found."
+  },
+  {
+    "source_name": "Text to PDF",
+    "source_url": "https://jellykit.site/tools/text-to-pdf/",
+    "source_description": "Turn plain text into a clean, paginated PDF",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "text-to-pdf"
+    ],
+    "rationale": "BMO renders pasted plain text into a paginated browser-generated PDF, matching the source capability."
+  },
+  {
+    "source_name": "Markdown to PDF",
+    "source_url": "https://jellykit.site/tools/markdown-to-pdf/",
+    "source_description": "Print Markdown as a styled PDF (any language)",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "BMO has Markdown-to-DOCX but no Markdown-to-PDF renderer in the supplied dispatcher."
+  },
+  {
+    "source_name": "Word to PDF",
+    "source_url": "https://jellykit.site/tools/docx-to-pdf/",
+    "source_description": "Convert Word documents (DOCX) to PDF with selectable text",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "docx-to-pdf"
+    ],
+    "rationale": "BMO converts DOCX through Mammoth HTML and html2pdf into a browser PDF; selectable text may depend on rasterized HTML rendering, so this is the implemented conversion path."
+  },
+  {
+    "source_name": "PowerPoint to PDF",
+    "source_url": "https://jellykit.site/tools/pptx-to-pdf/",
+    "source_description": "Convert PowerPoint slides (PPTX) to a PDF, one slide per page",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No PPTX-to-PDF operation was found. BMO has the reverse PDF-to-PPTX direction, which is not conflated."
+  },
+  {
+    "source_name": "Excel to PDF",
+    "source_url": "https://jellykit.site/tools/xlsx-to-pdf/",
+    "source_description": "Convert Excel spreadsheets (XLSX) and CSV files to PDF",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "xlsx-to-pdf"
+    ],
+    "rationale": "BMO renders a selected worksheet as a paginated PDF table for printing/sharing."
+  },
+  {
+    "source_name": "HTML to PDF",
+    "source_url": "https://jellykit.site/tools/html-to-pdf/",
+    "source_description": "Print sanitized HTML as a PDF via your browser",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No HTML-to-PDF operation accepting HTML input was found in the supplied office dispatcher."
+  },
+  {
+    "source_name": "PDF Word Counter",
+    "source_url": "https://jellykit.site/tools/pdf-word-counter/",
+    "source_description": "Words, characters, reading time and per-page counts",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No PDF word/character/reading-time counter was found."
+  },
+  {
+    "source_name": "PDF to HTML",
+    "source_url": "https://jellykit.site/tools/pdf-to-html/",
+    "source_description": "Convert the text layer into simple semantic HTML",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No PDF text-layer-to-semantic-HTML operation was found."
+  },
+  {
+    "source_name": "PDF Presentation Mode",
+    "source_url": "https://jellykit.site/tools/pdf-presentation/",
+    "source_description": "Full-screen slides with keyboard navigation",
+    "status": "candidate_unverified",
+    "bmo_ids": [],
+    "rationale": "No dedicated full-screen PDF presentation viewer was found."
+  },
+  {
+    "source_name": "PDF to WebP",
+    "source_url": "https://jellykit.site/tools/pdf-to-webp/",
+    "source_description": "Render pages as WebP images (where the browser supports it)",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No PDF-to-WebP renderer was found."
+  },
+  {
+    "source_name": "PDF to JPG",
+    "source_url": "https://jellykit.site/tools/pdf-to-jpg/",
+    "source_description": "Render pages as JPEG images",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "pdf-to-jpg"
+    ],
+    "rationale": "BMO renders selected PDF pages as JPEG images with a chosen scale/resolution."
+  },
+  {
+    "source_name": "PDF to PNG",
+    "source_url": "https://jellykit.site/tools/pdf-to-png/",
+    "source_description": "Render pages as lossless PNG images",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "pdf-to-png"
+    ],
+    "rationale": "BMO renders selected PDF pages as PNG images and supports downloading all outputs together as ZIP through the shared renderer UI."
+  },
+  {
+    "source_name": "Extract Odd or Even Pages",
+    "source_url": "https://jellykit.site/tools/pdf-extract-odd-even/",
+    "source_description": "Split out odd or even pages (e.g. for duplex scans)",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No dedicated odd/even page extraction mode was found."
+  },
+  {
+    "source_name": "Unlock PDF",
+    "source_url": "https://jellykit.site/tools/pdf-unlock/",
+    "source_description": "Remove a PDF’s password or printing/copying restrictions",
+    "status": "partial",
+    "bmo_ids": [
+      "pdf-unlock-password"
+    ],
+    "rationale": "BMO removes encryption after the user enters the correct password; it does not establish password-free bypass of unknown protection."
+  },
+  {
+    "source_name": "Protect PDF",
+    "source_url": "https://jellykit.site/tools/pdf-protect/",
+    "source_description": "Encrypt a PDF with a password (AES-256)",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "pdf-protect-password"
+    ],
+    "rationale": "BMO locally protects PDFs with a user password and AES-capable qpdf worker flow; the UI warns that rewriting can invalidate signatures."
+  },
+  {
+    "source_name": "Change PDF Password",
+    "source_url": "https://jellykit.site/tools/pdf-change-password/",
+    "source_description": "Replace the password or permissions of a protected PDF",
+    "status": "partial",
+    "bmo_ids": [
+      "pdf-protect-password",
+      "pdf-unlock-password"
+    ],
+    "rationale": "BMO can unlock with a known password and protect with a new password, but no single direct operation preserves/replaces permissions/password settings on an already protected PDF as described."
+  },
+  {
+    "source_name": "Restrict PDF Permissions",
+    "source_url": "https://jellykit.site/tools/pdf-restrict/",
+    "source_description": "Block copying, editing or printing without an open password",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No dedicated PDF permission restriction operation was found."
+  },
+  {
+    "source_name": "N-up PDF (Pages per Sheet)",
+    "source_url": "https://jellykit.site/tools/pdf-n-up/",
+    "source_description": "Put 2, 4, 6, 9 or 16 pages on each sheet to save paper",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No pages-per-sheet/N-up layout operation was found."
+  },
+  {
+    "source_name": "PDF Booklet Maker",
+    "source_url": "https://jellykit.site/tools/pdf-booklet/",
+    "source_description": "Impose pages for printing and folding into a booklet",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No booklet imposition operation was found."
+  },
+  {
+    "source_name": "Crop PDF",
+    "source_url": "https://jellykit.site/tools/pdf-crop/",
+    "source_description": "Trim page margins, with automatic white-space detection",
+    "status": "partial",
+    "bmo_ids": [
+      "pdf-crop-margins"
+    ],
+    "rationale": "BMO trims equal point margins from every page; the source additionally advertises automatic whitespace detection, which is not implemented."
+  },
+  {
+    "source_name": "Resize PDF Pages",
+    "source_url": "https://jellykit.site/tools/pdf-resize/",
+    "source_description": "Scale pages to A4, Letter, A3, A5 or Legal",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No page scaling to named paper sizes was found."
+  },
+  {
+    "source_name": "Add Margins to PDF",
+    "source_url": "https://jellykit.site/tools/pdf-margins/",
+    "source_description": "Add white space around pages for binding or notes",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No operation that adds white space/margins around pages was found."
+  },
+  {
+    "source_name": "Merge Front & Back Scans",
+    "source_url": "https://jellykit.site/tools/pdf-interleave/",
+    "source_description": "Interleave two PDFs: front 1, back 1, front 2…",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No two-PDF front/back interleaving operation was found."
+  },
+  {
+    "source_name": "LaTeX Editor",
+    "source_url": "https://jellykit.site/tools/latex-editor/",
+    "source_description": "Write LaTeX and compile real PDFs in your browser with TeX Live",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No LaTeX editor or TeX Live compilation operation was found."
+  }
+]

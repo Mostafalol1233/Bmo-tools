@@ -1,0 +1,784 @@
+[
+  {
+    "source_name": "Unix Timestamp",
+    "source_url": "https://jellykit.site/tools/unix-timestamp/",
+    "source_description": "Current epoch time and conversions",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "unix-timestamp-converter"
+    ],
+    "rationale": "BMO additional-tool-specs implements numeric seconds/milliseconds and ISO input, outputting Unix seconds, Unix milliseconds, and ISO 8601."
+  },
+  {
+    "source_name": "Aspect Ratio Calculator",
+    "source_url": "https://jellykit.site/tools/aspect-ratio/",
+    "source_description": "Calculate and scale dimensions by ratio",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Scientific Calculator Pro",
+    "source_url": "https://jellykit.site/tools/scientific-calculator-pro/",
+    "source_description": "Full scientific calculator: trig, logs, powers, roots, factorials, nCr, memory and history",
+    "status": "partial",
+    "bmo_ids": [
+      "scientific-calculator"
+    ],
+    "rationale": "BMO scientific calculator has trig, logs, powers, roots, factorial, memory and history, but its exposed feature set is not confirmed to include every Pro behavior such as nCr."
+  },
+  {
+    "source_name": "Unit Converter",
+    "source_url": "https://jellykit.site/tools/unit-converter/",
+    "source_description": "Length, mass, temperature, data, speed and more",
+    "status": "partial",
+    "bmo_ids": [
+      "unit-converter"
+    ],
+    "rationale": "BMO unit-converter covers length, weight, volume, area, number, and temperature conversions; the source description also includes data and speed, which are not evidenced in the renderer."
+  },
+  {
+    "source_name": "Length Converter",
+    "source_url": "https://jellykit.site/tools/length-converter/",
+    "source_description": "Convert length units instantly",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Weight Converter",
+    "source_url": "https://jellykit.site/tools/weight-converter/",
+    "source_description": "Convert weight units instantly",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Temperature Converter",
+    "source_url": "https://jellykit.site/tools/temperature-converter/",
+    "source_description": "Convert temperature units instantly",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Speed Converter",
+    "source_url": "https://jellykit.site/tools/speed-converter/",
+    "source_description": "Convert speed units instantly",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Area Converter",
+    "source_url": "https://jellykit.site/tools/area-converter/",
+    "source_description": "Convert area units instantly",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Volume Converter",
+    "source_url": "https://jellykit.site/tools/volume-converter/",
+    "source_description": "Convert volume units instantly",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Bytes Converter",
+    "source_url": "https://jellykit.site/tools/bytes-converter/",
+    "source_description": "Convert bytes units instantly",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Percentage Calculator",
+    "source_url": "https://jellykit.site/tools/percentage-calculator/",
+    "source_description": "Percent of, what percent, change and difference",
+    "status": "partial",
+    "bmo_ids": [
+      "percentage-calculator"
+    ],
+    "rationale": "BMO calculates one number as a percentage of a total; the source also advertises what-percent, change, and difference modes."
+  },
+  {
+    "source_name": "Percentage Change",
+    "source_url": "https://jellykit.site/tools/percentage-change/",
+    "source_description": "Increase or decrease between two values",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "percentage-change"
+    ],
+    "rationale": "BMO implementation calculates absolute difference, percentage change, and increase/decrease direction."
+  },
+  {
+    "source_name": "Ratio Calculator",
+    "source_url": "https://jellykit.site/tools/ratio-calculator/",
+    "source_description": "Simplify ratios and solve a : b = c : x",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Compound Interest",
+    "source_url": "https://jellykit.site/tools/compound-interest/",
+    "source_description": "Growth with contributions, year by year",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "compound-interest"
+    ],
+    "rationale": "BMO implementation accepts starting amount, monthly contribution, annual return, and years and reports ending balance, contributions, and compound growth."
+  },
+  {
+    "source_name": "CAGR Calculator",
+    "source_url": "https://jellykit.site/tools/cagr-calculator/",
+    "source_description": "Compound annual growth rate between two values",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Loan Calculator",
+    "source_url": "https://jellykit.site/tools/loan-calculator/",
+    "source_description": "Monthly payment, total interest and amortization",
+    "status": "partial",
+    "bmo_ids": [
+      "loan-calculator"
+    ],
+    "rationale": "BMO reports monthly payment, total paid, and total interest; the source additionally advertises amortization, which is not present in the renderer."
+  },
+  {
+    "source_name": "EMI Calculator",
+    "source_url": "https://jellykit.site/tools/emi-calculator/",
+    "source_description": "Equated monthly installment for any loan",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Discount Calculator",
+    "source_url": "https://jellykit.site/tools/discount-calculator/",
+    "source_description": "Sale price, savings and stacked discounts",
+    "status": "partial",
+    "bmo_ids": [
+      "discount-calculator"
+    ],
+    "rationale": "BMO calculates sale price and savings for one discount; stacked-discount support in the source description is not present."
+  },
+  {
+    "source_name": "Tip Calculator",
+    "source_url": "https://jellykit.site/tools/tip-calculator/",
+    "source_description": "Tip and split the bill",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "tip-calculator"
+    ],
+    "rationale": "BMO calculates tip amount, total with tip, and per-person split."
+  },
+  {
+    "source_name": "Time Calculator",
+    "source_url": "https://jellykit.site/tools/time-calculator/",
+    "source_description": "Add and subtract hours, minutes and seconds",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Date Difference",
+    "source_url": "https://jellykit.site/tools/date-difference/",
+    "source_description": "Days, weeks and business days between dates",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Time Zone Converter",
+    "source_url": "https://jellykit.site/tools/timezone-converter/",
+    "source_description": "Compare a moment across time zones",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "timezone-converter"
+    ],
+    "rationale": "BMO converts a local date/time from a selected IANA source zone to a selected IANA target zone."
+  },
+  {
+    "source_name": "DPI & Print Size",
+    "source_url": "https://jellykit.site/tools/dpi-calculator/",
+    "source_description": "Pixels, inches and DPI for printing",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Resolution Calculator",
+    "source_url": "https://jellykit.site/tools/resolution-calculator/",
+    "source_description": "Megapixels, aspect ratio and pixel density",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Scientific Calculator",
+    "source_url": "https://jellykit.site/tools/scientific-calculator/",
+    "source_description": "Trigonometry, logs, powers, factorials and history",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "scientific-calculator"
+    ],
+    "rationale": "BMO scientific-calculator.ts and scientific-calc-engine provide trigonometry, logs, powers, roots, factorial, history, and related calculation modes."
+  },
+  {
+    "source_name": "Simple Interest",
+    "source_url": "https://jellykit.site/tools/simple-interest/",
+    "source_description": "Interest on a principal without compounding",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "SIP Calculator",
+    "source_url": "https://jellykit.site/tools/sip-calculator/",
+    "source_description": "Future value of a monthly investment plan",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Inflation Calculator",
+    "source_url": "https://jellykit.site/tools/inflation-calculator/",
+    "source_description": "Future cost and purchasing power over time",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Savings Goal Calculator",
+    "source_url": "https://jellykit.site/tools/savings-goal/",
+    "source_description": "How long until you reach a savings target",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Rule of 72",
+    "source_url": "https://jellykit.site/tools/rule-of-72/",
+    "source_description": "Years for an investment to double",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Unit Price Comparison",
+    "source_url": "https://jellykit.site/tools/unit-price/",
+    "source_description": "Which pack is better value per gram, ml or piece",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "unit-price-comparator"
+    ],
+    "rationale": "BMO divides price by quantity for two products and identifies the lower unit price; this covers generic per-gram/ml/piece use."
+  },
+  {
+    "source_name": "VAT / GST / Sales Tax",
+    "source_url": "https://jellykit.site/tools/vat-calculator/",
+    "source_description": "Add or remove tax from a price",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "tax-calculator"
+    ],
+    "rationale": "BMO adds a tax rate to a base price and reports tax amount and total, covering add-tax use in the source description."
+  },
+  {
+    "source_name": "Average Calculator",
+    "source_url": "https://jellykit.site/tools/average-calculator/",
+    "source_description": "Mean, sum and count of a list of numbers",
+    "status": "partial",
+    "bmo_ids": [
+      "average-calculator"
+    ],
+    "rationale": "BMO reports count, sum, mean, median, minimum, maximum, and range; the source says mean, sum, and count, so the core operation is covered."
+  },
+  {
+    "source_name": "Weighted Average",
+    "source_url": "https://jellykit.site/tools/weighted-average/",
+    "source_description": "Average where each value has a weight",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Prime Number Checker",
+    "source_url": "https://jellykit.site/tools/prime-checker/",
+    "source_description": "Is it prime? Prime factorization and the next prime",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "GCD & LCM Calculator",
+    "source_url": "https://jellykit.site/tools/gcd-lcm/",
+    "source_description": "Greatest common divisor and least common multiple",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Factorial Calculator",
+    "source_url": "https://jellykit.site/tools/factorial-calculator/",
+    "source_description": "Exact n! for large numbers",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Exponent & Root Calculator",
+    "source_url": "https://jellykit.site/tools/exponent-calculator/",
+    "source_description": "Powers and nth roots",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Logarithm Calculator",
+    "source_url": "https://jellykit.site/tools/logarithm-calculator/",
+    "source_description": "log in any base, ln and logâ",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Modulo Calculator",
+    "source_url": "https://jellykit.site/tools/modulo-calculator/",
+    "source_description": "Modulo vs. remainder, and the integer quotient",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Quadratic Equation Solver",
+    "source_url": "https://jellykit.site/tools/quadratic-solver/",
+    "source_description": "Real and complex roots of axÂ² + bx + c",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Fraction Calculator",
+    "source_url": "https://jellykit.site/tools/fraction-calculator/",
+    "source_description": "Add, subtract, multiply and divide fractions",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Split Bill Calculator",
+    "source_url": "https://jellykit.site/tools/split-bill/",
+    "source_description": "Split a bill and tip between people",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "tip-calculator"
+    ],
+    "rationale": "BMO tip-calculator splits a bill with tip among people; source split-bill is a narrower overlapping presentation."
+  },
+  {
+    "source_name": "Proportion Calculator",
+    "source_url": "https://jellykit.site/tools/proportion-calculator/",
+    "source_description": "Solve a : b = c : x and simplify ratios",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Mortgage Calculator",
+    "source_url": "https://jellykit.site/tools/mortgage-calculator/",
+    "source_description": "Monthly payment, total interest and amortization",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "World Clock",
+    "source_url": "https://jellykit.site/tools/world-clock/",
+    "source_description": "Current time across cities and time zones",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "QR Code Generator",
+    "source_url": "https://jellykit.site/tools/qr-generator/",
+    "source_description": "Links, text, Wi-Fi, contacts and more, PNG or SVG",
+    "status": "partial",
+    "bmo_ids": [
+      "qr-code-generator"
+    ],
+    "rationale": "BMO generates local SVG QR codes for text or URLs; source advertises specialized Wi-Fi/contact payloads and more, not evidenced in this renderer."
+  },
+  {
+    "source_name": "Wi-Fi QR Code",
+    "source_url": "https://jellykit.site/tools/wifi-qr/",
+    "source_description": "Let guests join your Wi-Fi by scanning",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Contact QR Code (vCard)",
+    "source_url": "https://jellykit.site/tools/vcard-qr/",
+    "source_description": "A scannable business card",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "QR Code Scanner",
+    "source_url": "https://jellykit.site/tools/qr-scanner/",
+    "source_description": "Read QR codes from images, screenshots or your camera",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Barcode Generator",
+    "source_url": "https://jellykit.site/tools/barcode-generator/",
+    "source_description": "Code 128, EAN-13, UPC-A, EAN-8 and Code 39",
+    "status": "partial",
+    "bmo_ids": [
+      "barcode-generator"
+    ],
+    "rationale": "BMO generates Code 128B SVG for printable ASCII; source advertises Code 128, EAN-13, UPC-A, EAN-8, and Code 39."
+  },
+  {
+    "source_name": "EAN-13 Barcode",
+    "source_url": "https://jellykit.site/tools/ean-barcode/",
+    "source_description": "Retail product barcodes with automatic check digit",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "UPC-A Barcode",
+    "source_url": "https://jellykit.site/tools/upc-barcode/",
+    "source_description": "US/Canada retail barcodes",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Week Number",
+    "source_url": "https://jellykit.site/tools/week-number/",
+    "source_description": "ISO week number, day of year and week date ranges",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "ISO 8601 Formatter",
+    "source_url": "https://jellykit.site/tools/iso-8601-formatter/",
+    "source_description": "A date in ISO 8601, RFC 2822, Unix and more",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Relative Time",
+    "source_url": "https://jellykit.site/tools/relative-time/",
+    "source_description": "â3 days agoâ or âin 2 hoursâ for any date",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Countdown",
+    "source_url": "https://jellykit.site/tools/countdown-timer/",
+    "source_description": "Live countdown to (or time since) any date",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Duration Calculator",
+    "source_url": "https://jellykit.site/tools/duration-calculator/",
+    "source_description": "Add durations like 1h 30m + 2:20:00, convert to ISO 8601",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Working Days Calculator",
+    "source_url": "https://jellykit.site/tools/working-days/",
+    "source_description": "Business days between dates, skipping weekends and holidays",
+    "status": "partial",
+    "bmo_ids": [
+      "business-days-calculator"
+    ],
+    "rationale": "BMO counts weekdays between dates but explicitly excludes weekends only; source includes skipping holidays."
+  },
+  {
+    "source_name": "Add / Subtract Days",
+    "source_url": "https://jellykit.site/tools/add-days/",
+    "source_description": "The date N days before or after another",
+    "status": "partial",
+    "bmo_ids": [
+      "date-calculator"
+    ],
+    "rationale": "BMO date-calculator adds/subtracts days, weeks, months, or years; source is specifically days and is covered, though the BMO tool is broader."
+  },
+  {
+    "source_name": "Random Number Generator",
+    "source_url": "https://jellykit.site/tools/random-number/",
+    "source_description": "Secure random numbers in any range, unique or sorted",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Random Color Generator",
+    "source_url": "https://jellykit.site/tools/random-color/",
+    "source_description": "Random colors with HEX, RGB and HSL",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Random Name Generator",
+    "source_url": "https://jellykit.site/tools/random-name/",
+    "source_description": "Made-up names and usernames for testing",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Random Picker",
+    "source_url": "https://jellykit.site/tools/random-picker/",
+    "source_description": "Pick winners or shuffle a list fairly",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Dice Roller & Coin Flip",
+    "source_url": "https://jellykit.site/tools/dice-roller/",
+    "source_description": "Roll any dice (d4âd100) or flip a coin",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Number Base Converter",
+    "source_url": "https://jellykit.site/tools/number-base-converter/",
+    "source_description": "Binary, octal, decimal, hex and any base 2â36, any size",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Roman Numeral Converter",
+    "source_url": "https://jellykit.site/tools/roman-numerals/",
+    "source_description": "Numbers to Roman numerals and back (1â3999)",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Number to Words",
+    "source_url": "https://jellykit.site/tools/number-to-words/",
+    "source_description": "Write any number out in English words",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Amount in Words (Cheque Writer)",
+    "source_url": "https://jellykit.site/tools/amount-in-words/",
+    "source_description": "Money amounts written out for cheques and invoices",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Stopwatch",
+    "source_url": "https://jellykit.site/tools/stopwatch/",
+    "source_description": "Precise stopwatch with lap times",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "stopwatch"
+    ],
+    "rationale": "BMO stopwatch supports start/pause, lap, reset, and precise elapsed display."
+  },
+  {
+    "source_name": "Countdown Timer",
+    "source_url": "https://jellykit.site/tools/timer/",
+    "source_description": "Minutes-and-seconds timer with an alarm",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Pomodoro Timer",
+    "source_url": "https://jellykit.site/tools/pomodoro-timer/",
+    "source_description": "Focus and break rounds (25/5/15) with sound",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "pomodoro-timer"
+    ],
+    "rationale": "BMO Pomodoro timer supports configurable focus/break sessions, pause/start, reset, and cycle count."
+  },
+  {
+    "source_name": "BMI Calculator",
+    "source_url": "https://jellykit.site/tools/bmi-calculator/",
+    "source_description": "Body mass index and the healthy weight range for your height",
+    "status": "partial",
+    "bmo_ids": [
+      "bmi-calculator"
+    ],
+    "rationale": "BMO calculates BMI and displays healthy-weight category reference ranges; an explicit healthy weight range calculation for a given height is not evidenced."
+  },
+  {
+    "source_name": "Calorie Calculator (TDEE)",
+    "source_url": "https://jellykit.site/tools/calorie-calculator/",
+    "source_description": "Daily calories to maintain, lose or gain weight",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Age Calculator",
+    "source_url": "https://jellykit.site/tools/age-calculator/",
+    "source_description": "Exact age in years, months and days, and the next birthday",
+    "status": "partial",
+    "bmo_ids": [
+      "age-calculator"
+    ],
+    "rationale": "BMO reports exact years, months, days, and total days; the source additionally mentions next birthday."
+  },
+  {
+    "source_name": "Fuel Cost Calculator",
+    "source_url": "https://jellykit.site/tools/fuel-cost-calculator/",
+    "source_description": "Trip fuel cost from distance, economy and price",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Electricity Cost Calculator",
+    "source_url": "https://jellykit.site/tools/electricity-cost-calculator/",
+    "source_description": "Running cost of a device per day, month and year",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Running Pace Calculator",
+    "source_url": "https://jellykit.site/tools/pace-calculator/",
+    "source_description": "Pace, speed and race-time predictions",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Statistics Calculator",
+    "source_url": "https://jellykit.site/tools/statistics-calculator/",
+    "source_description": "Mean, median, mode, standard deviation, percentiles and outliers",
+    "status": "partial",
+    "bmo_ids": [
+      "scientific-calculator",
+      "average-calculator"
+    ],
+    "rationale": "BMO statistics views provide mean, median, standard deviation, and related basic statistics, but source-specific percentiles and outliers are not evidenced."
+  },
+  {
+    "source_name": "Timestamp Converter",
+    "source_url": "https://jellykit.site/tools/timestamp-converter/",
+    "source_description": "Unix time, ISO 8601 and time zones",
+    "status": "partial",
+    "bmo_ids": [
+      "unix-timestamp-converter",
+      "timezone-converter"
+    ],
+    "rationale": "BMO covers Unix/ISO conversion and timezone conversion as separate tools, but no single renderer is evidenced to provide every source mode together."
+  },
+  {
+    "source_name": "px â rem / em Converter",
+    "source_url": "https://jellykit.site/tools/px-to-rem/",
+    "source_description": "Pixels to rem and em (and back) for any root size",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Viewport Unit Calculator",
+    "source_url": "https://jellykit.site/tools/viewport-calculator/",
+    "source_description": "vw, vh, vmin and vmax to pixels",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "8px Grid Calculator",
+    "source_url": "https://jellykit.site/tools/grid-calculator/",
+    "source_description": "Snap sizes to an 8-point (or any) grid",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Golden Ratio Calculator",
+    "source_url": "https://jellykit.site/tools/golden-ratio/",
+    "source_description": "Split a size by Ï and build a golden type scale",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Tone Generator",
+    "source_url": "https://jellykit.site/tools/tone-generator/",
+    "source_description": "Sine, square, saw and triangle tones at any frequency",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "White / Pink / Brown Noise",
+    "source_url": "https://jellykit.site/tools/noise-generator/",
+    "source_description": "Noise for focus, sleep or acoustic testing",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Metronome",
+    "source_url": "https://jellykit.site/tools/metronome/",
+    "source_description": "Accurate clicks with accents, 30â260 BPM",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Hourly â Annual Salary",
+    "source_url": "https://jellykit.site/tools/salary-calculator/",
+    "source_description": "Convert between hourly, weekly, monthly and yearly pay",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "salary-calculator"
+    ],
+    "rationale": "BMO converts hourly rate and weekly hours into weekly, monthly, and yearly gross estimates."
+  },
+  {
+    "source_name": "ROI Calculator",
+    "source_url": "https://jellykit.site/tools/roi-calculator/",
+    "source_description": "Return on investment, with annualized return",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  },
+  {
+    "source_name": "Freelance Rate Calculator",
+    "source_url": "https://jellykit.site/tools/freelance-rate-calculator/",
+    "source_description": "Hourly and day rate from your income goal, costs and tax",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO renderer and implementation match was found in the specified manifest, additional catalog, and client tool renderers. Name similarity alone was not treated as equivalence."
+  }
+]

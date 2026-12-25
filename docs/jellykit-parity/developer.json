@@ -1,0 +1,1136 @@
+[
+  {
+    "source_name": "Regex Tester",
+    "source_url": "https://jellykit.site/tools/regex-tester/",
+    "source_description": "Live matching, capture groups and replace",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "regex-tester"
+    ],
+    "rationale": "BMO has a browser regex runner that reports matches/captures; its documented input limits are narrower than Jellykit only in size, not in the listed core function."
+  },
+  {
+    "source_name": "Regex Patterns",
+    "source_url": "https://jellykit.site/tools/regex-library/",
+    "source_description": "Ready-made patterns for emails, URLs, dates and more",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Diff Checker",
+    "source_url": "https://jellykit.site/tools/diff-checker/",
+    "source_description": "Compare text, JSON or code side by side",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "JWT Decoder",
+    "source_url": "https://jellykit.site/tools/jwt-decoder/",
+    "source_description": "Decode header and claims, verify HMAC signatures",
+    "status": "partial",
+    "bmo_ids": [
+      "jwt-decoder"
+    ],
+    "rationale": "BMO decodes/displays JWT header and payload but explicitly does not verify HMAC signatures, so it is narrower than the source description."
+  },
+  {
+    "source_name": "Base64 Encoder",
+    "source_url": "https://jellykit.site/tools/base64/",
+    "source_description": "Encode text or files as Base64 and data URLs",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO implementation covering both text and file Base64 encoding was found in the inspected developer catalog, manifest, or renderers."
+  },
+  {
+    "source_name": "Base64 Decoder",
+    "source_url": "https://jellykit.site/tools/base64-decode/",
+    "source_description": "Decode Base64 back to text or a file",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO Base64 decoder implementation was found in the inspected files."
+  },
+  {
+    "source_name": "URL Encoder",
+    "source_url": "https://jellykit.site/tools/url-encoder/",
+    "source_description": "Percent-encode text and parse query strings",
+    "status": "partial",
+    "bmo_ids": [
+      "url-encoder-decoder"
+    ],
+    "rationale": "BMO encodes URL components, but the source description also says to parse query strings; that additional behavior is not evidenced in the BMO spec."
+  },
+  {
+    "source_name": "URL Decoder",
+    "source_url": "https://jellykit.site/tools/url-decoder/",
+    "source_description": "Decode percent-encoded URLs and parameters",
+    "status": "partial",
+    "bmo_ids": [
+      "url-encoder-decoder"
+    ],
+    "rationale": "BMO decodes URL components, but complete parameter/query parsing parity is not evidenced."
+  },
+  {
+    "source_name": "HTML Encoder",
+    "source_url": "https://jellykit.site/tools/html-entities/",
+    "source_description": "Escape text as HTML entities",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "html-escape-unescape"
+    ],
+    "rationale": "BMO escapes text to HTML entities through the implemented HTML escape/unescape tool."
+  },
+  {
+    "source_name": "HTML Decoder",
+    "source_url": "https://jellykit.site/tools/html-decode/",
+    "source_description": "Turn &amp; and &#x27; back into characters",
+    "status": "partial",
+    "bmo_ids": [
+      "html-escape-unescape"
+    ],
+    "rationale": "BMO decodes a practical subset of named HTML entities; its own description says HTML5 name coverage is partial."
+  },
+  {
+    "source_name": "Hash Generator",
+    "source_url": "https://jellykit.site/tools/hash-generator/",
+    "source_description": "SHA-1, SHA-256, SHA-384, SHA-512 and HMAC",
+    "status": "partial",
+    "bmo_ids": [
+      "sha256-hash"
+    ],
+    "rationale": "BMO hashes text with SHA-256 only; the source supports SHA-1/256/384/512 and HMAC."
+  },
+  {
+    "source_name": "UUID Generator",
+    "source_url": "https://jellykit.site/tools/uuid-generator/",
+    "source_description": "Generate UUID v4 and time-ordered v7 IDs",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "uuid-generator"
+    ],
+    "rationale": "BMO has an implemented local UUID generator; the source’s v4/v7 breadth is not independently visible in the catalog description, so this is limited to the implemented generator capability."
+  },
+  {
+    "source_name": "Nano ID Generator",
+    "source_url": "https://jellykit.site/tools/nanoid-generator/",
+    "source_description": "Short, URL-safe random IDs with custom alphabets",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Timestamp Converter",
+    "source_url": "https://jellykit.site/tools/timestamp-converter/",
+    "source_description": "Unix time, ISO 8601 and time zones",
+    "status": "partial",
+    "bmo_ids": [
+      "unix-timestamp-converter"
+    ],
+    "rationale": "BMO converts dates and Unix timestamps, but the source additionally advertises ISO 8601 and time-zone handling."
+  },
+  {
+    "source_name": "SQL Formatter",
+    "source_url": "https://jellykit.site/tools/sql-formatter/",
+    "source_description": "Format and highlight SQL for many dialects",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "sql-formatter"
+    ],
+    "rationale": "BMO’s manifest-backed SQL formatter performs local readable SQL indentation, matching the source’s formatting function; dialect/highlighting breadth is not claimed."
+  },
+  {
+    "source_name": "SQL Minifier",
+    "source_url": "https://jellykit.site/tools/sql-minifier/",
+    "source_description": "Collapse SQL onto a single line",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "YAML Formatter",
+    "source_url": "https://jellykit.site/tools/yaml-formatter/",
+    "source_description": "Validate and format YAML, convert to JSON",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "YAML â JSON",
+    "source_url": "https://jellykit.site/tools/yaml-json/",
+    "source_description": "Convert between YAML and JSON both ways",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "XML Formatter",
+    "source_url": "https://jellykit.site/tools/xml-formatter/",
+    "source_description": "Pretty-print, minify and validate XML",
+    "status": "partial",
+    "bmo_ids": [
+      "xml-formatter"
+    ],
+    "rationale": "BMO validates and pretty-prints XML, but the source also explicitly advertises minification."
+  },
+  {
+    "source_name": "XML Validator",
+    "source_url": "https://jellykit.site/tools/xml-validator/",
+    "source_description": "Check that XML is well-formed",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Cron Expression Helper",
+    "source_url": "https://jellykit.site/tools/cron-helper/",
+    "source_description": "Explain cron schedules and preview next runs",
+    "status": "partial",
+    "bmo_ids": [
+      "cron-expression-explainer"
+    ],
+    "rationale": "BMO validates and displays five Cron fields and ranges, but does not evidence next-run preview or schedule explanation."
+  },
+  {
+    "source_name": "HTTP Status Codes",
+    "source_url": "https://jellykit.site/tools/http-status/",
+    "source_description": "Every status code with meaning and usage",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "MIME Type Lookup",
+    "source_url": "https://jellykit.site/tools/mime-lookup/",
+    "source_description": "Find the MIME type for an extension, or the reverse",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "User-Agent Inspector",
+    "source_url": "https://jellykit.site/tools/user-agent/",
+    "source_description": "Parse browser, engine, OS and device from a UA string",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Browser Info",
+    "source_url": "https://jellykit.site/tools/browser-info/",
+    "source_description": "Screen, features and capabilities of this browser",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Keyboard Inspector",
+    "source_url": "https://jellykit.site/tools/keyboard-tester/",
+    "source_description": "See key, code and modifiers for any keypress, plus app shortcuts",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Hex Encoder",
+    "source_url": "https://jellykit.site/tools/hex-encoder/",
+    "source_description": "Text to hexadecimal UTF-8 bytes",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Hex Decoder",
+    "source_url": "https://jellykit.site/tools/hex-decoder/",
+    "source_description": "Hexadecimal bytes back to text",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Text â Binary",
+    "source_url": "https://jellykit.site/tools/binary-converter/",
+    "source_description": "Text to 8-bit binary and back",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Text â ASCII Codes",
+    "source_url": "https://jellykit.site/tools/ascii-converter/",
+    "source_description": "Characters to decimal byte values and back",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Text â Octal",
+    "source_url": "https://jellykit.site/tools/octal-converter/",
+    "source_description": "Characters to octal byte values",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Unicode Escape Converter",
+    "source_url": "https://jellykit.site/tools/unicode-converter/",
+    "source_description": "Text â \\u escapes, code points and back",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Text â Unicode Code Points",
+    "source_url": "https://jellykit.site/tools/code-point-converter/",
+    "source_description": "U+0041 notation for every character",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Base32 Encode / Decode",
+    "source_url": "https://jellykit.site/tools/base32-encoder/",
+    "source_description": "RFC 4648 Base32 (used by TOTP secrets)",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "ROT13",
+    "source_url": "https://jellykit.site/tools/rot13/",
+    "source_description": "The classic letter-rotation cipher",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Morse Code Translator",
+    "source_url": "https://jellykit.site/tools/morse-code/",
+    "source_description": "Text â Morse code",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Unicode Character Inspector",
+    "source_url": "https://jellykit.site/tools/unicode-inspector/",
+    "source_description": "Code point, UTF-8/16 bytes and type of every character",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "JSON Minifier",
+    "source_url": "https://jellykit.site/tools/json-minifier/",
+    "source_description": "Remove whitespace and see the size saved",
+    "status": "partial",
+    "bmo_ids": [
+      "json-formatter"
+    ],
+    "rationale": "BMO formats JSON, but a distinct minification operation and size-saved report are not evidenced."
+  },
+  {
+    "source_name": "JSON Sort Keys",
+    "source_url": "https://jellykit.site/tools/json-sort-keys/",
+    "source_description": "Alphabetize keys at every level",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "JSON Flatten",
+    "source_url": "https://jellykit.site/tools/json-flatten/",
+    "source_description": "Nested objects to dot-path keys",
+    "status": "partial",
+    "bmo_ids": [
+      "api-response-flattener"
+    ],
+    "rationale": "BMO flattens nested JSON to analysis-friendly keys, which covers the core flattening operation but is exposed as an API-response tool rather than a full source-equivalent JSON utility."
+  },
+  {
+    "source_name": "JSON Unflatten",
+    "source_url": "https://jellykit.site/tools/json-unflatten/",
+    "source_description": "Dot-path keys back to nested JSON",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "JSON Escape",
+    "source_url": "https://jellykit.site/tools/json-escape/",
+    "source_description": "Turn text into a JSON string literal",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "JSON Unescape",
+    "source_url": "https://jellykit.site/tools/json-unescape/",
+    "source_description": "Turn a JSON string literal back into text",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "JSONPath Tester",
+    "source_url": "https://jellykit.site/tools/json-path/",
+    "source_description": "Query JSON with $.store.book[*].title and filters",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "JSON to TypeScript",
+    "source_url": "https://jellykit.site/tools/json-to-typescript/",
+    "source_description": "Generate interfaces from a JSON sample",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "json-schema-to-typescript"
+    ],
+    "rationale": "The BMO tool converts a JSON Schema to TypeScript; Jellykit instead infers TypeScript interfaces from a JSON sample. Similar output domain, materially different input/behavior."
+  },
+  {
+    "source_name": "URL Parser",
+    "source_url": "https://jellykit.site/tools/url-parser/",
+    "source_description": "Break a URL into protocol, host, path, query and fragment",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "URL Cleaner",
+    "source_url": "https://jellykit.site/tools/url-cleaner/",
+    "source_description": "Strip utm_, fbclid, gclid and other tracking from links",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "UTM Cleaner",
+    "source_url": "https://jellykit.site/tools/utm-cleaner/",
+    "source_description": "Remove UTM campaign parameters from a link",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Query String Builder",
+    "source_url": "https://jellykit.site/tools/query-string-builder/",
+    "source_description": "Build properly encoded ?key=value strings",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Query String Parser",
+    "source_url": "https://jellykit.site/tools/query-string-parser/",
+    "source_description": "See every parameter in a URL, decoded",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "UTM Link Builder",
+    "source_url": "https://jellykit.site/tools/utm-builder/",
+    "source_description": "Campaign URLs with utm_source, medium and campaign",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "HTTP Client",
+    "source_url": "https://jellykit.site/tools/http-client/",
+    "source_description": "Send GET, POST, PUT, PATCH and DELETE requests from your browser",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "cURL Converter",
+    "source_url": "https://jellykit.site/tools/curl-converter/",
+    "source_description": "Turn a cURL command into fetch, Axios, Python, Go or PHP",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "cURL Generator",
+    "source_url": "https://jellykit.site/tools/curl-generator/",
+    "source_description": "Build a cURL command from a request form",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "fetch() Code Generator",
+    "source_url": "https://jellykit.site/tools/fetch-generator/",
+    "source_description": "JavaScript fetch code for any request",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Axios Code Generator",
+    "source_url": "https://jellykit.site/tools/axios-generator/",
+    "source_description": "Axios request code for any request",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "HTTPie Command Generator",
+    "source_url": "https://jellykit.site/tools/httpie-generator/",
+    "source_description": "HTTPie commands for any request",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "HTTP Headers Reference",
+    "source_url": "https://jellykit.site/tools/http-headers-reference/",
+    "source_description": "What every common request and response header does",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Git Command Reference",
+    "source_url": "https://jellykit.site/tools/git-commands/",
+    "source_description": "Everyday git commands, with undo recipes",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "ASCII Table",
+    "source_url": "https://jellykit.site/tools/ascii-table/",
+    "source_description": "All 128 ASCII characters with decimal, hex, octal and binary",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Gitignore Generator",
+    "source_url": "https://jellykit.site/tools/gitignore-generator/",
+    "source_description": "Combine templates for Node, Python, Go, Rust, Next.js, IDEs and OSes",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Conventional Commit Builder",
+    "source_url": "https://jellykit.site/tools/conventional-commit/",
+    "source_description": "Well-formed commit messages with type, scope and breaking changes",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Git Branch Name Generator",
+    "source_url": "https://jellykit.site/tools/git-branch-name/",
+    "source_description": "Clean branch names from a ticket and description",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "SemVer Calculator",
+    "source_url": "https://jellykit.site/tools/semver-calculator/",
+    "source_description": "Parse, compare and bump versions; check npm ranges",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "SemVer Parser",
+    "source_url": "https://jellykit.site/tools/semver-parser/",
+    "source_description": "Major, minor, patch, pre-release and build parts",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "GitHub URL Parser",
+    "source_url": "https://jellykit.site/tools/github-url-parser/",
+    "source_description": "Owner, repo, branch and path, plus raw, clone and ZIP links",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "CSV to SQL INSERT",
+    "source_url": "https://jellykit.site/tools/csv-to-sql/",
+    "source_description": "INSERT statements (and CREATE TABLE) from CSV",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "JSON to SQL INSERT",
+    "source_url": "https://jellykit.site/tools/json-to-sql/",
+    "source_description": "INSERT statements from an array of JSON objects",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "SQL INSERT Generator",
+    "source_url": "https://jellykit.site/tools/sql-insert-generator/",
+    "source_description": "Batch INSERTs for PostgreSQL, MySQL, SQLite and SQL Server",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "SQL IN Clause Generator",
+    "source_url": "https://jellykit.site/tools/sql-in-clause/",
+    "source_description": "Turn a list of values into IN (â¦)",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Mock Data Generator",
+    "source_url": "https://jellykit.site/tools/mock-data-generator/",
+    "source_description": "Synthetic users, orders and more, JSON, CSV, SQL or TypeScript",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Mock JSON Generator",
+    "source_url": "https://jellykit.site/tools/mock-json/",
+    "source_description": "Synthetic JSON records from a schema",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Mock CSV Generator",
+    "source_url": "https://jellykit.site/tools/mock-csv/",
+    "source_description": "Synthetic CSV datasets from a schema",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "HTML Formatter",
+    "source_url": "https://jellykit.site/tools/html-formatter/",
+    "source_description": "Beautify HTML with consistent indentation",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "html-formatter"
+    ],
+    "rationale": "BMO has a manifest-backed local tag-aware HTML formatter, matching the source’s beautification function."
+  },
+  {
+    "source_name": "HTML Minifier",
+    "source_url": "https://jellykit.site/tools/html-minifier/",
+    "source_description": "Remove whitespace and comments from HTML",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "CSS Formatter",
+    "source_url": "https://jellykit.site/tools/css-formatter/",
+    "source_description": "Beautify CSS rules and media queries",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "CSS Minifier",
+    "source_url": "https://jellykit.site/tools/css-minifier/",
+    "source_description": "Smaller CSS with strings and comments handled safely",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "css-minifier"
+    ],
+    "rationale": "BMO has a manifest-backed CSS minifier that removes comments/redundant whitespace while preserving quoted strings."
+  },
+  {
+    "source_name": "HTML / CSS / JS Playground",
+    "source_url": "https://jellykit.site/tools/html-playground/",
+    "source_description": "Write code and see it run in a locked-down sandbox",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "CSS Playground",
+    "source_url": "https://jellykit.site/tools/css-playground/",
+    "source_description": "Try CSS against live HTML",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "JavaScript Playground",
+    "source_url": "https://jellykit.site/tools/javascript-playground/",
+    "source_description": "Run JavaScript with a console, no network access",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Regex Escape",
+    "source_url": "https://jellykit.site/tools/regex-escape/",
+    "source_description": "Escape special characters so text matches literally",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Regex Splitter",
+    "source_url": "https://jellykit.site/tools/regex-splitter/",
+    "source_description": "Split text on a regular expression",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Regex Match Extractor",
+    "source_url": "https://jellykit.site/tools/regex-match-extractor/",
+    "source_description": "Pull every match or capture group into a list",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "JWT Generator / Signer",
+    "source_url": "https://jellykit.site/tools/jwt-generator/",
+    "source_description": "Sign JWTs with HS256, RS256, PS256, ES256 or EdDSA",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Subnet / CIDR Calculator",
+    "source_url": "https://jellykit.site/tools/subnet-calculator/",
+    "source_description": "Network, broadcast, host range and mask for any IPv4 CIDR",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Subnet Splitter",
+    "source_url": "https://jellykit.site/tools/cidr-splitter/",
+    "source_description": "Divide a network into equal smaller subnets",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "IP Range to CIDR",
+    "source_url": "https://jellykit.site/tools/ip-range-to-cidr/",
+    "source_description": "The smallest set of CIDR blocks covering a range",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "IPv6 Calculator",
+    "source_url": "https://jellykit.site/tools/ipv6-calculator/",
+    "source_description": "Compress, expand and analyse IPv6 addresses and prefixes",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "IP Address Converter",
+    "source_url": "https://jellykit.site/tools/ip-converter/",
+    "source_description": "IPv4 as integer, hex, binary and IPv4-mapped IPv6",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "chmod Calculator",
+    "source_url": "https://jellykit.site/tools/chmod-calculator/",
+    "source_description": "Unix permissions: checkboxes, octal, symbolic and umask",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Code to Image",
+    "source_url": "https://jellykit.site/tools/code-to-image/",
+    "source_description": "Beautiful highlighted code screenshots for slides and posts",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Favicon Generator",
+    "source_url": "https://jellykit.site/tools/favicon-generator/",
+    "source_description": "favicon.ico, PNG favicons, Apple touch and PWA icons from a logo or letter",
+    "status": "partial",
+    "bmo_ids": [
+      "favicon-maker"
+    ],
+    "rationale": "BMO creates an SVG favicon from initials/colors/shape; the source additionally promises favicon.ico, PNG, Apple touch, and PWA icon outputs."
+  },
+  {
+    "source_name": "App Icon Generator",
+    "source_url": "https://jellykit.site/tools/app-icon-generator/",
+    "source_description": "Every iOS and Android launcher icon size from one image",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Sprite Sheet Generator",
+    "source_url": "https://jellykit.site/tools/sprite-sheet-generator/",
+    "source_description": "Pack icons or frames into one PNG with CSS and JSON",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Placeholder Image Generator",
+    "source_url": "https://jellykit.site/tools/placeholder-image/",
+    "source_description": "Dummy images of any size as PNG, JPG, WebP or SVG",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Image to Base64",
+    "source_url": "https://jellykit.site/tools/image-to-base64/",
+    "source_description": "Encode an image as a Base64 data URI for HTML or CSS",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "image-data-url-builder"
+    ],
+    "rationale": "BMO converts an image to an embeddable Data URL for HTML/CSS, matching the source function."
+  },
+  {
+    "source_name": "HTML to PDF",
+    "source_url": "https://jellykit.site/tools/html-to-pdf/",
+    "source_description": "Print sanitized HTML as a PDF via your browser",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "JSON Studio",
+    "source_url": "https://jellykit.site/tools/json-studio/",
+    "source_description": "Format, validate, explore and convert JSON",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "json-formatter"
+    ],
+    "rationale": "The BMO JSON formatter covers formatting, but the source Studio also promises validation, exploration, and conversion."
+  },
+  {
+    "source_name": "JSON Formatter",
+    "source_url": "https://jellykit.site/tools/json-formatter/",
+    "source_description": "Beautify or minify JSON with your indentation",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "json-formatter"
+    ],
+    "rationale": "BMO has an implemented JSON formatter with pretty formatting and local parsing."
+  },
+  {
+    "source_name": "JSON Validator",
+    "source_url": "https://jellykit.site/tools/json-validator/",
+    "source_description": "Find syntax errors with exact line and column",
+    "status": "partial",
+    "bmo_ids": [
+      "json-formatter"
+    ],
+    "rationale": "BMO parses/formats valid JSON, but exact syntax diagnostics with line and column are not evidenced."
+  },
+  {
+    "source_name": "JSON Viewer",
+    "source_url": "https://jellykit.site/tools/json-viewer/",
+    "source_description": "Collapsible tree view for large documents",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "json-formatter"
+    ],
+    "rationale": "BMO formats JSON but no collapsible tree viewer is evidenced."
+  },
+  {
+    "source_name": "JSON Schema Generator",
+    "source_url": "https://jellykit.site/tools/json-schema/",
+    "source_description": "Infer a JSON Schema from sample data",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "json-schema-generator"
+    ],
+    "rationale": "BMO’s implemented JSON Schema generator infers a schema from structured sample data, matching the source description."
+  },
+  {
+    "source_name": "JSON Diff",
+    "source_url": "https://jellykit.site/tools/json-diff/",
+    "source_description": "Compare two JSON documents, key order ignored",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Unix Timestamp",
+    "source_url": "https://jellykit.site/tools/unix-timestamp/",
+    "source_description": "Current epoch time and conversions",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "unix-timestamp-converter"
+    ],
+    "rationale": "BMO implements date/Unix timestamp conversion, covering the source’s current epoch and conversion function."
+  },
+  {
+    "source_name": "camelCase",
+    "source_url": "https://jellykit.site/tools/camel-case/",
+    "source_description": "Convert text to camelCase",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "BMO exposes a generic case-converter with upper/lower/title/sentence modes, but no camelCase implementation is evidenced."
+  },
+  {
+    "source_name": "PascalCase",
+    "source_url": "https://jellykit.site/tools/pascal-case/",
+    "source_description": "Convert text to PascalCase",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No PascalCase implementation is evidenced; the generic case converter does not expose this mode."
+  },
+  {
+    "source_name": "snake_case",
+    "source_url": "https://jellykit.site/tools/snake-case/",
+    "source_description": "Convert text to snake_case",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No snake_case implementation is evidenced; the generic case converter does not expose this mode."
+  },
+  {
+    "source_name": "kebab-case",
+    "source_url": "https://jellykit.site/tools/kebab-case/",
+    "source_description": "Convert text to kebab-case",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No kebab-case implementation is evidenced; the generic case converter does not expose this mode."
+  },
+  {
+    "source_name": "Slug Generator",
+    "source_url": "https://jellykit.site/tools/slug-generator/",
+    "source_description": "Turn titles into clean URL slugs",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "slug-generator"
+    ],
+    "rationale": "BMO has an implemented slug generator that turns titles into URL-friendly identifiers."
+  },
+  {
+    "source_name": "Whitespace Visualizer",
+    "source_url": "https://jellykit.site/tools/whitespace-visualizer/",
+    "source_description": "Reveal tabs, NBSPs and invisible characters",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "CONSTANT_CASE",
+    "source_url": "https://jellykit.site/tools/constant-case/",
+    "source_description": "Convert text to CONSTANT_CASE",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No CONSTANT_CASE implementation is evidenced."
+  },
+  {
+    "source_name": "dot.case",
+    "source_url": "https://jellykit.site/tools/dot-case/",
+    "source_description": "Convert text to dot.case",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "path/case",
+    "source_url": "https://jellykit.site/tools/path-case/",
+    "source_description": "Convert text to path/case",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No path/case implementation is evidenced."
+  },
+  {
+    "source_name": "lowercase",
+    "source_url": "https://jellykit.site/tools/lowercase/",
+    "source_description": "Convert text to lowercase",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "case-converter"
+    ],
+    "rationale": "BMO’s implemented case converter exposes lowercase transformation."
+  },
+  {
+    "source_name": "UPPERCASE",
+    "source_url": "https://jellykit.site/tools/uppercase/",
+    "source_description": "Convert text to UPPERCASE",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "case-converter"
+    ],
+    "rationale": "BMO’s implemented case converter exposes UPPERCASE transformation."
+  },
+  {
+    "source_name": "Title Case",
+    "source_url": "https://jellykit.site/tools/title-case/",
+    "source_description": "Convert text to Title Case",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "case-converter"
+    ],
+    "rationale": "BMO’s implemented case converter exposes Title Case transformation."
+  },
+  {
+    "source_name": "Sentence case",
+    "source_url": "https://jellykit.site/tools/sentence-case/",
+    "source_description": "Convert text to Sentence case",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "case-converter"
+    ],
+    "rationale": "BMO’s implemented case converter exposes Sentence case transformation."
+  },
+  {
+    "source_name": "Color Picker",
+    "source_url": "https://jellykit.site/tools/color-tools/",
+    "source_description": "Pick and convert HEX, RGB, HSL and HSV",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Contrast Checker",
+    "source_url": "https://jellykit.site/tools/contrast-checker/",
+    "source_description": "WCAG 2 contrast ratio for text and UI",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "CSS clamp() Generator",
+    "source_url": "https://jellykit.site/tools/clamp-generator/",
+    "source_description": "Fluid font sizes and spacing between two viewport widths",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Hex Viewer",
+    "source_url": "https://jellykit.site/tools/hex-viewer/",
+    "source_description": "Raw bytes of any file in hex and ASCII, with search and an inspector",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "px â rem / em Converter",
+    "source_url": "https://jellykit.site/tools/px-to-rem/",
+    "source_description": "Pixels to rem and em (and back) for any root size",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Viewport Unit Calculator",
+    "source_url": "https://jellykit.site/tools/viewport-calculator/",
+    "source_description": "vw, vh, vmin and vmax to pixels",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "8px Grid Calculator",
+    "source_url": "https://jellykit.site/tools/grid-calculator/",
+    "source_description": "Snap sizes to an 8-point (or any) grid",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Golden Ratio Calculator",
+    "source_url": "https://jellykit.site/tools/golden-ratio/",
+    "source_description": "Split a size by Ï and build a golden type scale",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Number Base Converter",
+    "source_url": "https://jellykit.site/tools/number-base-converter/",
+    "source_description": "Binary, octal, decimal, hex and any base 2â36, any size",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Random String Generator",
+    "source_url": "https://jellykit.site/tools/random-string/",
+    "source_description": "Random strings from any character set",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Secret Key Generator",
+    "source_url": "https://jellykit.site/tools/secret-generator/",
+    "source_description": "256-bit keys as hex, Base64 or Base64URL",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "File Hash / Checksum",
+    "source_url": "https://jellykit.site/tools/file-hash/",
+    "source_description": "SHA-256, SHA-384, SHA-512 and SHA-1 of any file, verify downloads",
+    "status": "partial",
+    "bmo_ids": [
+      "sha256-hash"
+    ],
+    "rationale": "BMO computes SHA-256 for text; the source requires file hashing and multiple algorithms."
+  },
+  {
+    "source_name": "2FA Code Generator (TOTP)",
+    "source_url": "https://jellykit.site/tools/totp-generator/",
+    "source_description": "Live authenticator codes from a secret or otpauth:// link, plus setup QR codes",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Key Pair Generator",
+    "source_url": "https://jellykit.site/tools/key-pair-generator/",
+    "source_description": "Ed25519, RSA and ECDSA keys as OpenSSH, PEM and JWK",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "SSH Key Generator",
+    "source_url": "https://jellykit.site/tools/ssh-key-generator/",
+    "source_description": "id_ed25519 / id_rsa key pairs ready for ~/.ssh and GitHub",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "RSA Key Generator",
+    "source_url": "https://jellykit.site/tools/rsa-key-generator/",
+    "source_description": "2048â4096-bit RSA keys in PEM (SPKI / PKCS#8)",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  },
+  {
+    "source_name": "Open Graph Image (1200Ã630)",
+    "source_url": "https://jellykit.site/tools/og-image-maker/",
+    "source_description": "Link-preview images for websites and blogs",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation matching the source description was found in the inspected manifest, catalog, renderer, or implementation files."
+  }
+]

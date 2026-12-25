@@ -72,8 +72,16 @@ export function unsafeArchivePath(path: string): boolean {
 export function readArchive(data: Uint8Array): ZipEntry[] {
   if (data.byteLength > MAX_COMPRESSED_BYTES) throw new Error(`The input archive exceeds the ${formatBytes(MAX_COMPRESSED_BYTES)} limit.`);
   const entries = new ZipEntries({ decodeFileName: zipUtf8.utf8decode });
-  entries.load(data);
   const files = entries.files as ZipEntry[];
+  // Stop while reading the central directory, not after an attacker-controlled
+  // number of entries has already been allocated. Do not trust the header count.
+  const pushEntry = files.push.bind(files);
+  files.push = (...items: ZipEntry[]) => {
+    if (files.length + items.length > MAX_ENTRIES) throw new Error(`This archive has more than ${MAX_ENTRIES} entries and was refused.`);
+    return pushEntry(...items);
+  };
+  entries.load(data);
+  if (entries.centralDirRecords !== files.length) throw new Error('Corrupted ZIP: incomplete central directory.');
   archiveLimits(files);
   return files;
 }

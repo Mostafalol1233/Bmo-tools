@@ -1,0 +1,285 @@
+[
+  {
+    "source_name": "Invoice Generator",
+    "source_url": "https://jellykit.site/tools/invoice-generator/",
+    "source_description": "Professional invoices with line items, tax and discounts, saved as PDF",
+    "status": "partial",
+    "bmo_ids": [
+      "invoice-generator"
+    ],
+    "rationale": "BMO second-tool manifest id invoice-generator is routed by second-tool-content to developer-generators.invoiceGenerator, rendering a self-contained printable HTML invoice with line items, tax, totals, and notes. It covers the invoice structure, but the inspected implementation does not directly emit a PDF or implement discounts as a distinct field; browser print/save-to-PDF is only a narrower workaround."
+  },
+  {
+    "source_name": "Receipt Generator",
+    "source_url": "https://jellykit.site/tools/receipt-generator/",
+    "source_description": "Payment receipts as printable PDFs",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "invoice-generator"
+    ],
+    "rationale": "BMO has an invoice generator, but no receipt-specific renderer, payment-status/receipt fields, or receipt PDF output were found. Similar document output is not enough to verify equivalence."
+  },
+  {
+    "source_name": "Quote / Estimate Generator",
+    "source_url": "https://jellykit.site/tools/quote-generator/",
+    "source_description": "Price quotes with validity dates",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "invoice-generator"
+    ],
+    "rationale": "BMO invoice-generator can make line-item totals but its grounded implementation has no quote/estimate mode or validity-date field. Needs dedicated review; not treated as equivalent."
+  },
+  {
+    "source_name": "Simple Bill Generator",
+    "source_url": "https://jellykit.site/tools/bill-generator/",
+    "source_description": "A quick bill for a customer",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "tip-calculator",
+      "invoice-generator"
+    ],
+    "rationale": "BMO tip-calculator splits a bill and invoice-generator creates invoices, but neither is a demonstrated simple customer-bill workflow. Name/semantic proximity only."
+  },
+  {
+    "source_name": "Expense Report",
+    "source_url": "https://jellykit.site/tools/expense-report/",
+    "source_description": "Itemized expenses for reimbursement",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No BMO renderer or implementation for itemized expense reports/reimbursement was found in the inspected home tools, additional catalog, second-tool manifest, renderers, or implementations."
+  },
+  {
+    "source_name": "Packing Slip",
+    "source_url": "https://jellykit.site/tools/packing-slip/",
+    "source_description": "Shipment contents without prices",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No BMO packing-slip or shipment-contents renderer/implementation was found."
+  },
+  {
+    "source_name": "Profit Margin Calculator",
+    "source_url": "https://jellykit.site/tools/profit-margin/",
+    "source_description": "Margin, markup and profit from cost and price",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO profit-margin calculator was found. Existing money tools do not expose the described cost/price margin calculation."
+  },
+  {
+    "source_name": "Markup Calculator",
+    "source_url": "https://jellykit.site/tools/markup-calculator/",
+    "source_description": "Selling price from cost and markup",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO markup calculator was found."
+  },
+  {
+    "source_name": "Break-even Calculator",
+    "source_url": "https://jellykit.site/tools/break-even-calculator/",
+    "source_description": "Units and revenue needed to cover costs",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO break-even calculator was found."
+  },
+  {
+    "source_name": "Revenue Calculator",
+    "source_url": "https://jellykit.site/tools/revenue-calculator/",
+    "source_description": "Revenue now and projected with monthly growth",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO revenue projection calculator was found."
+  },
+  {
+    "source_name": "Commission Calculator",
+    "source_url": "https://jellykit.site/tools/commission-calculator/",
+    "source_description": "Sales commission and total earnings",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO commission calculator was found."
+  },
+  {
+    "source_name": "Hourly ↔ Annual Salary",
+    "source_url": "https://jellykit.site/tools/salary-calculator/",
+    "source_description": "Convert between hourly, weekly, monthly and yearly pay",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "salary-calculator"
+    ],
+    "rationale": "BMO home catalog exposes salary-calculator and extra-tool-content implements hourly rate, weekly hours, working weeks, and weekly/monthly/yearly gross outputs. This covers the source description, though it does not calculate every possible pay convention."
+  },
+  {
+    "source_name": "ROI Calculator",
+    "source_url": "https://jellykit.site/tools/roi-calculator/",
+    "source_description": "Return on investment, with annualized return",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO ROI or annualized-return implementation was found."
+  },
+  {
+    "source_name": "ROAS Calculator",
+    "source_url": "https://jellykit.site/tools/roas-calculator/",
+    "source_description": "Return on ad spend",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO ROAS calculator was found."
+  },
+  {
+    "source_name": "Conversion Rate Calculator",
+    "source_url": "https://jellykit.site/tools/conversion-rate/",
+    "source_description": "Conversions as a share of visitors",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO conversion-rate calculator was found."
+  },
+  {
+    "source_name": "CTR Calculator",
+    "source_url": "https://jellykit.site/tools/ctr-calculator/",
+    "source_description": "Click-through rate from impressions and clicks",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO CTR calculator was found."
+  },
+  {
+    "source_name": "CPM Calculator",
+    "source_url": "https://jellykit.site/tools/cpm-calculator/",
+    "source_description": "Cost per thousand impressions",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO CPM calculator was found."
+  },
+  {
+    "source_name": "CPC Calculator",
+    "source_url": "https://jellykit.site/tools/cpc-calculator/",
+    "source_description": "Cost per click",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO CPC calculator was found."
+  },
+  {
+    "source_name": "Timesheet to Invoice",
+    "source_url": "https://jellykit.site/tools/invoice-hours/",
+    "source_description": "Turn hours × rate into an invoice",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "invoice-generator"
+    ],
+    "rationale": "BMO invoice-generator supports line-item JSON and price/tax totals, but no hours-times-rate fields or timesheet workflow were found. It may be adaptable but functional parity is unverified."
+  },
+  {
+    "source_name": "Purchase Order Generator",
+    "source_url": "https://jellykit.site/tools/purchase-order/",
+    "source_description": "Purchase orders to send to suppliers",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO purchase-order generator was found."
+  },
+  {
+    "source_name": "Proforma Invoice",
+    "source_url": "https://jellykit.site/tools/proforma-invoice/",
+    "source_description": "A preliminary invoice for quotes and customs",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "invoice-generator"
+    ],
+    "rationale": "BMO invoice-generator produces an invoice, but no proforma status, customs fields, or preliminary-quote workflow was found. Similar name/output is not equivalence."
+  },
+  {
+    "source_name": "Credit Note",
+    "source_url": "https://jellykit.site/tools/credit-note/",
+    "source_description": "Credit notes for refunds and invoice corrections",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO credit-note/refund-correction renderer was found."
+  },
+  {
+    "source_name": "Freelance Rate Calculator",
+    "source_url": "https://jellykit.site/tools/freelance-rate-calculator/",
+    "source_description": "Hourly and day rate from your income goal, costs and tax",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "BMO salary-calculator only converts hourly pay to gross period estimates; it does not model income goal, costs, tax, or day rate."
+  },
+  {
+    "source_name": "Signature Extractor",
+    "source_url": "https://jellykit.site/tools/signature-extractor/",
+    "source_description": "Lift a handwritten signature off paper as a transparent PNG",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO signature extraction/background-removal implementation was found."
+  },
+  {
+    "source_name": "UTM Link Builder",
+    "source_url": "https://jellykit.site/tools/utm-builder/",
+    "source_description": "Campaign URLs with utm_source, medium and campaign",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO UTM builder was found."
+  },
+  {
+    "source_name": "Simple Interest",
+    "source_url": "https://jellykit.site/tools/simple-interest/",
+    "source_description": "Interest on a principal without compounding",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "compound-interest"
+    ],
+    "rationale": "BMO compound-interest is related but explicitly models compounding, regular contributions, and projected growth; it does not implement the source simple-interest calculation without compounding."
+  },
+  {
+    "source_name": "VAT / GST / Sales Tax",
+    "source_url": "https://jellykit.site/tools/vat-calculator/",
+    "source_description": "Add or remove tax from a price",
+    "status": "partial",
+    "bmo_ids": [
+      "tax-calculator"
+    ],
+    "rationale": "BMO tax-calculator accepts a base price and tax rate and returns tax amount and total price, covering adding tax. The inspected UI has no demonstrated reverse/remove-tax mode, so it is narrower than the source."
+  },
+  {
+    "source_name": "Mortgage Calculator",
+    "source_url": "https://jellykit.site/tools/mortgage-calculator/",
+    "source_description": "Monthly payment, total interest and amortization",
+    "status": "partial",
+    "bmo_ids": [
+      "loan-calculator"
+    ],
+    "rationale": "BMO loan-calculator computes monthly payment, total paid, and total interest for principal/rate/months. It does not provide the source amortization schedule, so parity is partial."
+  },
+  {
+    "source_name": "QR Code Generator",
+    "source_url": "https://jellykit.site/tools/qr-generator/",
+    "source_description": "Links, text, Wi-Fi, contacts and more, PNG or SVG",
+    "status": "partial",
+    "bmo_ids": [
+      "qr-code-generator"
+    ],
+    "rationale": "BMO second-tool manifest id qr-code-generator is routed to developer-generators.qrGenerator and creates a local SVG QR from text or URL. The source description additionally promises Wi-Fi, contacts, and PNG output; no structured Wi-Fi/contact form or PNG export was found, so this is narrower."
+  },
+  {
+    "source_name": "Contact QR Code (vCard)",
+    "source_url": "https://jellykit.site/tools/vcard-qr/",
+    "source_description": "A scannable business card",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "qr-code-generator"
+    ],
+    "rationale": "BMO QR generator accepts arbitrary text/URL and can theoretically encode vCard text, but no vCard-specific fields or structured contact output were found. Requires review."
+  },
+  {
+    "source_name": "Barcode Generator",
+    "source_url": "https://jellykit.site/tools/barcode-generator/",
+    "source_description": "Code 128, EAN-13, UPC-A, EAN-8 and Code 39",
+    "status": "partial",
+    "bmo_ids": [
+      "barcode-generator"
+    ],
+    "rationale": "BMO second-tool manifest id barcode-generator is routed to developer-generators and generates Code 128B SVG only. It covers one listed symbology and printable SVG output, but not EAN-13, UPC-A, EAN-8, or Code 39."
+  },
+  {
+    "source_name": "Amount in Words (Cheque Writer)",
+    "source_url": "https://jellykit.site/tools/amount-in-words/",
+    "source_description": "Money amounts written out for cheques and invoices",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO amount-to-words/cheque-writer implementation was found."
+  }
+]

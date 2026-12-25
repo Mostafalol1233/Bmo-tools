@@ -1,0 +1,290 @@
+[
+  {
+    "source_name": "Password Generator",
+    "source_url": "https://jellykit.site/tools/password-generator/",
+    "source_description": "Strong random passwords with entropy estimate",
+    "status": "verified_equivalent",
+    "bmo_ids": ["password-generator"],
+    "rationale": "CalculatorModal renders password-generator and calls generatePassword with browser cryptographic randomness, selectable character classes or word-based mode, length controls, and a displayed strength estimate. This covers the source description."
+  },
+  {
+    "source_name": "Passphrase Generator",
+    "source_url": "https://jellykit.site/tools/passphrase-generator/",
+    "source_description": "Memorable multi-word passphrases",
+    "status": "partial",
+    "bmo_ids": ["password-generator"],
+    "rationale": "BMO password-generator has a useWords/readable-word option, but the inspected renderer and implementation do not establish a dedicated memorable multi-word passphrase mode equivalent to the source tool."
+  },
+  {
+    "source_name": "Random String Generator",
+    "source_url": "https://jellykit.site/tools/random-string/",
+    "source_description": "Random strings from any character set",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "The inspected manifests, additional catalog, renderers, and implementations contain no grounded BMO tool that generates arbitrary random strings from a caller-selected character set."
+  },
+  {
+    "source_name": "Secret Key Generator",
+    "source_url": "https://jellykit.site/tools/secret-generator/",
+    "source_description": "256-bit keys as hex, Base64 or Base64URL",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No BMO implementation was found that generates 256-bit secret keys and exposes hex, Base64, and Base64URL output formats."
+  },
+  {
+    "source_name": "EXIF Viewer",
+    "source_url": "https://jellykit.site/tools/exif-viewer/",
+    "source_description": "See exactly what your photos reveal",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "BMO has an image-metadata-cleaner, but the inspected implementation re-encodes an image to PNG and does not inspect or display EXIF fields."
+  },
+  {
+    "source_name": "EXIF Remover",
+    "source_url": "https://jellykit.site/tools/exif-remover/",
+    "source_description": "Remove location and camera data from photos",
+    "status": "partial",
+    "bmo_ids": ["image-metadata-cleaner"],
+    "rationale": "special-tool-content implements image-metadata-cleaner by re-encoding to PNG, which typically drops embedded EXIF metadata. It is narrower than the source description because it does not preserve the original format and does not establish removal of every location/camera field for every input."
+  },
+  {
+    "source_name": "Text Redactor",
+    "source_url": "https://jellykit.site/tools/text-redactor/",
+    "source_description": "Black out emails, phone numbers, cards and names",
+    "status": "partial",
+    "bmo_ids": ["secret-redactor"],
+    "rationale": "BMO secret-redactor applies heuristic patterns to credentials, tokens, API keys, and private-key blocks. It does not implement the source tool's email, phone-number, card, and name redaction scope."
+  },
+  {
+    "source_name": "Token Inspector",
+    "source_url": "https://jellykit.site/tools/jwt-inspect/",
+    "source_description": "Check a JWT’s claims and expiry before using it",
+    "status": "partial",
+    "bmo_ids": ["jwt-decoder"],
+    "rationale": "BMO jwt-decoder parses and displays JWT header and payload, so an exp claim can be viewed, but its implementation explicitly does not verify signatures or perform an expiry check."
+  },
+  {
+    "source_name": "Random Hex Generator",
+    "source_url": "https://jellykit.site/tools/random-hex/",
+    "source_description": "Secure random hexadecimal strings",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO implementation for a secure random hexadecimal-string generator was found."
+  },
+  {
+    "source_name": "Random Base64 / Key Generator",
+    "source_url": "https://jellykit.site/tools/random-base64/",
+    "source_description": "Secure random bytes as hex, Base64 and Base64URL",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "BMO's Base64 capability encodes or decodes supplied text; no implementation was found that generates secure random bytes in the three requested representations."
+  },
+  {
+    "source_name": "PIN Generator",
+    "source_url": "https://jellykit.site/tools/pin-generator/",
+    "source_description": "Random numeric PINs",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "The inspected random-number calculator is not a grounded numeric PIN generator with PIN-specific output and controls."
+  },
+  {
+    "source_name": "File Hash / Checksum",
+    "source_url": "https://jellykit.site/tools/file-hash/",
+    "source_description": "SHA-256, SHA-384, SHA-512 and SHA-1 of any file, verify downloads",
+    "status": "partial",
+    "bmo_ids": ["sha256-hash"],
+    "rationale": "BMO sha256-hash uses crypto.subtle.digest for SHA-256 over text only. It does not accept arbitrary files, provide SHA-1/SHA-384/SHA-512, or provide a download-verification workflow."
+  },
+  {
+    "source_name": "Encrypt File",
+    "source_url": "https://jellykit.site/tools/encrypt-file/",
+    "source_description": "Lock any file with a password (AES-256-GCM)",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "BMO pdf-protect-password only protects PDF files; no implementation was found for password-encrypting any file with AES-256-GCM."
+  },
+  {
+    "source_name": "Decrypt File",
+    "source_url": "https://jellykit.site/tools/decrypt-file/",
+    "source_description": "Open a .enc file encrypted with Encrypt File",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No BMO implementation for the source .enc file format or generic password-based file decryption was found."
+  },
+  {
+    "source_name": "Encrypt Text",
+    "source_url": "https://jellykit.site/tools/encrypt-text/",
+    "source_description": "Turn a message into password-protected Base64",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "BMO text-encoder's Base64 mode is explicitly reversible encoding, not password-protected encryption; no grounded equivalent was found."
+  },
+  {
+    "source_name": "Decrypt Text",
+    "source_url": "https://jellykit.site/tools/decrypt-text/",
+    "source_description": "Read a message encrypted with Encrypt Text",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No BMO implementation for decrypting the source tool's password-protected text format was found."
+  },
+  {
+    "source_name": "2FA Code Generator (TOTP)",
+    "source_url": "https://jellykit.site/tools/totp-generator/",
+    "source_description": "Live authenticator codes from a secret or otpauth:// link, plus setup QR codes",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No BMO TOTP implementation, otpauth parser, live code generator, or setup QR workflow was found."
+  },
+  {
+    "source_name": "Key Pair Generator",
+    "source_url": "https://jellykit.site/tools/key-pair-generator/",
+    "source_description": "Ed25519, RSA and ECDSA keys as OpenSSH, PEM and JWK",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No BMO key-pair generation implementation covering the listed algorithms and export formats was found."
+  },
+  {
+    "source_name": "SSH Key Generator",
+    "source_url": "https://jellykit.site/tools/ssh-key-generator/",
+    "source_description": "id_ed25519 / id_rsa key pairs ready for ~/.ssh and GitHub",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No BMO SSH key generation or id_ed25519/id_rsa export workflow was found."
+  },
+  {
+    "source_name": "RSA Key Generator",
+    "source_url": "https://jellykit.site/tools/rsa-key-generator/",
+    "source_description": "2048–4096-bit RSA keys in PEM (SPKI / PKCS)",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No BMO RSA key generation implementation or PEM SPKI/PKCS export was found."
+  },
+  {
+    "source_name": "Image Metadata",
+    "source_url": "https://jellykit.site/tools/image-metadata/",
+    "source_description": "Inspect EXIF, camera, GPS and dimensions",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "BMO image-metadata-cleaner removes metadata by re-encoding and does not inspect or report EXIF, camera, GPS, and dimensions as a metadata viewer."
+  },
+  {
+    "source_name": "Remove Metadata",
+    "source_url": "https://jellykit.site/tools/remove-metadata/",
+    "source_description": "Strip EXIF and GPS data, losslessly for JPEG, PNG and WebP",
+    "status": "partial",
+    "bmo_ids": ["image-metadata-cleaner"],
+    "rationale": "BMO can create a metadata-clean PNG copy by re-encoding locally, but the inspected implementation does not provide lossless, format-preserving JPEG/PNG/WebP handling or guarantee all EXIF/GPS fields are stripped."
+  },
+  {
+    "source_name": "Blur & Redact",
+    "source_url": "https://jellykit.site/tools/image-redact/",
+    "source_description": "Hide faces, names and numbers before sharing",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No BMO image blur/redaction implementation for faces, names, or numbers was found."
+  },
+  {
+    "source_name": "Remove PDF Metadata",
+    "source_url": "https://jellykit.site/tools/pdf-remove-metadata/",
+    "source_description": "Strip author, software and XMP metadata",
+    "status": "partial",
+    "bmo_ids": ["pdf-clean-metadata"],
+    "rationale": "BMO pdf-clean-metadata calls runPdfTool with pdfCleanMetadata and clears common document metadata fields. The inspected description does not establish complete removal of software and XMP metadata, so this is not verified equivalent."
+  },
+  {
+    "source_name": "Redact PDF (secure)",
+    "source_url": "https://jellykit.site/tools/pdf-redact/",
+    "source_description": "Black out text so it’s truly removed, search or draw, then flatten",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "BMO PDF tooling includes page organization and metadata/security operations, but no grounded secure text-search/draw redaction and flattening implementation was found."
+  },
+  {
+    "source_name": "Unlock PDF",
+    "source_url": "https://jellykit.site/tools/pdf-unlock/",
+    "source_description": "Remove a PDF’s password or printing/copying restrictions",
+    "status": "verified_equivalent",
+    "bmo_ids": ["pdf-unlock-password"],
+    "rationale": "second-tool-manifest declares pdf-unlock-password/pdfUnlock, second-tool-content routes it to pdf-security, and the implementation removes PDF encryption after the user supplies the correct password."
+  },
+  {
+    "source_name": "Protect PDF",
+    "source_url": "https://jellykit.site/tools/pdf-protect/",
+    "source_description": "Encrypt a PDF with a password (AES-256)",
+    "status": "verified_equivalent",
+    "bmo_ids": ["pdf-protect-password"],
+    "rationale": "second-tool-manifest declares pdf-protect-password/pdfProtect; second-tool-content routes it to pdf-security and supplies a user password plus generated owner password. The manifest description explicitly states local AES-256 password protection."
+  },
+  {
+    "source_name": "Change PDF Password",
+    "source_url": "https://jellykit.site/tools/pdf-change-password/",
+    "source_description": "Replace the password or permissions of a protected PDF",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "BMO has separate protect and unlock operations, but no implementation was found for changing an existing protected PDF's password or permissions."
+  },
+  {
+    "source_name": "Restrict PDF Permissions",
+    "source_url": "https://jellykit.site/tools/pdf-restrict/",
+    "source_description": "Block copying, editing or printing without an open password",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No BMO implementation was found for configuring PDF copy/edit/print permissions independently of PDF password protection."
+  },
+  {
+    "source_name": "JWT Decoder",
+    "source_url": "https://jellykit.site/tools/jwt-decoder/",
+    "source_description": "Decode header and claims, verify HMAC signatures",
+    "status": "partial",
+    "bmo_ids": ["jwt-decoder"],
+    "rationale": "BMO jwt-decoder validates the three base64url segments and displays decoded header and payload, but its implementation explicitly says the cryptographic signature is not verified, so it lacks the source's HMAC verification capability."
+  },
+  {
+    "source_name": "Base64 Encoder",
+    "source_url": "https://jellykit.site/tools/base64/",
+    "source_description": "Encode text or files as Base64 and data URLs",
+    "status": "partial",
+    "bmo_ids": ["text-encoder"],
+    "rationale": "CalculatorModal's text-encoder supports Base64 encode/decode for text, but the inspected renderer accepts text input and has no file or data-URL workflow equivalent to the full source description."
+  },
+  {
+    "source_name": "Hash Generator",
+    "source_url": "https://jellykit.site/tools/hash-generator/",
+    "source_description": "SHA-1, SHA-256, SHA-384, SHA-512 and HMAC",
+    "status": "partial",
+    "bmo_ids": ["sha256-hash"],
+    "rationale": "BMO sha256-hash implements only SHA-256 over text. It does not provide SHA-1, SHA-384, SHA-512, HMAC, or the broader algorithm selection in the source tool."
+  },
+  {
+    "source_name": "UUID Generator",
+    "source_url": "https://jellykit.site/tools/uuid-generator/",
+    "source_description": "Generate UUID v4 and time-ordered v7 IDs",
+    "status": "partial",
+    "bmo_ids": ["uuid-generator"],
+    "rationale": "BMO uuid-generator calls crypto.randomUUID, which provides UUID v4-style random UUIDs. The inspected implementation has no UUID v7/time-ordered generation."
+  },
+  {
+    "source_name": "URL Cleaner",
+    "source_url": "https://jellykit.site/tools/url-cleaner/",
+    "source_description": "Strip utm_, fbclid, gclid and other tracking from links",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "BMO url-encoder-decoder encodes or decodes URL components; it does not implement removal of tracking query parameters."
+  },
+  {
+    "source_name": "JWT Generator / Signer",
+    "source_url": "https://jellykit.site/tools/jwt-generator/",
+    "source_description": "Sign JWTs with HS256, RS256, PS256, ES256 or EdDSA",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "BMO has JWT decoding only; no JWT creation or signing implementation for the listed algorithms was found."
+  },
+  {
+    "source_name": "File Inspector",
+    "source_url": "https://jellykit.site/tools/file-inspector/",
+    "source_description": "Type, signature, metadata and hex for any file",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No BMO implementation was found for generic file type/signature detection, metadata inspection, and hexadecimal viewing."
+  }
+]

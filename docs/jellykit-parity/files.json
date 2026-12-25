@@ -1,0 +1,138 @@
+[
+  {
+    "source_name": "Batch Image Processor",
+    "source_url": "https://jellykit.site/tools/batch-images/",
+    "source_description": "Resize, convert and compress many images to a ZIP",
+    "status": "verified_equivalent",
+    "bmo_ids": ["image-batch-resize"],
+    "rationale": "BMO second-tool manifest defines image-batch-resize with a real imageBatchResize renderer and runImageTool implementation. It accepts multiple images, resizes and encodes them as JPG/PNG/WebP with quality/transparency handling, and the shared runner can download multiple outputs as a ZIP; this covers the source description functionally."
+  },
+  {
+    "source_name": "File Inspector",
+    "source_url": "https://jellykit.site/tools/file-inspector/",
+    "source_description": "Type, signature, metadata and hex for any file",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No BMO renderer or implementation inspected provides a general file inspector covering file type, signature, metadata, and hex output. Image metadata cleaning is not an equivalent inspection tool."
+  },
+  {
+    "source_name": "ZIP Extractor",
+    "source_url": "https://jellykit.site/tools/zip-tool/",
+    "source_description": "Browse a ZIP and extract selected files",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No ZIP input browser/extractor renderer or implementation is present in the inspected BMO client paths. The shared ZIP output helper only packages BMO-generated outputs and does not extract user ZIP archives."
+  },
+  {
+    "source_name": "ZIP Creator",
+    "source_url": "https://jellykit.site/tools/zip-create/",
+    "source_description": "Bundle files and folders into a ZIP",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No general user-file/folder ZIP creator is exposed by the inspected BMO renderers or implementations. Shared ZIP generation is limited to combining results produced by a BMO operation, not arbitrary selected files and folders."
+  },
+  {
+    "source_name": "File Type Detector",
+    "source_url": "https://jellykit.site/tools/file-type-detector/",
+    "source_description": "Identify a file by its contents, not its name",
+    "status": "candidate_unverified",
+    "bmo_ids": [],
+    "rationale": "The ID is not present in second-tool-manifest.json or additional-tool-catalog.ts, and no matching renderer/implementation was found. It is retained only as a review candidate because the source concept resembles file/MIME detection; there is no grounded implementation evidence for content-signature detection."
+  },
+  {
+    "source_name": "File Size Analyzer",
+    "source_url": "https://jellykit.site/tools/file-size-analyzer/",
+    "source_description": "See what takes up space in a folder",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No folder traversal, per-file size analysis, or size visualization capability is present in the inspected BMO renderer and implementation paths."
+  },
+  {
+    "source_name": "Batch Rename",
+    "source_url": "https://jellykit.site/tools/batch-rename/",
+    "source_description": "Rename many files with patterns, then download as ZIP",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No multi-file rename-by-pattern renderer or implementation is present. BMO output naming and ZIP packaging do not rename arbitrary user files."
+  },
+  {
+    "source_name": "Duplicate File Finder",
+    "source_url": "https://jellykit.site/tools/duplicate-files/",
+    "source_description": "Find identical files by content hash",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No duplicate-file scan, content-hash comparison, or folder-level grouping implementation was found. The standalone SHA-256 candidate does not provide duplicate finding."
+  },
+  {
+    "source_name": "File Compare",
+    "source_url": "https://jellykit.site/tools/file-compare/",
+    "source_description": "Check whether two files are byte-for-byte identical",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "The BMO text diff/model comparison tools compare text inputs, not arbitrary file bytes, and no byte-for-byte file comparison renderer or implementation was found."
+  },
+  {
+    "source_name": "Folder Overview",
+    "source_url": "https://jellykit.site/tools/folder-inspector/",
+    "source_description": "Count files by type across a dropped folder",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No dropped-folder traversal or file-type counting implementation is present in the inspected BMO client."
+  },
+  {
+    "source_name": "Archive Browser",
+    "source_url": "https://jellykit.site/tools/zip-browser/",
+    "source_description": "Look inside ZIP files without extracting",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No ZIP archive listing/browser renderer or implementation is present. BMO's ZIP helper creates archives from generated outputs only."
+  },
+  {
+    "source_name": "Hex Viewer",
+    "source_url": "https://jellykit.site/tools/hex-viewer/",
+    "source_description": "Raw bytes of any file in hex and ASCII, with search and an inspector",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No arbitrary-file byte viewer, hex/ASCII display, byte search, or inspector implementation was found."
+  },
+  {
+    "source_name": "Contact Sheet",
+    "source_url": "https://jellykit.site/tools/contact-sheet/",
+    "source_description": "Lay out many images in a captioned grid",
+    "status": "verified_equivalent",
+    "bmo_ids": ["image-contact-sheet"],
+    "rationale": "BMO second-tool manifest defines image-contact-sheet with the imageContact renderer and runImageTool implementation. It arranges selected images in a labeled grid and produces a downloadable output, directly covering the source description."
+  },
+  {
+    "source_name": "MIME Type Lookup",
+    "source_url": "https://jellykit.site/tools/mime-lookup/",
+    "source_description": "Find the MIME type for an extension, or the reverse",
+    "status": "candidate_unverified",
+    "bmo_ids": [],
+    "rationale": "No BMO ID or implementation explicitly provides extension-to-MIME and MIME-to-extension lookup. file-type-detector is only a conceptual candidate based on nearby file-type terminology and is not verified as an implementation match."
+  },
+  {
+    "source_name": "File Hash / Checksum",
+    "source_url": "https://jellykit.site/tools/file-hash/",
+    "source_description": "SHA-256, SHA-384, SHA-512 and SHA-1 of any file, verify downloads",
+    "status": "partial",
+    "bmo_ids": ["sha256-hash"],
+    "rationale": "BMO additional-tool-catalog.ts includes sha256-hash and its additional-tool-specs implementation computes SHA-256 for text input. This is narrower than the source: it does not cover arbitrary file input, SHA-384/SHA-512/SHA-1, or download verification."
+  },
+  {
+    "source_name": "Encrypt File",
+    "source_url": "https://jellykit.site/tools/encrypt-file/",
+    "source_description": "Lock any file with a password (AES-256-GCM)",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "BMO has pdf-protect-password for password-protecting PDFs, but it is a PDF-specific implementation and its manifest describes PDF encryption, not AES-256-GCM encryption of any arbitrary file. It therefore is not sufficient parity for this source tool."
+  },
+  {
+    "source_name": "Decrypt File",
+    "source_url": "https://jellykit.site/tools/decrypt-file/",
+    "source_description": "Open a .enc file encrypted with Encrypt File",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "BMO's pdf-unlock-password only unlocks encrypted PDFs after the correct password; no generic .enc file decryptor paired with an arbitrary-file Encrypt File implementation was found."
+  }
+]

@@ -1,0 +1,266 @@
+[
+  {
+    "source_name": "Social Image Maker",
+    "source_url": "https://jellykit.site/tools/social-image-maker/",
+    "source_description": "Post images for every platform, photo, background, headline",
+    "status": "partial",
+    "bmo_ids": ["image-text-overlay", "image-meme-maker"],
+    "rationale": "BMO can place a configurable caption over an uploaded image and can make a classic meme, but the inspected implementations do not provide Jellykit's every-platform presets, platform dimensions, safe areas, background composition, or headline workflow. The matches are therefore narrower, not equivalent."
+  },
+  {
+    "source_name": "Social Image Resizer",
+    "source_url": "https://jellykit.site/tools/social-image-resizer/",
+    "source_description": "Fit a photo to any platform size with safe areas",
+    "status": "partial",
+    "bmo_ids": ["image-resizer"],
+    "rationale": "BMO image-resizer changes width and height and optionally preserves aspect ratio, but its renderer has no platform-size presets or safe-area guides. It covers generic resizing only."
+  },
+  {
+    "source_name": "Instagram Post (1080×1080)",
+    "source_url": "https://jellykit.site/tools/instagram-post-image/",
+    "source_description": "Square posts",
+    "status": "partial",
+    "bmo_ids": ["image-resizer"],
+    "rationale": "The generic BMO resizer can be used to request 1080×1080 output, but the implementation does not expose an Instagram-post preset or social composition/safe-area behavior."
+  },
+  {
+    "source_name": "Instagram Story (1080×1920)",
+    "source_url": "https://jellykit.site/tools/instagram-story-image/",
+    "source_description": "Stories and Reels covers with safe areas",
+    "status": "partial",
+    "bmo_ids": ["image-resizer"],
+    "rationale": "BMO can generically resize an image to 1080×1920, but no Story/Reels preset or safe-area guidance is implemented."
+  },
+  {
+    "source_name": "X / Twitter Post Image (1600×900)",
+    "source_url": "https://jellykit.site/tools/x-post-image/",
+    "source_description": "In-feed images that don’t get cropped",
+    "status": "partial",
+    "bmo_ids": ["image-resizer"],
+    "rationale": "Generic BMO resizing can produce a requested 1600×900 canvas, but there is no X-specific preset or crop-safety behavior."
+  },
+  {
+    "source_name": "X / Twitter Header (1500×500)",
+    "source_url": "https://jellykit.site/tools/x-header-image/",
+    "source_description": "Profile header with avatar overlap guide",
+    "status": "partial",
+    "bmo_ids": ["image-resizer"],
+    "rationale": "BMO can generically resize to 1500×500, but does not implement an X header layout or avatar-overlap guide."
+  },
+  {
+    "source_name": "LinkedIn Post (1200×627)",
+    "source_url": "https://jellykit.site/tools/linkedin-post-image/",
+    "source_description": "Feed images and article covers",
+    "status": "partial",
+    "bmo_ids": ["image-resizer"],
+    "rationale": "BMO can generically resize to 1200×627, but has no LinkedIn preset or article-cover composition."
+  },
+  {
+    "source_name": "LinkedIn Banner (1584×396)",
+    "source_url": "https://jellykit.site/tools/linkedin-banner-image/",
+    "source_description": "Profile background banner",
+    "status": "partial",
+    "bmo_ids": ["image-resizer"],
+    "rationale": "BMO can generically resize to 1584×396, but no LinkedIn banner-specific layout or profile-safe area is implemented."
+  },
+  {
+    "source_name": "YouTube Thumbnail (1280×720)",
+    "source_url": "https://jellykit.site/tools/youtube-thumbnail-image/",
+    "source_description": "Bold thumbnails with big readable text",
+    "status": "partial",
+    "bmo_ids": ["image-resizer", "image-text-overlay", "image-meme-maker"],
+    "rationale": "BMO separately supports generic resize, caption overlay, and meme captions, but does not provide a YouTube-thumbnail template or the described integrated bold-thumbnail workflow."
+  },
+  {
+    "source_name": "YouTube Banner (2560×1440)",
+    "source_url": "https://jellykit.site/tools/youtube-banner-image/",
+    "source_description": "Channel art with the TV/desktop/mobile safe area",
+    "status": "partial",
+    "bmo_ids": ["image-resizer"],
+    "rationale": "BMO can generically resize an image, but does not implement YouTube channel-art presets or TV/desktop/mobile safe-area handling."
+  },
+  {
+    "source_name": "Open Graph Image (1200×630)",
+    "source_url": "https://jellykit.site/tools/og-image-maker/",
+    "source_description": "Link-preview images for websites and blogs",
+    "status": "partial",
+    "bmo_ids": ["image-resizer", "image-text-overlay"],
+    "rationale": "BMO can resize and annotate an image, but the inspected code has no Open Graph-specific template, metadata workflow, or link-preview composition."
+  },
+  {
+    "source_name": "Profile Picture Maker",
+    "source_url": "https://jellykit.site/tools/profile-picture-maker/",
+    "source_description": "Square or round avatars from any photo",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "The inspected BMO image tools include resizing and image edits, but no grounded implementation for square/round avatar framing from a photo. Favicon-maker is an SVG icon generator, not an avatar tool, so it is not claimed as equivalent."
+  },
+  {
+    "source_name": "Social Character Counter",
+    "source_url": "https://jellykit.site/tools/social-character-counter/",
+    "source_description": "Live limits for X, Instagram, LinkedIn, TikTok, YouTube, SEO and SMS",
+    "status": "partial",
+    "bmo_ids": ["text-counter"],
+    "rationale": "BMO text-counter provides live word/character/read-time statistics, but the inspected renderer does not provide platform-specific limits for X, Instagram, LinkedIn, TikTok, YouTube, SEO, and SMS."
+  },
+  {
+    "source_name": "Caption Formatter",
+    "source_url": "https://jellykit.site/tools/caption-formatter/",
+    "source_description": "Instagram-safe line breaks and tidy hashtags",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No inspected BMO implementation combines Instagram-safe line-break preservation with hashtag tidying. Image caption tools are unrelated because they render text onto images."
+  },
+  {
+    "source_name": "Line Break Formatter",
+    "source_url": "https://jellykit.site/tools/line-break-formatter/",
+    "source_description": "Keep blank lines in Instagram and LinkedIn posts",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO tool preserves social-post blank lines for Instagram and LinkedIn. Generic whitespace-cleaner would remove or normalize whitespace and is not an equivalent."
+  },
+  {
+    "source_name": "Hashtag Formatter",
+    "source_url": "https://jellykit.site/tools/hashtag-formatter/",
+    "source_description": "Turn words into clean, unique #CamelCase hashtags",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No inspected BMO implementation generates unique CamelCase hashtags."
+  },
+  {
+    "source_name": "Thread Splitter",
+    "source_url": "https://jellykit.site/tools/thread-splitter/",
+    "source_description": "Split long text into numbered posts for X, Threads, Bluesky or Mastodon",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No inspected BMO implementation splits long text into numbered, platform-aware thread posts."
+  },
+  {
+    "source_name": "Meme Generator",
+    "source_url": "https://jellykit.site/tools/meme-generator/",
+    "source_description": "Classic top and bottom text on any image",
+    "status": "verified_equivalent",
+    "bmo_ids": ["image-meme-maker"],
+    "rationale": "BMO's imageMeme renderer accepts an uploaded image plus top and bottom captions, uses bold outlined text, and exports the composed image, directly covering the source description."
+  },
+  {
+    "source_name": "Add Caption to Image",
+    "source_url": "https://jellykit.site/tools/add-caption/",
+    "source_description": "A clean caption bar above or below an image",
+    "status": "verified_equivalent",
+    "bmo_ids": ["image-text-overlay"],
+    "rationale": "BMO's imageText implementation draws a readable background bar, supports caption text and top/bottom placement, and exports the annotated image. Its additional alignment options do not reduce coverage of the source capability."
+  },
+  {
+    "source_name": "URL Cleaner",
+    "source_url": "https://jellykit.site/tools/url-cleaner/",
+    "source_description": "Strip utm_, fbclid, gclid and other tracking from links",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "BMO has URL encoding/decoding and URL extraction utilities, but no inspected implementation that parses URLs and removes tracking parameters."
+  },
+  {
+    "source_name": "UTM Link Builder",
+    "source_url": "https://jellykit.site/tools/utm-builder/",
+    "source_description": "Campaign URLs with utm_source, medium and campaign",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No inspected BMO implementation builds campaign URLs with UTM fields."
+  },
+  {
+    "source_name": "Code to Image",
+    "source_url": "https://jellykit.site/tools/code-to-image/",
+    "source_description": "Beautiful highlighted code screenshots for slides and posts",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No inspected BMO renderer creates syntax-highlighted code screenshots. Image text overlay is not code highlighting or a code-to-image layout."
+  },
+  {
+    "source_name": "Extract Hashtags",
+    "source_url": "https://jellykit.site/tools/extract-hashtags/",
+    "source_description": "Collect #hashtags from posts",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No inspected BMO implementation extracts hashtag tokens from text."
+  },
+  {
+    "source_name": "Extract Mentions",
+    "source_url": "https://jellykit.site/tools/extract-mentions/",
+    "source_description": "Collect @mentions from posts",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No inspected BMO implementation extracts @mention tokens from text."
+  },
+  {
+    "source_name": "Fancy Text Generator",
+    "source_url": "https://jellykit.site/tools/fancy-text-generator/",
+    "source_description": "30 Unicode styles: bold, script, bubbles, upside-down, that paste anywhere",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No inspected BMO implementation generates the source's collection of Unicode text styles."
+  },
+  {
+    "source_name": "Bold Text Generator",
+    "source_url": "https://jellykit.site/tools/bold-text-generator/",
+    "source_description": "𝐁𝐨𝐥𝐝 Unicode text for posts and bios",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No inspected BMO implementation converts text to mathematical-bold or comparable Unicode characters."
+  },
+  {
+    "source_name": "Italic Text Generator",
+    "source_url": "https://jellykit.site/tools/italic-text-generator/",
+    "source_description": "𝘐𝘵𝘢𝘭𝘪𝘤 Unicode text that pastes anywhere",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No inspected BMO implementation converts text to Unicode italic characters."
+  },
+  {
+    "source_name": "Cursive Text Generator",
+    "source_url": "https://jellykit.site/tools/cursive-text-generator/",
+    "source_description": "𝒮𝒸𝓇𝒾𝓅𝓉 and cursive Unicode letters",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No inspected BMO implementation generates cursive/script Unicode text."
+  },
+  {
+    "source_name": "Strikethrough Text",
+    "source_url": "https://jellykit.site/tools/strikethrough-text/",
+    "source_description": "S̶t̶r̶i̶k̶e̶ through text with combining marks",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No inspected BMO implementation applies combining-mark strikethrough text."
+  },
+  {
+    "source_name": "Upside Down Text",
+    "source_url": "https://jellykit.site/tools/upside-down-text/",
+    "source_description": "Flip text upside down (ʇxǝʇ uʍop ǝpısdn)",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No inspected BMO implementation maps text to upside-down Unicode characters."
+  },
+  {
+    "source_name": "Small Caps Text",
+    "source_url": "https://jellykit.site/tools/small-caps-text/",
+    "source_description": "sᴍᴀʟʟ ᴄᴀᴘs Unicode text",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No inspected BMO implementation converts text to Unicode small-cap characters."
+  },
+  {
+    "source_name": "Bubble Text",
+    "source_url": "https://jellykit.site/tools/bubble-text/",
+    "source_description": "Ⓒⓘⓡⓒⓛⓔⓓ and squared letters",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No inspected BMO implementation generates circled or squared Unicode letters."
+  },
+  {
+    "source_name": "QR Code Generator",
+    "source_url": "https://jellykit.site/tools/qr-generator/",
+    "source_description": "Links, text, Wi-Fi, contacts and more, PNG or SVG",
+    "status": "partial",
+    "bmo_ids": ["qr-code-generator"],
+    "rationale": "BMO's qrGenerator accepts arbitrary text or a URL and creates a local SVG QR code. It does not expose source-specific Wi-Fi/contact payload builders or PNG output in the inspected implementation, so coverage is narrower."
+  }
+]

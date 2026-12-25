@@ -1,0 +1,930 @@
+[
+  {
+    "source_name": "Photo Editor",
+    "source_url": "https://jellykit.site/tools/photo-editor/",
+    "source_description": "Crop, adjust, filter, annotate and layer photos",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation match was established from the inspected manifest, catalogs, renderers, and implementations."
+  },
+  {
+    "source_name": "Screenshot Studio",
+    "source_url": "https://jellykit.site/tools/screenshot-studio/",
+    "source_description": "Frame screenshots with backgrounds, shadows and annotations",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No sufficiently grounded BMO implementation match was established from the inspected manifest, catalogs, renderers, and implementations."
+  },
+  {
+    "source_name": "Image Compressor",
+    "source_url": "https://jellykit.site/tools/image-compress/",
+    "source_description": "Make images smaller with a live quality preview",
+    "status": "partial",
+    "bmo_ids": [
+      "image-compressor"
+    ],
+    "rationale": "BMO image-compressor performs local quality-based export, but the source promises a live quality preview; preview parity is not established."
+  },
+  {
+    "source_name": "Image Converter",
+    "source_url": "https://jellykit.site/tools/image-convert/",
+    "source_description": "Convert between PNG, JPEG, WebP and AVIF",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "image-format-converter"
+    ],
+    "rationale": "BMO has a browser format converter, but the source explicitly includes AVIF and the BMO implementation/formats were not sufficient here to verify the full PNG/JPEG/WebP/AVIF set."
+  },
+  {
+    "source_name": "Image Resizer",
+    "source_url": "https://jellykit.site/tools/image-resize/",
+    "source_description": "Resize by pixels or percentage with aspect lock",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "image-resizer"
+    ],
+    "rationale": "BMO image-resizer concretely changes image dimensions with optional aspect-ratio preservation."
+  },
+  {
+    "source_name": "Image Cropper",
+    "source_url": "https://jellykit.site/tools/image-crop/",
+    "source_description": "Crop to any aspect ratio, then export",
+    "status": "partial",
+    "bmo_ids": [
+      "image-crop"
+    ],
+    "rationale": "BMO image-crop exports a pixel-coordinate rectangle; source advertises any aspect ratio, but no ratio-specific UI/behavior is established."
+  },
+  {
+    "source_name": "Image Rotator",
+    "source_url": "https://jellykit.site/tools/image-rotate/",
+    "source_description": "Rotate, flip and straighten images",
+    "status": "partial",
+    "bmo_ids": [
+      "image-rotate",
+      "image-flip"
+    ],
+    "rationale": "BMO separately rotates and flips, but does not establish the source straighten behavior as a distinct capability."
+  },
+  {
+    "source_name": "Image Metadata",
+    "source_url": "https://jellykit.site/tools/image-metadata/",
+    "source_description": "Inspect EXIF, camera, GPS and dimensions",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No BMO implementation was found that inspects EXIF/camera/GPS/dimensions; the metadata cleaner only removes metadata."
+  },
+  {
+    "source_name": "Remove Metadata",
+    "source_url": "https://jellykit.site/tools/remove-metadata/",
+    "source_description": "Strip EXIF and GPS data, losslessly for JPEG, PNG and WebP",
+    "status": "partial",
+    "bmo_ids": [
+      "image-metadata-cleaner"
+    ],
+    "rationale": "BMO removes metadata by browser re-encoding, but the source promises lossless JPEG/PNG/WebP stripping, which is not established."
+  },
+  {
+    "source_name": "Image Optimizer",
+    "source_url": "https://jellykit.site/tools/image-optimizer/",
+    "source_description": "One-click WebP optimization for the web",
+    "status": "partial",
+    "bmo_ids": [
+      "image-compressor",
+      "image-format-converter"
+    ],
+    "rationale": "BMO can compress/convert locally, but no one-click WebP optimizer with the source behavior is established."
+  },
+  {
+    "source_name": "Batch Resize",
+    "source_url": "https://jellykit.site/tools/batch-resize/",
+    "source_description": "Resize dozens of images at once",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "image-batch-resize"
+    ],
+    "rationale": "BMO image-batch-resize processes multiple images, resizes/encodes to JPG/PNG/WebP, and supports ZIP output."
+  },
+  {
+    "source_name": "Batch Converter",
+    "source_url": "https://jellykit.site/tools/batch-convert/",
+    "source_description": "Convert many images to one format",
+    "status": "partial",
+    "bmo_ids": [
+      "image-batch-resize"
+    ],
+    "rationale": "BMO batch resize can batch-convert while also applying resize; a convert-only batch mode is not established."
+  },
+  {
+    "source_name": "Batch Compressor",
+    "source_url": "https://jellykit.site/tools/batch-compress/",
+    "source_description": "Compress a whole folder of images",
+    "status": "partial",
+    "bmo_ids": [
+      "image-batch-resize"
+    ],
+    "rationale": "BMO batch resize can compress multiple images, but the source folder-oriented compressor behavior is broader than the grounded implementation."
+  },
+  {
+    "source_name": "Blur & Redact",
+    "source_url": "https://jellykit.site/tools/image-redact/",
+    "source_description": "Hide faces, names and numbers before sharing",
+    "status": "partial",
+    "bmo_ids": [
+      "image-blur",
+      "image-pixelate"
+    ],
+    "rationale": "BMO has whole-image blur and pixelation, but no selected-region/face/name/number redaction workflow is established."
+  },
+  {
+    "source_name": "Pixelate",
+    "source_url": "https://jellykit.site/tools/image-pixelate/",
+    "source_description": "Pixelate selected areas of an image",
+    "status": "partial",
+    "bmo_ids": [
+      "image-pixelate"
+    ],
+    "rationale": "BMO pixelates the whole image; the source specifically supports selected areas."
+  },
+  {
+    "source_name": "Image Splitter",
+    "source_url": "https://jellykit.site/tools/image-split/",
+    "source_description": "Cut an image into a grid of tiles",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "image-split-grid"
+    ],
+    "rationale": "BMO slices an image into equal rows/columns and emits the pieces."
+  },
+  {
+    "source_name": "Image Combiner",
+    "source_url": "https://jellykit.site/tools/image-combine/",
+    "source_description": "Join images side by side or stacked",
+    "status": "partial",
+    "bmo_ids": [
+      "image-collage"
+    ],
+    "rationale": "BMO combines exactly two images side-by-side or stacked; source wording is broader."
+  },
+  {
+    "source_name": "Contact Sheet",
+    "source_url": "https://jellykit.site/tools/contact-sheet/",
+    "source_description": "Lay out many images in a captioned grid",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "image-contact-sheet"
+    ],
+    "rationale": "BMO creates a labeled grid from selected images."
+  },
+  {
+    "source_name": "Color Extractor",
+    "source_url": "https://jellykit.site/tools/color-extractor/",
+    "source_description": "Pull the dominant colors out of an image",
+    "status": "partial",
+    "bmo_ids": [
+      "image-palette-extractor"
+    ],
+    "rationale": "BMO extracts prominent colors, but exact dominant-color output parity is not established."
+  },
+  {
+    "source_name": "Palette from Image",
+    "source_url": "https://jellykit.site/tools/image-palette/",
+    "source_description": "Turn a photo into a CSS-ready palette",
+    "status": "partial",
+    "bmo_ids": [
+      "image-palette-extractor"
+    ],
+    "rationale": "BMO extracts a palette, but CSS-ready formatting promised by the source is not established."
+  },
+  {
+    "source_name": "Image Dimensions",
+    "source_url": "https://jellykit.site/tools/image-dimensions/",
+    "source_description": "Width, height, aspect ratio and megapixels",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO tool reports width, height, aspect ratio, and megapixels as a standalone capability."
+  },
+  {
+    "source_name": "Image Compare",
+    "source_url": "https://jellykit.site/tools/image-compare/",
+    "source_description": "Compare two images with a slider or difference view",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded BMO two-image slider or difference-view implementation was found."
+  },
+  {
+    "source_name": "Image Watermark",
+    "source_url": "https://jellykit.site/tools/image-watermark/",
+    "source_description": "Stamp text across one or many images",
+    "status": "partial",
+    "bmo_ids": [
+      "image-watermark"
+    ],
+    "rationale": "BMO overlays text on one image; source explicitly supports one or many images."
+  },
+  {
+    "source_name": "Remove Watermark from Image",
+    "source_url": "https://jellykit.site/tools/image-watermark-remover/",
+    "source_description": "Paint over a watermark, logo or object and fill it from the surrounding pixels",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded watermark/object inpainting or surrounding-pixel fill implementation was found."
+  },
+  {
+    "source_name": "Image Filters",
+    "source_url": "https://jellykit.site/tools/image-filters/",
+    "source_description": "Apply film looks like Noir, Warm and Matte",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded film-look preset implementation (Noir/Warm/Matte) was found."
+  },
+  {
+    "source_name": "Image Effects",
+    "source_url": "https://jellykit.site/tools/image-effects/",
+    "source_description": "21 effects: duotone, halftone, sketch, emboss, edges, posterize and more",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded implementation of the source effect family (duotone, halftone, sketch, emboss, edges, posterize, etc.) was found."
+  },
+  {
+    "source_name": "Grayscale Image",
+    "source_url": "https://jellykit.site/tools/grayscale-image/",
+    "source_description": "Convert a photo to black and white",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "image-grayscale"
+    ],
+    "rationale": "BMO applies a full-image grayscale canvas filter."
+  },
+  {
+    "source_name": "Sepia Filter",
+    "source_url": "https://jellykit.site/tools/sepia-filter/",
+    "source_description": "Warm vintage brown tones",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "image-sepia"
+    ],
+    "rationale": "BMO applies a full-image sepia canvas filter."
+  },
+  {
+    "source_name": "Invert Colors",
+    "source_url": "https://jellykit.site/tools/invert-image/",
+    "source_description": "Negative of an image",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "image-invert"
+    ],
+    "rationale": "BMO creates a negative-color image."
+  },
+  {
+    "source_name": "Duotone Effect",
+    "source_url": "https://jellykit.site/tools/duotone-generator/",
+    "source_description": "Map shadows and highlights to two colors",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded two-color shadow/highlight mapping implementation was found."
+  },
+  {
+    "source_name": "Posterize Image",
+    "source_url": "https://jellykit.site/tools/posterize-image/",
+    "source_description": "Reduce to a few color levels",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded posterization implementation was found."
+  },
+  {
+    "source_name": "Black & White Threshold",
+    "source_url": "https://jellykit.site/tools/threshold-image/",
+    "source_description": "Pure black and white, adjustable cutoff",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded adjustable black/white threshold implementation was found."
+  },
+  {
+    "source_name": "Emboss Effect",
+    "source_url": "https://jellykit.site/tools/emboss-image/",
+    "source_description": "Raised relief look",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded emboss implementation was found."
+  },
+  {
+    "source_name": "Edge Detection",
+    "source_url": "https://jellykit.site/tools/edge-detection/",
+    "source_description": "Sobel edges: outlines of an image",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded Sobel edge detector implementation was found."
+  },
+  {
+    "source_name": "Photo to Pencil Sketch",
+    "source_url": "https://jellykit.site/tools/photo-to-sketch/",
+    "source_description": "Turn a photo into a pencil drawing",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded pencil-sketch implementation was found."
+  },
+  {
+    "source_name": "Halftone Generator",
+    "source_url": "https://jellykit.site/tools/halftone-generator/",
+    "source_description": "Comic-style dot screens",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded halftone dot-screen implementation was found."
+  },
+  {
+    "source_name": "Pixelate Image",
+    "source_url": "https://jellykit.site/tools/pixel-art-maker/",
+    "source_description": "Blocky pixel-art look for the whole image",
+    "status": "partial",
+    "bmo_ids": [
+      "image-pixelate"
+    ],
+    "rationale": "BMO creates a pixelation effect for the whole image, but the source specifically labels a blocky pixel-art tool and exact output parity is not established."
+  },
+  {
+    "source_name": "Colorize Image",
+    "source_url": "https://jellykit.site/tools/colorize-image/",
+    "source_description": "Tint a whole image with one color",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded whole-image single-color tint implementation was found."
+  },
+  {
+    "source_name": "Vignette",
+    "source_url": "https://jellykit.site/tools/vignette-effect/",
+    "source_description": "Darken the edges to focus attention",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded edge-darkening vignette implementation was found."
+  },
+  {
+    "source_name": "Film Grain",
+    "source_url": "https://jellykit.site/tools/film-grain/",
+    "source_description": "Add analog grain and noise",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded analog grain/noise overlay implementation was found."
+  },
+  {
+    "source_name": "Blur Image",
+    "source_url": "https://jellykit.site/tools/blur-image/",
+    "source_description": "Blur a whole image (for backgrounds)",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "image-blur"
+    ],
+    "rationale": "BMO applies an adjustable blur to the full image."
+  },
+  {
+    "source_name": "Sharpen Image",
+    "source_url": "https://jellykit.site/tools/sharpen-image/",
+    "source_description": "Crisper detail",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "image-sharpen"
+    ],
+    "rationale": "BMO applies a concrete edge-sharpening filter."
+  },
+  {
+    "source_name": "Gamma Correction",
+    "source_url": "https://jellykit.site/tools/gamma-correction/",
+    "source_description": "Brighten or darken midtones",
+    "status": "partial",
+    "bmo_ids": [
+      "image-brightness"
+    ],
+    "rationale": "BMO adjusts general brightness, not specifically midtone gamma correction."
+  },
+  {
+    "source_name": "Hue Shift",
+    "source_url": "https://jellykit.site/tools/hue-shift/",
+    "source_description": "Rotate every color around the color wheel",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded hue-rotation implementation was found."
+  },
+  {
+    "source_name": "Solarize",
+    "source_url": "https://jellykit.site/tools/solarize-image/",
+    "source_description": "Partially inverted, surreal tones",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded partial-inversion solarize implementation was found."
+  },
+  {
+    "source_name": "Color Blindness Check (Image)",
+    "source_url": "https://jellykit.site/tools/image-color-blindness/",
+    "source_description": "Preview a screenshot or chart under four types of color blindness",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded four-type color-blindness preview implementation was found."
+  },
+  {
+    "source_name": "Image Viewer",
+    "source_url": "https://jellykit.site/tools/image-viewer/",
+    "source_description": "Zoom, pan and flip through images with the keyboard",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded zoom/pan/keyboard image viewer implementation was found."
+  },
+  {
+    "source_name": "Rotate, Flip & Crop (Batch)",
+    "source_url": "https://jellykit.site/tools/image-transform/",
+    "source_description": "Rotate, flip, crop to a ratio and frame, one image or hundreds",
+    "status": "partial",
+    "bmo_ids": [
+      "image-rotate",
+      "image-flip",
+      "image-crop",
+      "image-batch-resize"
+    ],
+    "rationale": "BMO provides the individual rotate/flip/crop operations and batch resize, but not the source one-or-hundreds batch transform with ratio/frame controls."
+  },
+  {
+    "source_name": "Image Flipper",
+    "source_url": "https://jellykit.site/tools/image-flip/",
+    "source_description": "Mirror an image horizontally or vertically",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "image-flip"
+    ],
+    "rationale": "BMO mirrors an image horizontally or vertically."
+  },
+  {
+    "source_name": "Batch Rotate",
+    "source_url": "https://jellykit.site/tools/batch-rotate/",
+    "source_description": "Rotate or flip many images at once",
+    "status": "partial",
+    "bmo_ids": [
+      "image-rotate",
+      "image-flip"
+    ],
+    "rationale": "BMO rotates/flips one selected image; batch rotate/flip over many images is not established."
+  },
+  {
+    "source_name": "Batch Crop to Ratio",
+    "source_url": "https://jellykit.site/tools/batch-crop/",
+    "source_description": "Crop many images to 1:1, 4:5, 16:9 and more",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded batch crop-to-ratio implementation was found."
+  },
+  {
+    "source_name": "Add Border & Frame",
+    "source_url": "https://jellykit.site/tools/image-border/",
+    "source_description": "Borders, padding, shadows and a background around photos",
+    "status": "partial",
+    "bmo_ids": [
+      "image-border",
+      "image-add-padding",
+      "image-background-fill"
+    ],
+    "rationale": "BMO covers border, padding, and solid background, but source also promises shadows and a combined frame workflow."
+  },
+  {
+    "source_name": "Rounded Corners",
+    "source_url": "https://jellykit.site/tools/rounded-corners/",
+    "source_description": "Round the corners of any image (transparent PNG)",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "image-rounded-corners"
+    ],
+    "rationale": "BMO clips corners and exports transparent-capable PNG."
+  },
+  {
+    "source_name": "Circle Crop",
+    "source_url": "https://jellykit.site/tools/circle-crop/",
+    "source_description": "Crop to a circle, for avatars and profile photos",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded circular crop implementation was found."
+  },
+  {
+    "source_name": "Stitch Screenshots (Vertical)",
+    "source_url": "https://jellykit.site/tools/screenshot-stitch-vertical/",
+    "source_description": "Combine screenshots into one long image",
+    "status": "partial",
+    "bmo_ids": [
+      "image-collage"
+    ],
+    "rationale": "BMO can stack exactly two images; source promises a long screenshot stitch with broader input count."
+  },
+  {
+    "source_name": "Stitch Images (Side by Side)",
+    "source_url": "https://jellykit.site/tools/screenshot-stitch-horizontal/",
+    "source_description": "Join images left to right",
+    "status": "partial",
+    "bmo_ids": [
+      "image-collage"
+    ],
+    "rationale": "BMO can join exactly two images side-by-side; source promises screenshot stitching with broader input count."
+  },
+  {
+    "source_name": "Browser Mockup",
+    "source_url": "https://jellykit.site/tools/browser-mockup/",
+    "source_description": "Put a screenshot in a browser window",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded browser-window mockup implementation was found."
+  },
+  {
+    "source_name": "macOS Window Frame",
+    "source_url": "https://jellykit.site/tools/macos-window-frame/",
+    "source_description": "Screenshot in a macOS window with traffic lights",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded macOS traffic-light window frame implementation was found."
+  },
+  {
+    "source_name": "Windows Window Frame",
+    "source_url": "https://jellykit.site/tools/windows-window-frame/",
+    "source_description": "Screenshot in a Windows-style title bar",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded Windows title-bar frame implementation was found."
+  },
+  {
+    "source_name": "Phone Mockup",
+    "source_url": "https://jellykit.site/tools/phone-mockup/",
+    "source_description": "Screenshot inside a modern phone frame",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded phone-frame mockup implementation was found."
+  },
+  {
+    "source_name": "Laptop Mockup",
+    "source_url": "https://jellykit.site/tools/laptop-mockup/",
+    "source_description": "Screenshot on a laptop screen",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded laptop-screen mockup implementation was found."
+  },
+  {
+    "source_name": "JPG to PNG",
+    "source_url": "https://jellykit.site/tools/jpg-to-png/",
+    "source_description": "Convert JPG images to PNG, one or many",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "image-format-converter"
+    ],
+    "rationale": "A similar generic browser format converter exists, but exact JPG-to-PNG support and one-or-many behavior were not verified."
+  },
+  {
+    "source_name": "HEIC to JPG",
+    "source_url": "https://jellykit.site/tools/heic-to-jpg/",
+    "source_description": "Convert iPhone HEIC photos to JPG, one or many",
+    "status": "partial",
+    "bmo_ids": [
+      "heic-to-jpg"
+    ],
+    "rationale": "BMO converts HEIC/HEIF to JPEG, but source promises one-or-many while BMO manifest operation accepts one file."
+  },
+  {
+    "source_name": "PNG to JPG",
+    "source_url": "https://jellykit.site/tools/png-to-jpg/",
+    "source_description": "Convert PNG images to JPG, one or many",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "image-format-converter"
+    ],
+    "rationale": "A similar generic browser format converter exists, but exact PNG-to-JPG support and one-or-many behavior were not verified."
+  },
+  {
+    "source_name": "JPG to WebP",
+    "source_url": "https://jellykit.site/tools/jpg-to-webp/",
+    "source_description": "Convert JPG images to WebP, one or many",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "image-format-converter"
+    ],
+    "rationale": "A similar generic browser format converter exists, but exact JPG-to-WebP support and one-or-many behavior were not verified."
+  },
+  {
+    "source_name": "PNG to WebP",
+    "source_url": "https://jellykit.site/tools/png-to-webp/",
+    "source_description": "Convert PNG images to WebP, one or many",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "image-format-converter"
+    ],
+    "rationale": "A similar generic browser format converter exists, but exact PNG-to-WebP support and one-or-many behavior were not verified."
+  },
+  {
+    "source_name": "WebP to JPG",
+    "source_url": "https://jellykit.site/tools/webp-to-jpg/",
+    "source_description": "Convert WebP images to JPG, one or many",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "image-format-converter"
+    ],
+    "rationale": "A similar generic browser format converter exists, but exact WebP-to-JPG support and one-or-many behavior were not verified."
+  },
+  {
+    "source_name": "WebP to PNG",
+    "source_url": "https://jellykit.site/tools/webp-to-png/",
+    "source_description": "Convert WebP images to PNG, one or many",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "image-format-converter"
+    ],
+    "rationale": "A similar generic browser format converter exists, but exact WebP-to-PNG support and one-or-many behavior were not verified."
+  },
+  {
+    "source_name": "AVIF to JPG",
+    "source_url": "https://jellykit.site/tools/avif-to-jpg/",
+    "source_description": "Convert AVIF images to JPG, one or many",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "image-format-converter"
+    ],
+    "rationale": "A similar generic browser format converter exists, but AVIF input/output support was not verified."
+  },
+  {
+    "source_name": "AVIF to PNG",
+    "source_url": "https://jellykit.site/tools/avif-to-png/",
+    "source_description": "Convert AVIF images to PNG, one or many",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "image-format-converter"
+    ],
+    "rationale": "A similar generic browser format converter exists, but AVIF input/output support was not verified."
+  },
+  {
+    "source_name": "BMP to PNG",
+    "source_url": "https://jellykit.site/tools/bmp-to-png/",
+    "source_description": "Convert BMP images to PNG, one or many",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "image-format-converter"
+    ],
+    "rationale": "A similar generic browser format converter exists, but exact BMP input support was not verified."
+  },
+  {
+    "source_name": "GIF to PNG",
+    "source_url": "https://jellykit.site/tools/gif-to-png/",
+    "source_description": "Convert GIF images to PNG, one or many",
+    "status": "candidate_unverified",
+    "bmo_ids": [
+      "image-format-converter"
+    ],
+    "rationale": "A similar generic browser format converter exists, but exact animated/static GIF handling was not verified."
+  },
+  {
+    "source_name": "GIF Maker",
+    "source_url": "https://jellykit.site/tools/gif-maker/",
+    "source_description": "Animated GIFs from a sequence of images",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded animated GIF maker from an image sequence was found."
+  },
+  {
+    "source_name": "Favicon Generator",
+    "source_url": "https://jellykit.site/tools/favicon-generator/",
+    "source_description": "favicon.ico, PNG favicons, Apple touch and PWA icons from a logo or letter",
+    "status": "partial",
+    "bmo_ids": [
+      "favicon-maker"
+    ],
+    "rationale": "BMO favicon-maker creates an SVG favicon from chosen initials/colors/shape; source additionally promises favicon.ico, PNG, Apple touch, and PWA icons from a logo or letter."
+  },
+  {
+    "source_name": "Letter / Emoji Favicon",
+    "source_url": "https://jellykit.site/tools/text-favicon/",
+    "source_description": "A favicon from a letter, initials or an emoji",
+    "status": "partial",
+    "bmo_ids": [
+      "favicon-maker"
+    ],
+    "rationale": "BMO favicon-maker is similar for initials/letters, but emoji support and exact source output behavior were not verified."
+  },
+  {
+    "source_name": "Image to ICO",
+    "source_url": "https://jellykit.site/tools/image-to-ico/",
+    "source_description": "Convert PNG, JPG or SVG to a multi-size .ico file",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded multi-size ICO encoder was found."
+  },
+  {
+    "source_name": "App Icon Generator",
+    "source_url": "https://jellykit.site/tools/app-icon-generator/",
+    "source_description": "Every iOS and Android launcher icon size from one image",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded iOS/Android launcher-size icon generator was found."
+  },
+  {
+    "source_name": "Remove Solid Background",
+    "source_url": "https://jellykit.site/tools/remove-background/",
+    "source_description": "Make plain or white backgrounds transparent, logos, products, signatures",
+    "status": "partial",
+    "bmo_ids": [
+      "image-chroma-key"
+    ],
+    "rationale": "BMO removes a chosen-color range to transparency; source promises broader plain/white background removal for logos/products/signatures."
+  },
+  {
+    "source_name": "Remove White Background",
+    "source_url": "https://jellykit.site/tools/remove-white-background/",
+    "source_description": "Turn white pixels transparent, including inside letters",
+    "status": "partial",
+    "bmo_ids": [
+      "image-chroma-key"
+    ],
+    "rationale": "BMO chroma-key can target white by color tolerance, but inside-letter handling is not established."
+  },
+  {
+    "source_name": "Signature Extractor",
+    "source_url": "https://jellykit.site/tools/signature-extractor/",
+    "source_description": "Lift a handwritten signature off paper as a transparent PNG",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded handwritten-signature extraction implementation was found."
+  },
+  {
+    "source_name": "Green Screen Remover",
+    "source_url": "https://jellykit.site/tools/green-screen-remover/",
+    "source_description": "Chroma-key green or blue backgrounds with spill suppression",
+    "status": "partial",
+    "bmo_ids": [
+      "image-chroma-key"
+    ],
+    "rationale": "BMO chroma-key removes a selected color, but green/blue spill suppression is not implemented/verified."
+  },
+  {
+    "source_name": "Meme Generator",
+    "source_url": "https://jellykit.site/tools/meme-generator/",
+    "source_description": "Classic top and bottom text on any image",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "image-meme-maker"
+    ],
+    "rationale": "BMO adds classic top/bottom caption text with bold outline."
+  },
+  {
+    "source_name": "Add Caption to Image",
+    "source_url": "https://jellykit.site/tools/add-caption/",
+    "source_description": "A clean caption bar above or below an image",
+    "status": "partial",
+    "bmo_ids": [
+      "image-text-overlay"
+    ],
+    "rationale": "BMO adds caption text with a readable background, but a dedicated clean bar above/below the image is not established."
+  },
+  {
+    "source_name": "Add Text to Image",
+    "source_url": "https://jellykit.site/tools/add-text-to-image/",
+    "source_description": "Place text with outline, font and position on a photo",
+    "status": "partial",
+    "bmo_ids": [
+      "image-text-overlay"
+    ],
+    "rationale": "BMO places configurable text with a readable background and position; source-specific outline/font controls are not fully established."
+  },
+  {
+    "source_name": "Image to ASCII Art",
+    "source_url": "https://jellykit.site/tools/image-to-ascii/",
+    "source_description": "Text art from an image, plain, Unicode blocks or coloured HTML",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded text/Unicode/colored-HTML ASCII renderer was found."
+  },
+  {
+    "source_name": "Sprite Sheet Generator",
+    "source_url": "https://jellykit.site/tools/sprite-sheet-generator/",
+    "source_description": "Pack icons or frames into one PNG with CSS and JSON",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded sprite-sheet packer with CSS and JSON output was found."
+  },
+  {
+    "source_name": "Placeholder Image Generator",
+    "source_url": "https://jellykit.site/tools/placeholder-image/",
+    "source_description": "Dummy images of any size as PNG, JPG, WebP or SVG",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded arbitrary-size PNG/JPG/WebP/SVG placeholder generator was found."
+  },
+  {
+    "source_name": "Image to Base64",
+    "source_url": "https://jellykit.site/tools/image-to-base64/",
+    "source_description": "Encode an image as a Base64 data URI for HTML or CSS",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "image-data-url-builder"
+    ],
+    "rationale": "BMO image-data-url-builder converts an image to an embeddable Data URL."
+  },
+  {
+    "source_name": "Batch Image Processor",
+    "source_url": "https://jellykit.site/tools/batch-images/",
+    "source_description": "Resize, convert and compress many images to a ZIP",
+    "status": "verified_equivalent",
+    "bmo_ids": [
+      "image-batch-resize"
+    ],
+    "rationale": "BMO batch resize/encode/compresses multiple images and supports ZIP output; this covers the source resize/convert/compress batch capability."
+  },
+  {
+    "source_name": "Images to PDF",
+    "source_url": "https://jellykit.site/tools/images-to-pdf/",
+    "source_description": "Combine images into a single PDF",
+    "status": "partial",
+    "bmo_ids": [
+      "pdf-toolkit"
+    ],
+    "rationale": "BMO pdf-toolkit has a concrete images-to-PDF action, but this is a shared PDF toolkit rather than a dedicated Jellykit-equivalent page."
+  },
+  {
+    "source_name": "PDF to Images",
+    "source_url": "https://jellykit.site/tools/pdf-to-images/",
+    "source_description": "Render pages to PNG, JPEG or WebP at up to 300 DPI",
+    "status": "partial",
+    "bmo_ids": [
+      "pdf-to-png",
+      "pdf-to-jpg"
+    ],
+    "rationale": "BMO renders PDF pages to PNG or JPG, but source also promises WebP and up to 300 DPI; exact DPI/output parity is narrower."
+  },
+  {
+    "source_name": "Extract PDF Images",
+    "source_url": "https://jellykit.site/tools/pdf-images/",
+    "source_description": "Save the images embedded inside a PDF",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded implementation extracting embedded image objects from PDFs was found."
+  },
+  {
+    "source_name": "SVG to PNG",
+    "source_url": "https://jellykit.site/tools/svg-to-png/",
+    "source_description": "Rasterize SVG at any size",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded SVG rasterization tool was found."
+  },
+  {
+    "source_name": "Color Blindness Simulator",
+    "source_url": "https://jellykit.site/tools/color-blindness-simulator/",
+    "source_description": "See images and palettes as people with color vision deficiencies do",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded color-vision-deficiency simulator was found."
+  },
+  {
+    "source_name": "Background Generator",
+    "source_url": "https://jellykit.site/tools/background-generator/",
+    "source_description": "Wallpapers: mesh, gradients, noise and patterns at any size",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded wallpaper generator covering mesh/gradients/noise/patterns at arbitrary size was found."
+  },
+  {
+    "source_name": "Mesh Gradient Generator",
+    "source_url": "https://jellykit.site/tools/mesh-gradient-generator/",
+    "source_description": "Soft, blended multi-color gradients",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded mesh-gradient generator was found."
+  },
+  {
+    "source_name": "Pattern Generator",
+    "source_url": "https://jellykit.site/tools/pattern-generator/",
+    "source_description": "Dots, grids, stripes, waves, checks and geometric patterns",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded dots/grids/stripes/waves/checks generator was found."
+  },
+  {
+    "source_name": "Noise Texture Generator",
+    "source_url": "https://jellykit.site/tools/noise-texture-generator/",
+    "source_description": "Grainy textures as PNG",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded PNG noise-texture generator was found."
+  },
+  {
+    "source_name": "CSS Pattern Generator",
+    "source_url": "https://jellykit.site/tools/css-pattern-generator/",
+    "source_description": "Patterns you can copy as pure CSS backgrounds",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded pure-CSS pattern generator was found."
+  },
+  {
+    "source_name": "GIF Frame Extractor",
+    "source_url": "https://jellykit.site/tools/gif-frames/",
+    "source_description": "Split an animated GIF into individual frames",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded animated-GIF frame extraction implementation was found."
+  },
+  {
+    "source_name": "Webcam Photo",
+    "source_url": "https://jellykit.site/tools/webcam-photo/",
+    "source_description": "Take photos with your camera, with a countdown",
+    "status": "missing_or_uncertain",
+    "bmo_ids": [],
+    "rationale": "No grounded webcam countdown photo implementation was found."
+  }
+]
