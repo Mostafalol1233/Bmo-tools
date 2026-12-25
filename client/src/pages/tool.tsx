@@ -17,6 +17,7 @@ export default function ToolPage() {
   const { language, setLanguage, t } = useLanguage();
   const tool = tools.find((item) => item.id === params?.id);
   const secondTool = params?.id ? secondToolById[params.id] : undefined;
+  const standaloneTool = params?.id === 'scientific-calculator' || params?.id === 'zip-creator' || params?.id === 'zip-extractor';
 
   if (!tool) {
     setLocation('/');
@@ -60,7 +61,7 @@ export default function ToolPage() {
               ? <div className="mt-6"><ZipTools mode="extract" /></div>
               : secondTool && <div className="mt-6"><SecondToolContent toolId={tool.id} /></div>}
       </div>
-      {!secondTool && tool.id !== 'scientific-calculator' && <CalculatorModal toolId={tool.id} onClose={() => setLocation('/')} />}
+      {!secondTool && !standaloneTool && <CalculatorModal toolId={tool.id} onClose={() => setLocation('/')} />}
     </main>
   );
 }

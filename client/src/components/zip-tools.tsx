@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import JSZip from 'jszip';
+// The public JSZip API discards checksum and compressed data for empty entries.
+// These pinned JSZip 3.10.2 internals preserve them until the bounded stream runs.
+// @ts-expect-error JSZip does not publish declarations for this internal module.
+import ZipEntries from 'jszip/lib/zipEntries';
+// @ts-expect-error JSZip does not publish declarations for this internal module.
+import zipUtf8 from 'jszip/lib/utf8';
 import { Download, FileArchive, Files, Loader2, ShieldAlert, Trash2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -12,7 +18,18 @@ const MAX_CREATE_BYTES = 200 * 1024 * 1024;
 
 type ExtractedFile = { name: string; blob: Blob; url: string; size: number };
 
-type ZipData = { compressedSize?: number; uncompressedSize?: number; crc32?: number };
+type ZipEntry = {
+  fileNameStr: string;
+  dir: boolean;
+  crc32: number;
+  compressedSize: number;
+  uncompressedSize: number;
+  decompressed: { getContentWorker: () => {
+    on: (event: string, callback: (...args: any[]) => void) => any;
+    pause: () => any;
+    resume: () => any;
+  } };
+};
 
 // CRC32 is a file-corruption check, applied incrementally to bounded output.
 const crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
@@ -52,17 +69,28 @@ export function unsafeArchivePath(path: string): boolean {
   return normalized.startsWith('/') || /^[a-zA-Z]:\//.test(normalized) || normalized.split('/').some((part) => part === '..');
 }
 
-export function archiveLimits(files: JSZip.JSZipObject[]): { compressed: number; uncompressed: number } {
+export function readArchive(data: Uint8Array): ZipEntry[] {
+  if (data.byteLength > MAX_COMPRESSED_BYTES) throw new Error(`The input archive exceeds the ${formatBytes(MAX_COMPRESSED_BYTES)} limit.`);
+  const entries = new ZipEntries({ decodeFileName: zipUtf8.utf8decode });
+  entries.load(data);
+  const files = entries.files as ZipEntry[];
+  archiveLimits(files);
+  return files;
+}
+
+export function archiveLimits(files: ZipEntry[]): { compressed: number; uncompressed: number } {
   if (files.length > MAX_ENTRIES) throw new Error(`This archive has more than ${MAX_ENTRIES} entries and was refused.`);
   let compressed = 0;
   let uncompressed = 0;
+  const names = new Set<string>();
   for (const file of files) {
-    const originalName = (file as JSZip.JSZipObject & { unsafeOriginalName?: string }).unsafeOriginalName ?? file.name;
+    const originalName = file.fileNameStr;
     if (unsafeArchivePath(originalName)) throw new Error(`Unsafe archive path refused: ${originalName}`);
+    if (names.has(originalName)) throw new Error(`Duplicate archive path refused: ${originalName}`);
+    names.add(originalName);
     if (file.dir) continue;
-    const data = (file as JSZip.JSZipObject & { _data?: ZipData })._data;
-    const compressedSize = data?.compressedSize;
-    const uncompressedSize = data?.uncompressedSize;
+    const compressedSize = file.compressedSize;
+    const uncompressedSize = file.uncompressedSize;
     // Central-directory sizes are advisory only: they can be forged and are not
     // used to decide whether to decompress. Actual bytes are bounded while streaming.
     if (Number.isSafeInteger(compressedSize) && compressedSize! >= 0) compressed += compressedSize!;
@@ -71,29 +99,25 @@ export function archiveLimits(files: JSZip.JSZipObject[]): { compressed: number;
   return { compressed, uncompressed };
 }
 
-export function streamEntry(file: JSZip.JSZipObject, limit: number): Promise<Blob> {
+export function streamEntry(file: ZipEntry, limit: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const chunks: Uint8Array[] = [];
     let emitted = 0;
     let settled = false;
     let crc = 0xffffffff;
-    const expectedCrc = (file as JSZip.JSZipObject & { _data?: ZipData })._data?.crc32;
+    const expectedCrc = file.crc32;
     if (!Number.isInteger(expectedCrc)) {
       reject(new Error('Missing ZIP checksum; cannot validate this entry.'));
       return;
     }
-    const stream = (file as JSZip.JSZipObject & { internalStream: (type: string) => {
-      on: (event: string, callback: (...args: any[]) => void) => any;
-      pause: () => any;
-      resume: () => any;
-    } }).internalStream('uint8array');
+    const stream = file.decompressed.getContentWorker();
     const fail = (error: unknown) => {
       if (settled) return;
       settled = true;
       stream.pause();
       reject(error instanceof Error ? error : new Error('Could not safely extract this entry.'));
     };
-    stream.on('data', (chunk: Uint8Array) => {
+    stream.on('data', ({ data: chunk }: { data: Uint8Array }) => {
       if (settled) return;
       emitted += chunk.byteLength;
       if (emitted > limit) {
@@ -173,15 +197,12 @@ export default function ZipTools({ mode }: { mode: 'create' | 'extract' }) {
     let output: ExtractedFile[] = [];
     try {
       if (archive.size > MAX_COMPRESSED_BYTES) throw new Error(`The input archive exceeds the ${formatBytes(MAX_COMPRESSED_BYTES)} limit.`);
-      // JSZip's built-in CRC check eagerly inflates every entry before our limits.
-      // Instead, verify each checksum inside the bounded stream above.
-      const zip = await JSZip.loadAsync(await archive.arrayBuffer(), { createFolders: false, checkCRC32: false });
-      const files = Object.values(zip.files);
-      archiveLimits(files);
+      // Read metadata only; verification and decompression happen in bounded streams.
+      const files = readArchive(new Uint8Array(await archive.arrayBuffer()));
       let actualUncompressed = 0;
       for (const file of files) {
         if (file.dir) continue;
-        const name = baseName(file.name);
+        const name = baseName(file.fileNameStr);
         const remaining = MAX_UNCOMPRESSED_BYTES - actualUncompressed;
         if (remaining <= 0) throw new Error('The archive exceeded the total extracted data limit.');
         const blob = await streamEntry(file, Math.min(MAX_ENTRY_BYTES, remaining));
