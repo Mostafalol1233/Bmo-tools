@@ -9,6 +9,7 @@ import { tools } from '@/pages/home';
 import { Button } from '@/components/ui/button';
 import SecondToolContent from '@/components/second-tool-content';
 import ZipTools from '@/components/zip-tools';
+import DelimitedConverter from '@/components/delimited-converter';
 import { secondToolById } from '@/lib/second-tool-catalog';
 
 export default function ToolPage() {
@@ -18,6 +19,7 @@ export default function ToolPage() {
   const tool = tools.find((item) => item.id === params?.id);
   const secondTool = params?.id ? secondToolById[params.id] : undefined;
   const standaloneTool = params?.id === 'scientific-calculator' || params?.id === 'zip-creator' || params?.id === 'zip-extractor';
+  const delimitedTool = params?.id === 'csv-to-tsv' || params?.id === 'tsv-to-csv';
 
   if (!tool) {
     setLocation('/');
@@ -53,7 +55,9 @@ export default function ToolPage() {
             ? language === 'ar' ? 'تتم المعالجة في متصفحك؛ وقد تحتاج بعض الأدوات إلى اتصال لتحميل النماذج أو البيانات.' : 'Processing happens in your browser; some tools may need a connection to load models or data.'
             : language === 'ar' ? 'تعمل الأداة مباشرة في متصفحك.' : 'This tool runs directly in your browser.'}</p>
         </section>
-        {tool.id === 'scientific-calculator'
+        {delimitedTool
+          ? <DelimitedConverter from={tool.id === 'csv-to-tsv' ? 'csv' : 'tsv'} to={tool.id === 'csv-to-tsv' ? 'tsv' : 'csv'} />
+          : tool.id === 'scientific-calculator'
           ? <div className="mt-6"><ScientificCalculator /></div>
           : tool.id === 'zip-creator'
             ? <div className="mt-6"><ZipTools mode="create" /></div>
@@ -61,7 +65,7 @@ export default function ToolPage() {
               ? <div className="mt-6"><ZipTools mode="extract" /></div>
               : secondTool && <div className="mt-6"><SecondToolContent toolId={tool.id} /></div>}
       </div>
-      {!secondTool && !standaloneTool && <CalculatorModal toolId={tool.id} onClose={() => setLocation('/')} />}
+      {!secondTool && !standaloneTool && !delimitedTool && <CalculatorModal toolId={tool.id} onClose={() => setLocation('/')} />}
     </main>
   );
 }

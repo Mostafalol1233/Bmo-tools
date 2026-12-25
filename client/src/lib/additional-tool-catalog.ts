@@ -52,6 +52,8 @@ export const additionalTools: ToolItem[] = [
   tool('json-formatter', FileJson, 'indigo', 'developer', ['JSON formatter', 'منسق JSON']),
   tool('json-to-csv', Table2, 'teal', 'developer', ['JSON to CSV', 'تحويل JSON إلى CSV']),
   tool('csv-to-json', Database, 'blue', 'developer', ['CSV to JSON', 'تحويل CSV إلى JSON']),
+  tool('csv-to-tsv', Table2, 'emerald', 'developer', ['CSV to TSV', 'CSV إلى TSV', 'comma separated to tab separated']),
+  tool('tsv-to-csv', Table2, 'cyan', 'developer', ['TSV to CSV', 'TSV إلى CSV', 'tab separated to comma separated']),
   tool('url-encoder-decoder', Globe2, 'violet', 'developer', ['URL encode decode', 'ترميز وفك ترميز الرابط']),
   tool('html-escape-unescape', CodeXml, 'orange', 'developer', ['HTML escape', 'تهريب HTML']),
   tool('markdown-table-maker', Table2, 'indigo', 'developer', ['Markdown table', 'جدول Markdown']),

@@ -68,6 +68,8 @@
   <url><loc>https://tools.iammo.dev/tools/json-formatter</loc></url>
   <url><loc>https://tools.iammo.dev/tools/json-to-csv</loc></url>
   <url><loc>https://tools.iammo.dev/tools/csv-to-json</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-to-tsv</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/tsv-to-csv</loc></url>
   <url><loc>https://tools.iammo.dev/tools/url-encoder-decoder</loc></url>
   <url><loc>https://tools.iammo.dev/tools/html-escape-unescape</loc></url>
   <url><loc>https://tools.iammo.dev/tools/markdown-table-maker</loc></url>

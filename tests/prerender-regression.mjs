@@ -10,7 +10,7 @@ const vercel = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'
 if (!fs.existsSync(toolsDir)) throw new Error('dist/public/tools is missing; run npm run build first');
 const generated = fs.readdirSync(toolsDir).filter((entry) => fs.statSync(path.join(toolsDir, entry)).isDirectory()).sort();
 const sitemapTools = [...sitemap.matchAll(/<loc>https:\/\/tools\.iammo\.dev\/tools\/([^<]+)<\/loc>/g)].map((match) => match[1]).sort();
-if (generated.length !== 231) throw new Error(`Expected 231 generated tools, found ${generated.length}`);
+if (generated.length !== 233) throw new Error(`Expected 233 generated tools, found ${generated.length}`);
 if (generated.length !== sitemapTools.length) throw new Error(`Generated ${generated.length} tools, sitemap lists ${sitemapTools.length}`);
 if (generated.join('\n') !== sitemapTools.join('\n')) throw new Error('Generated tool ids do not exactly match sitemap tool ids');
 
