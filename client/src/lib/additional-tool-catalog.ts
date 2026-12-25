@@ -79,6 +79,7 @@ export const additionalTools: ToolItem[] = [
   tool('business-days-calculator', BriefcaseBusiness, 'violet', 'date', ['business days', 'أيام العمل']),
   tool('unix-timestamp-converter', Zap, 'teal', 'date', ['Unix timestamp', 'طابع يونكس الزمني']),
   tool('timezone-converter', Globe2, 'indigo', 'date', ['time zones', 'المناطق الزمنية']),
+  tool('scientific-calculator', Calculator, 'cyan', 'math', ['scientific calculator', 'graphing calculator', 'equation solver', 'آلة حاسبة علمية', 'رسوم بيانية', 'حل المعادلات']),
   tool('image-resizer', Image, 'pink', 'media', ['image resize', 'تغيير حجم الصورة']),
   tool('image-compressor', Scissors, 'rose', 'media', ['image compression', 'ضغط الصورة']),
   tool('image-format-converter', ArrowLeftRight, 'violet', 'media', ['image format', 'تحويل صيغة الصورة']),

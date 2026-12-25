@@ -10,11 +10,11 @@ const vercel = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'
 if (!fs.existsSync(toolsDir)) throw new Error('dist/public/tools is missing; run npm run build first');
 const generated = fs.readdirSync(toolsDir).filter((entry) => fs.statSync(path.join(toolsDir, entry)).isDirectory()).sort();
 const sitemapTools = [...sitemap.matchAll(/<loc>https:\/\/tools\.iammo\.dev\/tools\/([^<]+)<\/loc>/g)].map((match) => match[1]).sort();
-if (generated.length !== 228) throw new Error(`Expected 228 generated tools, found ${generated.length}`);
+if (generated.length !== 229) throw new Error(`Expected 229 generated tools, found ${generated.length}`);
 if (generated.length !== sitemapTools.length) throw new Error(`Generated ${generated.length} tools, sitemap lists ${sitemapTools.length}`);
 if (generated.join('\n') !== sitemapTools.join('\n')) throw new Error('Generated tool ids do not exactly match sitemap tool ids');
 
-for (const id of ['age-calculator', 'prompt-template-builder', 'json-formatter', 'typing-speed-test', 'pdf-to-text', 'xlsx-to-csv', 'image-crop', 'video-trim', 'arabic-english-ocr', 'currency-converter']) {
+for (const id of ['age-calculator', 'prompt-template-builder', 'json-formatter', 'typing-speed-test', 'pdf-to-text', 'xlsx-to-csv', 'image-crop', 'video-trim', 'arabic-english-ocr', 'currency-converter', 'scientific-calculator']) {
   const file = path.join(toolsDir, id, 'index.html');
   if (!fs.existsSync(file)) throw new Error(`Missing generated page: ${id}`);
   const html = fs.readFileSync(file, 'utf8');

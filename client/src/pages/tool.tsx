@@ -1,6 +1,7 @@
 import { ArrowLeft, Home as HomeIcon, Languages } from 'lucide-react';
 import { useLocation, useRoute } from 'wouter';
 import CalculatorModal from '@/components/calculator-modal';
+import ScientificCalculator from '@/components/scientific-calculator';
 import MetaTags from '@/components/meta-tags';
 import SEOSchema from '@/components/seo-schema';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -50,9 +51,11 @@ export default function ToolPage() {
             ? language === 'ar' ? 'تتم المعالجة في متصفحك؛ وقد تحتاج بعض الأدوات إلى اتصال لتحميل النماذج أو البيانات.' : 'Processing happens in your browser; some tools may need a connection to load models or data.'
             : language === 'ar' ? 'تعمل الأداة مباشرة في متصفحك.' : 'This tool runs directly in your browser.'}</p>
         </section>
-        {secondTool && <div className="mt-6"><SecondToolContent toolId={tool.id} /></div>}
+        {tool.id === 'scientific-calculator'
+          ? <div className="mt-6"><ScientificCalculator /></div>
+          : secondTool && <div className="mt-6"><SecondToolContent toolId={tool.id} /></div>}
       </div>
-      {!secondTool && <CalculatorModal toolId={tool.id} onClose={() => setLocation('/')} />}
+      {!secondTool && tool.id !== 'scientific-calculator' && <CalculatorModal toolId={tool.id} onClose={() => setLocation('/')} />}
     </main>
   );
 }
