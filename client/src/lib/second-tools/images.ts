@@ -1,5 +1,6 @@
 import type { SecondTool } from '@/lib/second-tool-catalog';
 import { clamp, fileStem, makeOutput, requireFile, type OutputFile } from './common';
+import { batchOutputName, formatBytes, parseBatchOptions, type BatchOptions } from './image-batch';
 
 const hexRgb = (hex: string): [number, number, number] => {
   const value = hex.replace('#', '').trim();
@@ -21,7 +22,15 @@ function canvas(width: number, height: number) {
   return { element, ctx };
 }
 function canvasBlob(element: HTMLCanvasElement, type = 'image/png', quality = 0.92): Promise<Blob> {
-  return new Promise((resolve, reject) => element.toBlob((blob) => blob ? resolve(blob) : reject(new Error('The edited image could not be encoded.')), type, quality));
+  return new Promise((resolve, reject) => element.toBlob((blob) => {
+    if (!blob) { reject(new Error('This browser could not encode the selected image format.')); return; }
+    if (blob.type !== type) { reject(new Error(`This browser does not support ${type === 'image/jpeg' ? 'JPG' : type === 'image/webp' ? 'WebP' : 'PNG'} output.`)); return; }
+    resolve(blob);
+  }, type, quality));
+}
+async function assertCanvasEncodingSupport(type: string) {
+  const { element } = canvas(1, 1);
+  await canvasBlob(element, type, 0.9);
 }
 function imageOutput(file: File, blob: Blob, suffix: string, ext = 'png'): OutputFile {
   return { name: `${fileStem(file)}-${suffix}.${ext}`, blob, type: blob.type || `image/${ext}` };
@@ -78,19 +87,28 @@ export async function runImageTool(tool: SecondTool, files: File[], values: Reco
   if (op === 'imageContact' || op === 'imageBatchResize') {
     if (files.length < 2) throw new Error('Choose at least two images.');
     if (op === 'imageBatchResize') {
+      const options: BatchOptions = parseBatchOptions(values);
+      await assertCanvasEncodingSupport(options.mimeType);
       const outputs: OutputFile[] = [];
+      const usedNames = new Set<string>();
+      const report: string[] = [];
       for (const input of files) {
         const bitmap = await loadBitmap(input);
         try {
-          const maxWidth = Math.max(1, Number(values.maxWidth || 1600));
-          const maxHeight = Math.max(1, Number(values.maxHeight || 1600));
-          const scale = Math.min(1, maxWidth / bitmap.width, maxHeight / bitmap.height);
+          const scale = Math.min(1, options.maxWidth / bitmap.width, options.maxHeight / bitmap.height);
           const { element, ctx } = canvas(bitmap.width * scale, bitmap.height * scale);
+          if (options.format === 'jpg') {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, element.width, element.height);
+          }
           ctx.drawImage(bitmap, 0, 0, element.width, element.height);
-          outputs.push(imageOutput(input, await canvasBlob(element, 'image/jpeg', 0.9), 'resized', 'jpg'));
+          const blob = await canvasBlob(element, options.mimeType, options.quality / 100);
+          outputs.push({ name: batchOutputName(fileStem(input), options.extension, usedNames), blob, type: blob.type });
+          report.push(`${input.name}: ${bitmap.width}×${bitmap.height} → ${element.width}×${element.height}; ${formatBytes(input.size)} → ${formatBytes(blob.size)}`);
         } finally { bitmap.close(); }
       }
-      return { files: outputs, summary: `${outputs.length} images resized to fit the maximum dimensions.` };
+      const qualityNote = options.format === 'png' ? ' PNG keeps transparency; quality is not used.' : ` ${options.format.toUpperCase()} quality: ${options.quality}%.`;
+      return { files: outputs, summary: `${outputs.length} images resized as ${options.format.toUpperCase()} to fit ${options.maxWidth} × ${options.maxHeight}px.${qualityNote}`, detail: report.join('\n') };
     }
     const columns = clamp(Math.floor(Number(values.columns || 3)), 1, 8);
     const thumbWidth = clamp(Math.floor(Number(values.thumbWidth || 240)), 80, 1000);

@@ -92,7 +92,7 @@ const formProfiles: Record<string, SecondField[]> = {
   imageGrid: [number('rows', 'Rows', 'الصفوف', '2', 1, 12), number('columns', 'Columns', 'الأعمدة', '2', 1, 12)],
   imagePadding: [number('padding', 'Padding (px)', 'المساحة الإضافية (بكسل)', '40', 0, 500), color('color', 'Canvas color', 'لون المساحة', '#ffffff')],
   imageTile: [number('columns', 'Tiles across', 'عدد التكرارات أفقيًا', '4', 1, 20), number('rows', 'Tiles down', 'عدد التكرارات عموديًا', '4', 1, 20), color('background', 'Background color', 'لون الخلفية', '#ffffff')],
-  imageBatch: [number('maxWidth', 'Maximum width (px)', 'أقصى عرض (بكسل)', '1600', 1, 10000), number('maxHeight', 'Maximum height (px)', 'أقصى ارتفاع (بكسل)', '1600', 1, 10000)],
+  imageBatch: [select('format', 'Output format', 'صيغة الإخراج', [['jpg', 'JPG (white background)', 'JPG (خلفية بيضاء)'], ['png', 'PNG (preserve transparency)', 'PNG (يحافظ على الشفافية)'], ['webp', 'WebP (preserve transparency)', 'WebP (يحافظ على الشفافية)']], 'jpg'), number('quality', 'Quality (%)', 'الجودة (%)', '90', 10, 100), number('maxWidth', 'Maximum width (px)', 'أقصى عرض (بكسل)', '1600', 1, 10000), number('maxHeight', 'Maximum height (px)', 'أقصى ارتفاع (بكسل)', '1600', 1, 10000)],
   imageMeme: [text('top', 'Top caption', 'النص العلوي'), text('bottom', 'Bottom caption', 'النص السفلي'), number('fontSize', 'Font size (px)', 'حجم الخط (بكسل)', '48', 12, 160)],
   videoTime: [number('time', 'Frame time (seconds)', 'وقت الإطار (ثوانٍ)', '0', 0, 86400, 0.1)],
   videoContact: [number('frames', 'Number of preview frames', 'عدد إطارات المعاينة', '6', 2, 20)],

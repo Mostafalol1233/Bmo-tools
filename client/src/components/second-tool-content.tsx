@@ -144,6 +144,9 @@ function ToolRunner({ tool }: { tool: SecondTool }) {
         : tool.op === 'videoConvert' ? localText(language, 'MP4 export appears only when this browser supports the required MediaRecorder codec. WebM is the portable fallback; the source must also be playable in this browser.', 'يعمل إخراج MP4 فقط إذا دعم هذا المتصفح ترميز MediaRecorder المطلوب. WebM هو الخيار الأكثر توافقًا، ويجب أن يكون المصدر قابلًا للتشغيل في المتصفح.')
           : localText(language, 'The PDF is rewritten locally. Existing digital signatures may become invalid after rewriting.', 'يُعاد إنشاء ملف PDF محليًا. وقد تصبح التوقيعات الرقمية الموجودة غير صالحة بعد إعادة الكتابة.')}
     </p>}
+    {tool.op === 'imageBatchResize' && <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">
+      {localText(language, 'JPG uses a white background because it cannot store transparency. PNG and WebP retain canvas transparency when supported. Quality affects JPG/WebP; PNG ignores it. Maximum dimensions are 1–10,000 px per side. Canvas export may not preserve animation, metadata, or source-specific features, and the selected browser must support the requested encoder.', 'يستخدم JPG خلفية بيضاء لأنه لا يدعم الشفافية. يحافظ PNG وWebP على شفافية Canvas عند دعمهما. تؤثر الجودة في JPG وWebP ولا تُستخدم مع PNG. الأبعاد القصوى من 1 إلى 10,000 بكسل لكل جانب. قد لا يحافظ تصدير Canvas على الحركة أو البيانات الوصفية أو الميزات الخاصة بالمصدر، ويجب أن يدعم المتصفح الترميز المطلوب.')}
+    </p>}
     <form onSubmit={run} className="space-y-6">
       {!!tool.files && <div className="space-y-2">
         <Label htmlFor={`file-${tool.id}`}>{localText(language, 'Select file(s)', 'اختر الملف أو الملفات')}</Label>
