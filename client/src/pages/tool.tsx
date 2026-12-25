@@ -8,6 +8,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { tools } from '@/pages/home';
 import { Button } from '@/components/ui/button';
 import SecondToolContent from '@/components/second-tool-content';
+import ZipTools from '@/components/zip-tools';
 import { secondToolById } from '@/lib/second-tool-catalog';
 
 export default function ToolPage() {
@@ -53,7 +54,11 @@ export default function ToolPage() {
         </section>
         {tool.id === 'scientific-calculator'
           ? <div className="mt-6"><ScientificCalculator /></div>
-          : secondTool && <div className="mt-6"><SecondToolContent toolId={tool.id} /></div>}
+          : tool.id === 'zip-creator'
+            ? <div className="mt-6"><ZipTools mode="create" /></div>
+            : tool.id === 'zip-extractor'
+              ? <div className="mt-6"><ZipTools mode="extract" /></div>
+              : secondTool && <div className="mt-6"><SecondToolContent toolId={tool.id} /></div>}
       </div>
       {!secondTool && tool.id !== 'scientific-calculator' && <CalculatorModal toolId={tool.id} onClose={() => setLocation('/')} />}
     </main>

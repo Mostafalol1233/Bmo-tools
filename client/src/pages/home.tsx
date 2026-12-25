@@ -4,6 +4,7 @@ import {
   ArrowDownToLine,
   ArrowRight,
   ArrowUpRight,
+  FileArchive,
   BarChart3,
   BriefcaseBusiness,
   Calculator,
@@ -73,6 +74,8 @@ export const tools: ToolItem[] = [
   { id: 'date-calculator', titleKey: 'date-calculator.title', descKey: 'date-calculator.desc', icon: CalendarPlus, color: 'orange', category: 'date', searchTerms: ['add days', 'subtract months', 'تاريخ', 'إضافة أيام'] },
   { id: 'percentage-change', titleKey: 'percentage-change.title', descKey: 'percentage-change.desc', icon: Activity, color: 'cyan', category: 'math', searchTerms: ['percent increase', 'growth rate', 'تغير', 'زيادة', 'انخفاض'] },
   { id: 'pdf-toolkit', titleKey: 'pdf-toolkit.title', descKey: 'pdf-toolkit.desc', icon: FileText, color: 'rose', category: 'documents', searchTerms: ['pdf', 'merge', 'split', 'rotate', 'pages', 'images', 'document', 'دمج', 'تقسيم', 'تدوير', 'صور'] },
+  { id: 'zip-creator', titleKey: 'zip-creator.title', descKey: 'zip-creator.desc', icon: FileArchive, color: 'blue', category: 'documents', searchTerms: ['zip', 'archive', 'compress files', 'download zip', 'ضغط', 'أرشيف', 'ملف مضغوط'] },
+  { id: 'zip-extractor', titleKey: 'zip-extractor.title', descKey: 'zip-extractor.desc', icon: FileArchive, color: 'violet', category: 'documents', searchTerms: ['zip', 'unzip', 'extract archive', 'decompress', 'فك الضغط', 'استخراج', 'أرشيف'] },
   ...additionalTools,
   ...secondToolItems,
 ];

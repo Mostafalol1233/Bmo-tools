@@ -9,6 +9,7 @@
     "start": "NODE_ENV=production node dist/index.js",
     "check": "tsc",
     "test:image-batch": "tsx tests/image-batch-regression.ts",
+    "test:zip": "tsx tests/zip-tools-regression.ts",
     "test:seo": "node tests/prerender-regression.mjs",
     "db:push": "drizzle-kit push"
   },

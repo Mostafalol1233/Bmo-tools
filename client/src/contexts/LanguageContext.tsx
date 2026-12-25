@@ -118,6 +118,10 @@ const translations: Record<Language, Record<string, string>> = {
     'pdf-toolkit.title': 'أدوات PDF مجانية',
     'pdf-toolkit.desc': 'ادمج الملفات، رتّب أو احذف الصفحات، دوّرها، وحوّل الصور إلى PDF محلياً.',
     'pdf-toolkit.loading': 'جارٍ تحميل أدوات PDF…',
+    'zip-creator.title': 'منشئ ملفات ZIP',
+    'zip-creator.desc': 'أنشئ ملف ZIP من ملف أو عدة ملفات ونزّله مباشرة من متصفحك دون رفع الملفات.',
+    'zip-extractor.title': 'مستخرج ملفات ZIP',
+    'zip-extractor.desc': 'افحص ملف ZIP واستخرج ملفاته لتنزيلها بأمان وبشكل فردي من متصفحك.',
 
     'about.title': 'أدوات بسيطة، لوقت أكثر قيمة',
     'about.mostafa.name': 'مصطفى محمد',
@@ -245,6 +249,10 @@ const translations: Record<Language, Record<string, string>> = {
     'pdf-toolkit.title': 'Free PDF Toolkit',
     'pdf-toolkit.desc': 'Merge files, organize or remove pages, rotate them, and convert images to PDF locally.',
     'pdf-toolkit.loading': 'Loading the PDF toolkit…',
+    'zip-creator.title': 'ZIP File Creator',
+    'zip-creator.desc': 'Create a ZIP from one or more files and download it directly in your browser without uploading.',
+    'zip-extractor.title': 'ZIP File Extractor',
+    'zip-extractor.desc': 'Inspect a ZIP and safely extract its files for individual browser downloads.',
 
     'about.title': 'Simple tools. More time for what matters.',
     'about.mostafa.name': 'Mostafa Mohamed',
