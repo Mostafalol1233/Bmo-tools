@@ -4,7 +4,7 @@ type Options = { angleUnit?: AngleUnit; variables?: Record<string, number>; ans?
 type Token = { kind: 'number' | 'name' | 'op' | 'paren' | 'comma' | 'eof'; text: string; value?: number };
 type Node = { kind: 'number' | 'name' | 'unary' | 'binary' | 'postfix' | 'call'; value?: number; name?: string; op?: string; left?: Node; right?: Node; arg?: Node; args?: Node[] };
 
-const FUNCTIONS = new Set(['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sqrt', 'abs', 'ln', 'log', 'log10', 'exp', 'floor', 'ceil', 'round', 'min', 'max']);
+const FUNCTIONS = new Set(['sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh', 'sqrt', 'cbrt', 'root', 'abs', 'sign', 'ln', 'log', 'log2', 'log10', 'exp', 'floor', 'ceil', 'round', 'min', 'max', 'gcd', 'lcm', 'mod', 'ncr', 'npr']);
 const CONSTANTS = new Set(['pi', 'e', 'ans']);
 const MAX_STEPS = 20;
 
@@ -87,7 +87,21 @@ class Parser {
 function angleIn(v: number, unit: AngleUnit) { return unit === 'DEG' ? v * Math.PI / 180 : unit === 'GRAD' ? v * Math.PI / 200 : v; }
 function angleOut(v: number, unit: AngleUnit) { return unit === 'DEG' ? v * 180 / Math.PI : unit === 'GRAD' ? v * 200 / Math.PI : v; }
 function format(v: number) { return Number.isInteger(v) ? String(v) : Number(v.toPrecision(12)).toString(); }
+export function formatFractionValue(value: number, maxDenominator = 1000): string {
+  if (!Number.isFinite(value) || Number.isInteger(value) || Math.abs(value) > 1e9) return format(value);
+  let bestN = Math.round(value), bestD = 1, bestError = Math.abs(value - bestN);
+  for (let d = 2; d <= maxDenominator; d++) { const n = Math.round(value * d), error = Math.abs(value - n / d); if (error < bestError) { bestN = n; bestD = d; bestError = error; } }
+  if (bestError >= 1e-8 || bestN === 0) return format(value);
+  let a = Math.abs(bestN), b = bestD;
+  while (b) [a, b] = [b, a % b];
+  const numerator = Math.abs(bestN) / a, denominator = bestD / a, whole = Math.floor(numerator / denominator), remainder = numerator % denominator, sign = bestN < 0 ? '-' : '';
+  if (!remainder) return `${sign}${whole}`;
+  return whole ? `${sign}${whole} ${remainder}/${denominator}` : `${sign}${remainder}/${denominator}`;
+}
 function factorial(v: number): number { if (!Number.isInteger(v) || v < 0 || v > 170) fail('Factorial requires an integer from 0 to 170'); let r = 1; for (let i = 2; i <= v; i++) r *= i; return r; }
+function integerArg(value: number, name: string, maximum = 1e9) { if (!Number.isSafeInteger(value) || Math.abs(value) > maximum) fail(`${name} requires a safe integer within the supported range`); return value; }
+function gcdInteger(a: number, b: number): number { let x = Math.abs(integerArg(a, 'gcd')), y = Math.abs(integerArg(b, 'gcd')); while (y !== 0) [x, y] = [y, x % y]; return x; }
+function combination(n: number, r: number, permutation = false): number { integerArg(n, permutation ? 'npr' : 'ncr', 170); integerArg(r, permutation ? 'npr' : 'ncr', 170); if (n < 0 || r < 0 || r > n) fail(`${permutation ? 'npr' : 'ncr'} requires 0 ≤ r ≤ n`); if (!permutation) r = Math.min(r, n - r); let result = 1; for (let i = 0; i < r; i++) result = finite(result * (n - i) / (permutation ? 1 : i + 1), 'Combinatorics result'); return result; }
 
 function evaluateAst(node: Node, opts: Required<Options>, steps: string[]): number {
   const addStep = (text: string) => { if (steps.length < MAX_STEPS) steps.push(text); };
@@ -104,11 +118,14 @@ function evaluateAst(node: Node, opts: Required<Options>, steps: string[]): numb
   const args = node.args!.map(a => evaluateAst(a, opts, steps)); const name = node.name!; let r: number;
   if (name === 'min' || name === 'max') { if (args.length < 1) fail(`Function ${name} requires at least one argument`); }
   else if (name === 'log') { if (args.length < 1 || args.length > 2) fail('Function log requires one or two arguments'); }
+  else if (['root', 'gcd', 'lcm', 'mod', 'ncr', 'npr'].includes(name)) { if (args.length !== 2) fail(`Function ${name} requires exactly two arguments`); }
   else if (args.length !== 1) fail(`Function ${name} requires exactly one argument`);
-  if (name === 'sin' || name === 'cos' || name === 'tan') { const x = angleIn(args[0], opts.angleUnit); r = name === 'sin' ? Math.sin(x) : name === 'cos' ? Math.cos(x) : Math.tan(x); }
+  if (['sin', 'cos', 'tan', 'sec', 'csc', 'cot'].includes(name)) { const x = angleIn(args[0], opts.angleUnit), sin = Math.sin(x), cos = Math.cos(x); if ((name === 'tan' || name === 'sec') && Math.abs(cos) < 1e-15) fail(`${name} is undefined at this angle`); if ((name === 'csc' || name === 'cot') && Math.abs(sin) < 1e-15) fail(`${name} is undefined at this angle`); r = name === 'sin' ? sin : name === 'cos' ? cos : name === 'tan' ? sin / cos : name === 'sec' ? 1 / cos : name === 'csc' ? 1 / sin : cos / sin; }
   else if (name === 'asin' || name === 'acos' || name === 'atan') { const inverse = name === 'asin' ? Math.asin(args[0]) : name === 'acos' ? Math.acos(args[0]) : Math.atan(args[0]); r = angleOut(inverse, opts.angleUnit); }
+  else if (name === 'sinh') r = Math.sinh(args[0]); else if (name === 'cosh') r = Math.cosh(args[0]); else if (name === 'tanh') r = Math.tanh(args[0]); else if (name === 'asinh') r = Math.asinh(args[0]); else if (name === 'acosh') r = Math.acosh(args[0]); else if (name === 'atanh') r = Math.atanh(args[0]);
   else if (name === 'sqrt') { if (args[0] < 0) fail('Square root of a negative number'); r = Math.sqrt(args[0]); }
-  else if (name === 'abs') r = Math.abs(args[0]); else if (name === 'ln') r = Math.log(args[0]); else if (name === 'log') { const base = args[1] ?? 10; if (args[0] <= 0 || base <= 0 || base === 1) fail('Logarithm requires a positive value and a base greater than 0 other than 1'); r = Math.log(args[0]) / Math.log(base); } else if (name === 'log10') r = Math.log10(args[0]); else if (name === 'exp') r = Math.exp(args[0]); else if (name === 'floor') r = Math.floor(args[0]); else if (name === 'ceil') r = Math.ceil(args[0]); else if (name === 'round') r = Math.round(args[0]); else if (name === 'min') r = Math.min(...args); else r = Math.max(...args);
+  else if (name === 'cbrt') r = Math.cbrt(args[0]); else if (name === 'root') { const degree = integerArg(args[1], 'root', 1e6); if (degree === 0) fail('Root degree cannot be zero'); if (args[0] < 0 && Math.abs(degree % 2) !== 1) fail('Even root of a negative number is not real'); const root = Math.pow(Math.abs(args[0]), 1 / degree); r = args[0] < 0 ? -root : root; }
+  else if (name === 'abs') r = Math.abs(args[0]); else if (name === 'sign') r = Math.sign(args[0]); else if (name === 'ln') { if (args[0] <= 0) fail('Logarithm requires a positive value'); r = Math.log(args[0]); } else if (name === 'log' || name === 'log2' || name === 'log10') { const value = args[0], base = name === 'log2' ? 2 : name === 'log10' ? 10 : (args[1] ?? 10); if (value <= 0 || base <= 0 || base === 1) fail('Logarithm requires a positive value and a base greater than 0 other than 1'); r = Math.log(value) / Math.log(base); } else if (name === 'exp') r = Math.exp(args[0]); else if (name === 'floor') r = Math.floor(args[0]); else if (name === 'ceil') r = Math.ceil(args[0]); else if (name === 'round') r = Math.round(args[0]); else if (name === 'gcd') r = gcdInteger(args[0], args[1]); else if (name === 'lcm') { const a = integerArg(args[0], 'lcm'), b = integerArg(args[1], 'lcm'); r = a === 0 || b === 0 ? 0 : Math.abs((a / gcdInteger(a, b)) * b); } else if (name === 'mod') { if (args[1] === 0) fail('mod divisor cannot be zero'); r = args[0] % args[1]; } else if (name === 'ncr') r = combination(args[0], args[1]); else if (name === 'npr') r = combination(args[0], args[1], true); else if (name === 'min') r = Math.min(...args); else r = Math.max(...args);
   r = finite(r, `${name} result`); addStep(`${name}(${args.map(format).join(', ')}) = ${format(r)}`); return r;
 }
 
@@ -271,3 +288,94 @@ export function vectorDot(a: Vector, b: Vector): number { const x = finiteArray(
 export function vectorCross(a: Vector, b: Vector): Vector { const x = finiteArray(a, 'Vector'), y = finiteArray(b, 'Vector'); if (x.length !== 3 || y.length !== 3) fail('Cross product requires two 3D vectors'); return [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]].map((value) => finite(value, 'Cross product')); }
 export function vectorNorm(a: Vector): number { return finite(Math.hypot(...finiteArray(a, 'Vector')), 'Vector norm'); }
 export function vectorNormalize(a: Vector): Vector { const x = finiteArray(a, 'Vector'), n = vectorNorm(x); if (n === 0) fail('Cannot normalize the zero vector'); return x.map((v) => v / n); }
+
+function evaluateAt(expression: string, x: number, angleUnit: AngleUnit) { return evaluateExpression(expression, { angleUnit, variables: { x } }).value; }
+
+/** Five-point finite difference. This is numeric, not symbolic differentiation. */
+export function numericalDerivative(expression: string, point: number, options: { angleUnit?: AngleUnit; order?: 1 | 2 } = {}): number {
+  if (!expression.trim() || !Number.isFinite(point)) fail('Derivative requires an expression and a finite point');
+  const order = options.order ?? 1, scale = Math.max(1, Math.abs(point));
+  const h = (order === 1 ? Math.pow(Number.EPSILON, 1 / 5) : Math.pow(Number.EPSILON, 1 / 6)) * scale;
+  const f = (x: number) => evaluateAt(expression, x, options.angleUnit ?? 'RAD');
+  const fm2 = f(point - 2 * h), fm1 = f(point - h), f0 = f(point), fp1 = f(point + h), fp2 = f(point + 2 * h);
+  const result = order === 1 ? (fm2 - 8 * fm1 + 8 * fp1 - fp2) / (12 * h) : (-fp2 + 16 * fp1 - 30 * f0 + 16 * fm1 - fm2) / (12 * h * h);
+  return finite(result, 'Derivative');
+}
+
+/** Adaptive Simpson integration with a bounded recursion depth and evaluation budget. */
+export function definiteIntegral(expression: string, start: number, end: number, options: { angleUnit?: AngleUnit; tolerance?: number } = {}): number {
+  if (!expression.trim() || !Number.isFinite(start) || !Number.isFinite(end)) fail('Integral requires an expression and finite bounds');
+  if (start === end) return 0;
+  const sign = end >= start ? 1 : -1, a = Math.min(start, end), b = Math.max(start, end), tolerance = options.tolerance ?? 1e-8;
+  const f = (x: number) => evaluateAt(expression, x, options.angleUnit ?? 'RAD');
+  let evaluations = 0;
+  const value = (x: number) => { if (++evaluations > 100000) fail('Integral exceeded the evaluation limit'); return f(x); };
+  const simpson = (l: number, r: number, fl: number, fm: number, fr: number) => (r - l) * (fl + 4 * fm + fr) / 6;
+  const fa = value(a), fb = value(b), middle = (a + b) / 2, fm = value(middle), whole = simpson(a, b, fa, fm, fb);
+  const recurse = (l: number, r: number, fl: number, fc: number, fr: number, prior: number, tol: number, depth: number): number => {
+    const c = (l + r) / 2, leftMid = (l + c) / 2, rightMid = (c + r) / 2;
+    const fLeft = value(leftMid), fRight = value(rightMid), left = simpson(l, c, fl, fLeft, fc), right = simpson(c, r, fc, fRight, fr), delta = left + right - prior;
+    if (Math.abs(delta) <= 15 * tol) return left + right + delta / 15;
+    if (depth >= 18) fail('Integral did not converge within the numeric limit');
+    return recurse(l, c, fl, fLeft, fc, left, tol / 2, depth + 1) + recurse(c, r, fc, fRight, fr, right, tol / 2, depth + 1);
+  };
+  return finite(sign * recurse(a, b, fa, fm, fb, whole, tolerance, 0), 'Integral');
+}
+
+export type LimitDirection = 'both' | 'left' | 'right';
+/** Estimates a finite limit from nearby samples; it rejects divergent or unstable sequences. */
+export function estimateLimit(expression: string, point: number, direction: LimitDirection = 'both', options: { angleUnit?: AngleUnit } = {}): number {
+  if (!expression.trim() || !Number.isFinite(point)) fail('Limit requires an expression and a finite point');
+  const angleUnit = options.angleUnit ?? 'RAD', scale = Math.max(1, Math.abs(point));
+  const side = (sign: number): number => {
+    const values: number[] = [];
+    for (let i = 1; i <= 12; i++) {
+      const x = point + sign * scale * Math.pow(0.1, i);
+      if (x === point) continue;
+      try { values.push(evaluateAt(expression, x, angleUnit)); } catch { /* skip points outside the function domain */ }
+    }
+    if (values.length < 4) fail('Limit has too few valid nearby samples');
+    const tail = values.slice(-3), last = tail[tail.length - 1];
+    if (!tail.every(Number.isFinite) || tail.slice(1).some((value, i) => Math.abs(value - tail[i]) > 1e-5 * Math.max(1, Math.abs(last)))) fail('Limit does not converge to a finite value');
+    return last;
+  };
+  if (direction === 'left') return side(-1);
+  if (direction === 'right') return side(1);
+  const left = side(-1), right = side(1);
+  if (Math.abs(left - right) > 1e-6 * Math.max(1, Math.abs(left), Math.abs(right))) fail('The two-sided limit does not exist');
+  return finite((left + right) / 2, 'Limit');
+}
+
+export function primeFactorization(input: string | number): Array<{ prime: string; exponent: number }> {
+  const text = String(input).trim();
+  if (!/^[+-]?\d+$/.test(text)) fail('Prime factorization requires an integer');
+  let n = BigInt(text);
+  if (n === 0n) fail('Zero has no prime factorization');
+  if (n > 1_000_000_000_000n || n < -1_000_000_000_000n) fail('Prime factorization supports integers up to 10^12 in magnitude');
+  const factors: Array<{ prime: string; exponent: number }> = [];
+  if (n < 0n) { factors.push({ prime: '-1', exponent: 1 }); n = -n; }
+  for (let divisor = 2n; divisor * divisor <= n; divisor = divisor === 2n ? 3n : divisor + 2n) {
+    if (n % divisor !== 0n) continue;
+    let exponent = 0;
+    while (n % divisor === 0n) { n /= divisor; exponent++; }
+    factors.push({ prime: divisor.toString(), exponent });
+  }
+  if (n > 1n) factors.push({ prime: n.toString(), exponent: 1 });
+  return factors;
+}
+
+export function convertIntegerBase(input: string, fromBase: number, toBase: number): string {
+  if (!Number.isInteger(fromBase) || !Number.isInteger(toBase) || fromBase < 2 || fromBase > 36 || toBase < 2 || toBase > 36) fail('Bases must be integers from 2 to 36');
+  const text = input.trim().toLowerCase();
+  if (!text || text.length > 1000) fail('Enter an integer with at most 1000 digits');
+  const negative = text.startsWith('-'), digits = text.replace(/^[+-]/, '');
+  if (!digits) fail('Enter a number to convert');
+  let value = 0n;
+  for (const character of digits) {
+    const digit = parseInt(character, 36);
+    if (!Number.isInteger(digit) || digit >= fromBase) fail(`Digit '${character}' is not valid in base ${fromBase}`);
+    value = value * BigInt(fromBase) + BigInt(digit);
+  }
+  if (negative) value = -value;
+  return value.toString(toBase).toUpperCase();
+}
