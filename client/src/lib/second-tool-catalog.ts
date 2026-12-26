@@ -215,7 +215,12 @@ const formProfiles: Record<string, SecondField[]> = {
   modelFormat: [select('format', 'Output format', 'صيغة الإخراج', [['glb', 'GLB', 'GLB'], ['obj', 'OBJ', 'OBJ'], ['stl', 'STL', 'STL']], 'glb')],
   currencyPair: [number('amount', 'Amount', 'المبلغ', '100', 0, 1e15, 0.01), text('from', 'From currency (ISO code)', 'العملة الأصلية (رمز ISO)', 'USD'), text('to', 'To currency (ISO code)', 'العملة المطلوبة (رمز ISO)', 'EUR')],
   jsonXml: [area('text', 'JSON input', 'نص JSON', '{\n  "message": "Hello"\n}'), text('root', 'XML root element', 'عنصر جذر XML', 'root')],
-  qrGenerator: [area('text', 'Text or URL for the QR code', 'النص أو الرابط داخل رمز QR', '', P('Paste text or a URL', 'الصق نصًا أو رابطًا'))],
+  qrGenerator: [
+    area('text', 'Text or URL for the QR code', 'النص أو الرابط داخل رمز QR', '', P('Paste text or a URL', 'الصق نصًا أو رابطًا')),
+    select('style', 'QR shape style', 'شكل وحدات QR', [['square', 'Classic squares', 'مربعات كلاسيكية'], ['rounded', 'Rounded squares', 'مربعات مستديرة'], ['dots', 'Dots', 'نقاط دائرية']], 'square'),
+    color('foregroundColor', 'QR color', 'لون رمز QR', '#111827'),
+    color('backgroundColor', 'Background color', 'لون الخلفية', '#ffffff'),
+  ],
   barcodeGenerator: [text('text', 'Printable ASCII value', 'قيمة ASCII قابلة للطباعة', 'ABC123')],
   invoiceGenerator: [text('from', 'From / business name', 'من / اسم النشاط'), text('to', 'Bill to', 'الفاتورة إلى'), text('invoiceNumber', 'Invoice number', 'رقم الفاتورة'), text('date', 'Invoice date (YYYY-MM-DD)', 'تاريخ الفاتورة (YYYY-MM-DD)'), text('currency', 'Currency symbol or code', 'رمز العملة أو اسمها', '$'), number('tax', 'Tax rate (%)', 'نسبة الضريبة (%)', '0', 0, 100, 0.1), area('items', 'Line items as JSON', 'بنود الفاتورة بصيغة JSON', '[{"description":"Service","quantity":1,"price":100}]', P('[{"description":"Service","quantity":1,"price":100}]', '[{"description":"خدمة","quantity":1,"price":100}]')), area('notes', 'Notes', 'ملاحظات')],
   resumeGenerator: [text('name', 'Full name', 'الاسم الكامل'), text('title', 'Professional title', 'المسمى المهني'), text('email', 'Email', 'البريد الإلكتروني'), text('phone', 'Phone', 'الهاتف'), text('location', 'Location', 'الموقع'), area('summary', 'Summary', 'نبذة مختصرة'), area('experience', 'Experience (one item per line)', 'الخبرة (كل عنصر في سطر)'), area('education', 'Education (one item per line)', 'التعليم (كل عنصر في سطر)'), area('skills', 'Skills (one item per line)', 'المهارات (كل عنصر في سطر)')],

@@ -54,6 +54,7 @@ function ToolField({ field, value, onChange, language, id }: { field: SecondFiel
 function ToolRunner({ tool }: { tool: SecondTool }) {
   const { language } = useLanguage();
   const [files, setFiles] = useState<File[]>([]);
+  const [qrLogo, setQrLogo] = useState<File | null>(null);
   const [values, setValues] = useState<Record<string, string>>(() => initialValues(tool));
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -61,6 +62,7 @@ function ToolRunner({ tool }: { tool: SecondTool }) {
   const [result, setResult] = useState<RunResult | null>(null);
   const [pdfSides, setPdfSides] = useState<{ front: File | null; back: File | null }>({ front: null, back: null });
   const fileInput = useRef<HTMLInputElement>(null);
+  const qrLogoInput = useRef<HTMLInputElement>(null);
   const frontPdfInput = useRef<HTMLInputElement>(null);
   const backPdfInput = useRef<HTMLInputElement>(null);
   const selectedFilesText = useMemo(() => files.map((file) => `${file.name} · ${formatBytes(file.size)}`), [files]);
@@ -76,6 +78,12 @@ function ToolRunner({ tool }: { tool: SecondTool }) {
     const next = { ...pdfSides, [side]: selected };
     setPdfSides(next);
     setFiles([next.front, next.back].filter((file): file is File => file !== null));
+    setResult(null);
+    setError('');
+  };
+  const onSelectQrLogo = (event: ChangeEvent<HTMLInputElement>) => {
+    const selected = event.target.files?.[0] ?? null;
+    setQrLogo(selected);
     setResult(null);
     setError('');
   };
@@ -137,7 +145,8 @@ function ToolRunner({ tool }: { tool: SecondTool }) {
       } else if (tool.op === 'currencyConverter') {
         output = await (await import('@/lib/next-tools/currency')).runNextCurrencyTool(tool, files, values);
       } else if (['jsonToXml', 'htmlFormatter', 'cssMinifier', 'sqlFormatter', 'qrGenerator', 'barcodeGenerator', 'invoiceGenerator', 'resumeGenerator'].includes(tool.op)) {
-        output = await (await import('@/lib/next-tools/developer-generators')).runNextDevGeneratorTool(tool, files, values);
+        const inputFiles = tool.op === 'qrGenerator' ? (qrLogo ? [qrLogo] : []) : files;
+        output = await (await import('@/lib/next-tools/developer-generators')).runNextDevGeneratorTool(tool, inputFiles, values);
       } else if (tool.group === 'documents') {
         output = tool.op.startsWith('pdf') ? await (await import('@/lib/second-tools/pdf')).runPdfTool(tool, files, values, onProgress) : await (await import('@/lib/second-tools/office')).runOfficeTool(tool, files, values);
       } else if (tool.group === 'spreadsheets') {
@@ -156,8 +165,10 @@ function ToolRunner({ tool }: { tool: SecondTool }) {
 
   const reset = () => {
     setFiles([]); setValues(initialValues(tool)); setResult(null); setError(''); setProgress(0);
+    setQrLogo(null);
     setPdfSides({ front: null, back: null });
     if (fileInput.current) fileInput.current.value = '';
+    if (qrLogoInput.current) qrLogoInput.current.value = '';
     if (frontPdfInput.current) frontPdfInput.current.value = '';
     if (backPdfInput.current) backPdfInput.current.value = '';
   };
@@ -235,6 +246,13 @@ function ToolRunner({ tool }: { tool: SecondTool }) {
           <input ref={fileInput} id={`file-${tool.id}`} type="file" accept={tool.accept || undefined} multiple={tool.files > 1 || multiFileOps.has(tool.op)} onChange={onSelectFiles} className="block w-full cursor-pointer text-sm text-slate-600 file:me-3 file:rounded-xl file:border-0 file:bg-blue-700 file:px-4 file:py-2.5 file:font-semibold file:text-white hover:file:bg-blue-800" />
           <p className="mt-2 text-xs text-slate-500">{localText(language, 'Files stay on your device and are processed in this browser.', 'تبقى الملفات على جهازك وتُعالج داخل هذا المتصفح.')}</p>
           {selectedFilesText.length > 0 && <ul className="mt-3 space-y-1 text-xs text-slate-600">{selectedFilesText.map((item, index) => <li key={`${item}-${index}`} className="truncate">{item}</li>)}</ul>}
+        </div>
+      </div>}
+      {tool.op === 'qrGenerator' && <div className="space-y-2">
+        <Label htmlFor={`qr-logo-${tool.id}`}>{localText(language, 'Add a photo or company logo (optional)', 'أضف صورتك أو شعار شركتك (اختياري)')}</Label>
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4">
+          <input ref={qrLogoInput} id={`qr-logo-${tool.id}`} type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onChange={onSelectQrLogo} className="block w-full cursor-pointer text-sm text-slate-600 file:me-3 file:rounded-xl file:border-0 file:bg-blue-700 file:px-4 file:py-2.5 file:font-semibold file:text-white hover:file:bg-blue-800" />
+          <p className="mt-2 text-xs leading-5 text-slate-500">{qrLogo ? `${qrLogo.name} · ${formatBytes(qrLogo.size)}` : localText(language, 'PNG, JPG or WebP; up to 5 MiB. The image is embedded in the QR and processed only in this browser. Test scanning before printing.', 'PNG أو JPG أو WebP؛ حتى 5 ميبيبايت. تُضمّن الصورة في رمز QR وتُعالج داخل هذا المتصفح فقط. اختبر مسحه قبل الطباعة.')}</p>
         </div>
       </div>}
       {tool.fields.length > 0 && <div className="grid gap-4 sm:grid-cols-2">

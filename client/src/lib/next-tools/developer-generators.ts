@@ -141,12 +141,71 @@ function barcodeSvg(value: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeXml(value)}" width="${width}" height="112" viewBox="0 0 ${width} 112"><rect width="100%" height="100%" fill="white"/><g fill="black">${bars.join('')}</g><text x="${width / 2}" y="102" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">${escapeXml(value)}</text></svg>`;
 }
 
-async function qrSvg(value: string): Promise<string> {
+type QrOptions = { style?: string; foregroundColor?: string; backgroundColor?: string };
+
+export async function qrSvg(value: string, options: QrOptions = {}, logoDataUri?: string): Promise<string> {
   if (!value.trim()) throw new Error('Enter text for the QR code / أدخل نصًا لرمز QR.');
+  const style = options.style === 'rounded' || options.style === 'dots' ? options.style : 'square';
+  const foreground = /^#[\da-f]{6}$/i.test(options.foregroundColor || '') ? options.foregroundColor! : '#111827';
+  const background = /^#[\da-f]{6}$/i.test(options.backgroundColor || '') ? options.backgroundColor! : '#ffffff';
+  if (logoDataUri && !/^data:image\/png;base64,[A-Za-z\d+/]+=*$/i.test(logoDataUri)) {
+    throw new Error('The logo image could not be prepared / تعذر تجهيز صورة الشعار.');
+  }
   // qrcode@1.5.4 is installed in this project but ships without TypeScript declarations.
-  // @ts-expect-error qrcode provides the browser-compatible toString API without bundled types.
-  const module = await import('qrcode') as { toString: (text: string, options: { type: 'svg'; errorCorrectionLevel: 'M'; margin: number; width: number }) => Promise<string> };
-  return module.toString(value, { type: 'svg', errorCorrectionLevel: 'M', margin: 2, width: 320 });
+  // @ts-expect-error qrcode exposes create() in its browser-compatible entry point without bundled types.
+  const module = await import('qrcode') as { create: (text: string, options: { errorCorrectionLevel: 'H' }) => { modules: { size: number; get: (row: number, column: number) => number | boolean } } };
+  const qr = module.create(value, { errorCorrectionLevel: 'H' });
+  const size = qr.modules.size;
+  const margin = 4;
+  const viewSize = size + margin * 2;
+  const cells: string[] = [];
+  const isFinderCell = (row: number, column: number) => (row < 7 && column < 7)
+    || (row < 7 && column >= size - 7)
+    || (row >= size - 7 && column < 7);
+  for (let row = 0; row < size; row += 1) {
+    for (let column = 0; column < size; column += 1) {
+      if (!qr.modules.get(row, column)) continue;
+      const x = column + margin;
+      const y = row + margin;
+      if (style === 'dots' && !isFinderCell(row, column)) {
+        cells.push(`<circle cx="${x + 0.5}" cy="${y + 0.5}" r="0.36" fill="${foreground}"/>`);
+      } else if (style === 'rounded' && !isFinderCell(row, column)) {
+        cells.push(`<rect x="${x + 0.04}" y="${y + 0.04}" width="0.92" height="0.92" rx="0.24" fill="${foreground}"/>`);
+      } else {
+        cells.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${foreground}"/>`);
+      }
+    }
+  }
+  let logo = '';
+  if (logoDataUri) {
+    const logoSize = size * 0.17;
+    const plateSize = size * 0.23;
+    const center = margin + size / 2;
+    logo = `<rect x="${center - plateSize / 2}" y="${center - plateSize / 2}" width="${plateSize}" height="${plateSize}" rx="${plateSize * 0.16}" fill="${background}"/><image href="${logoDataUri}" xlink:href="${logoDataUri}" x="${center - logoSize / 2}" y="${center - logoSize / 2}" width="${logoSize}" height="${logoSize}" preserveAspectRatio="xMidYMid meet"/>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="QR code" width="720" height="720" viewBox="0 0 ${viewSize} ${viewSize}"><rect width="100%" height="100%" fill="${background}"/>${cells.join('')}${logo}</svg>`;
+}
+
+async function qrLogoDataUri(file: File): Promise<string> {
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type.toLowerCase())) {
+    throw new Error('Choose a PNG, JPG or WebP logo image / اختر صورة شعار بصيغة PNG أو JPG أو WebP.');
+  }
+  if (file.size > 5 * 1024 * 1024) throw new Error('The logo image must be 5 MiB or smaller / يجب ألا يتجاوز حجم صورة الشعار 5 ميبيبايت.');
+  if (typeof createImageBitmap !== 'function') throw new Error('This browser cannot process the logo image / هذا المتصفح لا يدعم معالجة صورة الشعار.');
+  const bitmap = await createImageBitmap(file);
+  try {
+    if (bitmap.width * bitmap.height > 20_000_000) throw new Error('The decoded logo image must be at most 20 megapixels / يجب ألا تتجاوز دقة صورة الشعار 20 ميغابكسل.');
+    const scale = Math.min(1, 320 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Could not process the logo image / تعذرت معالجة صورة الشعار.');
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/png');
+  } finally {
+    bitmap.close();
+  }
 }
 
 function parseItems(values: Record<string, string>) {
@@ -166,7 +225,7 @@ export function resumeGenerator(values: Record<string, string>): string {
   return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(values.name || 'Resume')}</title><style>body{font:15px Arial;max-width:820px;margin:40px auto;color:#172033;line-height:1.5}h1{margin-bottom:0;color:#1d4ed8}h2{border-bottom:2px solid #dbeafe;padding-bottom:4px;color:#1e40af}ul{padding-left:22px}@media print{body{margin:20px}}</style></head><body><button onclick="print()">Print</button><h1>${escapeHtml(values.name || '')}</h1><p>${escapeHtml(values.title || '')}<br>${escapeHtml(values.email || '')} ${escapeHtml(values.phone || '')} ${escapeHtml(values.location || '')}</p><p>${escapeHtml(values.summary || '')}</p><h2>Experience</h2><ul>${list('experience')}</ul><h2>Education</h2><ul>${list('education')}</ul><h2>Skills</h2><ul>${list('skills')}</ul></body></html>`;
 }
 
-export async function runNextDevGeneratorTool(tool: GeneratorTool, _files: File[], values: Record<string, string>): Promise<RunResult> {
+export async function runNextDevGeneratorTool(tool: GeneratorTool, files: File[], values: Record<string, string>): Promise<RunResult> {
   const op = tool.op;
   if (op === 'jsonToXml') return { files: [outputText('converted.xml', jsonToXml(textInput(values), values.root || 'root'), 'application/xml;charset=utf-8')], summary: 'JSON converted to XML locally / تم تحويل JSON إلى XML محليًا.' };
   if (op === 'htmlFormatter') return { files: [outputText('formatted.html', htmlFormatter(textInput(values)), 'text/html;charset=utf-8')], summary: 'HTML formatted locally / تم تنسيق HTML محليًا.' };
@@ -175,7 +234,11 @@ export async function runNextDevGeneratorTool(tool: GeneratorTool, _files: File[
   if (op === 'invoiceGenerator' || op === 'invoice') return { files: [htmlOutput('invoice.html', invoiceGenerator(values))], summary: 'Printable invoice HTML generated locally / تم إنشاء فاتورة HTML قابلة للطباعة محليًا.' };
   if (op === 'resumeGenerator' || op === 'resume') return { files: [htmlOutput('resume.html', resumeGenerator(values))], summary: 'Printable resume HTML generated locally / تم إنشاء سيرة ذاتية HTML قابلة للطباعة محليًا.' };
   if (op === 'barcodeGenerator' || op === 'barcode') { const svg = barcodeSvg(values.text || values.value || ''); return { files: [outputText('barcode.svg', svg, 'image/svg+xml')], summary: 'Valid Code 128B barcode SVG generated locally / تم إنشاء باركود Code 128B صالح محليًا.' }; }
-  if (op === 'qrGenerator' || op === 'qrCode') return { files: [outputText('qrcode.svg', await qrSvg(values.text || values.value || ''), 'image/svg+xml')], summary: 'QR code SVG generated locally / تم إنشاء رمز QR بصيغة SVG محليًا.' };
+  if (op === 'qrGenerator' || op === 'qrCode') {
+    const logoDataUri = files[0] ? await qrLogoDataUri(files[0]) : undefined;
+    const svg = await qrSvg(values.text || values.value || '', values, logoDataUri);
+    return { files: [outputText('qrcode.svg', svg, 'image/svg+xml')], summary: 'Styled QR code SVG generated locally; logo image embedded when selected / تم إنشاء رمز QR منسق بصيغة SVG محليًا، مع تضمين الشعار عند اختياره.' };
+  }
   throw new Error(`Unsupported developer generator operation: ${op}`);
 }
 
