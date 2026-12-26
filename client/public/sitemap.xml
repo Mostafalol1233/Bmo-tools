@@ -66,13 +66,33 @@
   <url><loc>https://tools.iammo.dev/tools/chat-payload-converter</loc></url>
   <url><loc>https://tools.iammo.dev/tools/embedding-vector-inspector</loc></url>
   <url><loc>https://tools.iammo.dev/tools/json-formatter</loc></url>
-  <url><loc>https://tools.iammo.dev/tools/json-to-csv</loc></url>
   <url><loc>https://tools.iammo.dev/tools/csv-to-json</loc></url>
   <url><loc>https://tools.iammo.dev/tools/csv-to-tsv</loc></url>
   <url><loc>https://tools.iammo.dev/tools/tsv-to-csv</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-delimiter-converter</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-formatter</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/mock-csv</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-missing-values</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-merge-columns</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-split-column</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-cleaner</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-group-summary</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-select-columns</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-pivot-table</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-analyzer</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-chart</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-validator</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/json-diff</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/json-sort-keys</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/json-minifier</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/url-cleaner</loc></url>
   <url><loc>https://tools.iammo.dev/tools/url-encoder-decoder</loc></url>
   <url><loc>https://tools.iammo.dev/tools/html-escape-unescape</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/ascii-code-converter</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/css-relative-unit-converter</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/sqlite-in-clause-generator</loc></url>
   <url><loc>https://tools.iammo.dev/tools/markdown-table-maker</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/markdown-link-extractor</loc></url>
   <url><loc>https://tools.iammo.dev/tools/slug-generator</loc></url>
   <url><loc>https://tools.iammo.dev/tools/sort-lines</loc></url>
   <url><loc>https://tools.iammo.dev/tools/dedupe-lines</loc></url>
@@ -96,7 +116,12 @@
   <url><loc>https://tools.iammo.dev/tools/business-days-calculator</loc></url>
   <url><loc>https://tools.iammo.dev/tools/unix-timestamp-converter</loc></url>
   <url><loc>https://tools.iammo.dev/tools/timezone-converter</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/area-converter</loc></url>
   <url><loc>https://tools.iammo.dev/tools/scientific-calculator</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/fuel-cost-calculator</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/aspect-ratio-calculator</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/hashtag-extractor</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/json-validator-diagnostics</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-resizer</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-compressor</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-format-converter</loc></url>
@@ -105,20 +130,36 @@
   <url><loc>https://tools.iammo.dev/tools/favicon-maker</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-metadata-cleaner</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-data-url-builder</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/srt-to-vtt</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/vtt-to-srt</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pomodoro-timer</loc></url>
   <url><loc>https://tools.iammo.dev/tools/stopwatch</loc></url>
   <url><loc>https://tools.iammo.dev/tools/typing-speed-test</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-to-text</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-text-search</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-to-html</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-merge</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-to-png</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-to-webp</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/images-to-pdf</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-extract-images</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-extract-attachments</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-to-jpg</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-split-pages</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-extract-pages</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-delete-pages</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-reorder-pages</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-duplicate-pages</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-n-up</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-interleave-scans</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-reverse-pages</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-extract-odd-pages</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-extract-even-pages</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-rotate-pages</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-page-numbers</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-bates-numbering</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-watermark</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-image-watermark</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-header-footer</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-add-blank-pages</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-crop-margins</loc></url>
@@ -128,9 +169,19 @@
   <url><loc>https://tools.iammo.dev/tools/pdf-flatten-form</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-page-report</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-compare-text</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-word-counter</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-resave</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-raster-compress</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-target-size-compress</loc></url>
   <url><loc>https://tools.iammo.dev/tools/docx-to-text</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/docx-to-json</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/docx-extract-images</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/docx-comments-report</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pptx-to-text</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pptx-speaker-notes</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pptx-extract-images</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/docx-word-count</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/heic-to-pdf</loc></url>
   <url><loc>https://tools.iammo.dev/tools/docx-to-html</loc></url>
   <url><loc>https://tools.iammo.dev/tools/docx-to-markdown</loc></url>
   <url><loc>https://tools.iammo.dev/tools/docx-to-pdf</loc></url>
@@ -139,35 +190,116 @@
   <url><loc>https://tools.iammo.dev/tools/markdown-to-docx</loc></url>
   <url><loc>https://tools.iammo.dev/tools/html-to-docx</loc></url>
   <url><loc>https://tools.iammo.dev/tools/text-to-pdf</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/markdown-to-pdf</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/html-to-pdf</loc></url>
   <url><loc>https://tools.iammo.dev/tools/csv-to-docx-table</loc></url>
   <url><loc>https://tools.iammo.dev/tools/xlsx-to-csv</loc></url>
   <url><loc>https://tools.iammo.dev/tools/xlsx-to-json</loc></url>
   <url><loc>https://tools.iammo.dev/tools/xlsx-to-html</loc></url>
   <url><loc>https://tools.iammo.dev/tools/xlsx-to-markdown</loc></url>
   <url><loc>https://tools.iammo.dev/tools/xlsx-to-tsv</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/xlsx-to-jsonl</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/xlsx-to-sql</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/xlsx-export-all-sheets-csv</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/xlsx-deduplicate-rows</loc></url>
   <url><loc>https://tools.iammo.dev/tools/xlsx-clean-empty-rows</loc></url>
   <url><loc>https://tools.iammo.dev/tools/xlsx-merge-sheets</loc></url>
   <url><loc>https://tools.iammo.dev/tools/xlsx-split-sheets</loc></url>
   <url><loc>https://tools.iammo.dev/tools/xlsx-to-pdf</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/xlsx-sheet-inventory</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/xlsx-formula-audit</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/xlsx-hyperlink-audit</loc></url>
   <url><loc>https://tools.iammo.dev/tools/csv-to-xlsx</loc></url>
   <url><loc>https://tools.iammo.dev/tools/json-to-xlsx</loc></url>
   <url><loc>https://tools.iammo.dev/tools/tsv-to-xlsx</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/jsonl-to-xlsx</loc></url>
   <url><loc>https://tools.iammo.dev/tools/csv-to-json-file</loc></url>
   <url><loc>https://tools.iammo.dev/tools/csv-merge-files</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-diff-by-key</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-join-by-key</loc></url>
   <url><loc>https://tools.iammo.dev/tools/csv-split-rows</loc></url>
   <url><loc>https://tools.iammo.dev/tools/csv-to-html</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-to-markdown-table</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/tsv-to-markdown-table</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/markdown-table-to-csv</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/markdown-table-to-tsv</loc></url>
   <url><loc>https://tools.iammo.dev/tools/csv-to-xml</loc></url>
   <url><loc>https://tools.iammo.dev/tools/xml-to-csv</loc></url>
   <url><loc>https://tools.iammo.dev/tools/csv-clean-rows</loc></url>
   <url><loc>https://tools.iammo.dev/tools/csv-filter-sort</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-webp-optimizer</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-to-png</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-to-jpg</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-to-webp</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/jpg-to-png</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/png-to-jpg</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/jpg-to-webp</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/png-to-webp</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/webp-to-jpg</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/webp-to-png</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/avif-to-jpg</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/avif-to-png</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/bmp-to-png</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/gif-to-png</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-to-ico</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-dimensions</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-crop</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-circle-crop</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-compare</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-crop</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-rotate</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-rotate</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-rotate-angle</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-filter</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-padding</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-rounded-corners</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-fill-background</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-brightness</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-contrast</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-saturation</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-hue</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-blur</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-pixelate</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-trim-transparent</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-remove-metadata</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-alpha-mask</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-color-replace</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-chroma-key</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-sharpen</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-threshold</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-duotone</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-posterize</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-gamma</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-solarize</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-emboss</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-edge-detection</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-film-grain</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-photo-filters</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-pencil-sketch</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-vignette</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-flip</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-flip</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-watermark</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-text-overlay</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-caption-bar</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-grayscale</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-sepia</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-invert</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/threshold-image</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/duotone-generator</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/hue-shift</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/vignette-effect</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/posterize-image</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/solarize-image</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/emboss-effect</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/edge-detection</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/film-grain</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/photo-filter-presets</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/gamma-correction</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/photo-to-sketch</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/remove-metadata</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/screenshot-stitch-vertical</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/screenshot-stitch-horizontal</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-brightness</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-contrast</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-saturation</loc></url>
@@ -180,14 +312,27 @@
   <url><loc>https://tools.iammo.dev/tools/image-chroma-key</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-collage</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-contact-sheet</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-duplicate-finder</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-split-grid</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-passport-print-sheet</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-to-ascii-art</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-sprite-sheet-maker</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/social-image-pack-maker</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-to-base64</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-halftone-dots</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/favicon-kit-generator</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-color-vision-simulator</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-add-padding</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-tile-pattern</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-batch-resize</loc></url>
   <url><loc>https://tools.iammo.dev/tools/image-meme-maker</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/photo-editor</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/images-to-gif</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/webcam-recorder</loc></url>
   <url><loc>https://tools.iammo.dev/tools/video-metadata</loc></url>
   <url><loc>https://tools.iammo.dev/tools/video-thumbnail</loc></url>
   <url><loc>https://tools.iammo.dev/tools/video-contact-sheet</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/video-scene-cuts</loc></url>
   <url><loc>https://tools.iammo.dev/tools/video-trim</loc></url>
   <url><loc>https://tools.iammo.dev/tools/video-silence</loc></url>
   <url><loc>https://tools.iammo.dev/tools/video-extract-audio</loc></url>
@@ -204,6 +349,7 @@
   <url><loc>https://tools.iammo.dev/tools/video-saturation</loc></url>
   <url><loc>https://tools.iammo.dev/tools/video-speed</loc></url>
   <url><loc>https://tools.iammo.dev/tools/video-watermark</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/video-logo-watermark</loc></url>
   <url><loc>https://tools.iammo.dev/tools/video-portrait</loc></url>
   <url><loc>https://tools.iammo.dev/tools/video-square</loc></url>
   <url><loc>https://tools.iammo.dev/tools/video-webm-convert</loc></url>
@@ -221,6 +367,7 @@
   <url><loc>https://tools.iammo.dev/tools/audio-cutter</loc></url>
   <url><loc>https://tools.iammo.dev/tools/audio-compressor</loc></url>
   <url><loc>https://tools.iammo.dev/tools/audio-frequency-filter</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/audio-peak-normalizer</loc></url>
   <url><loc>https://tools.iammo.dev/tools/arabic-english-ocr</loc></url>
   <url><loc>https://tools.iammo.dev/tools/dxf-to-svg</loc></url>
   <url><loc>https://tools.iammo.dev/tools/3d-model-converter</loc></url>
@@ -233,9 +380,77 @@
   <url><loc>https://tools.iammo.dev/tools/barcode-generator</loc></url>
   <url><loc>https://tools.iammo.dev/tools/invoice-generator</loc></url>
   <url><loc>https://tools.iammo.dev/tools/voice-recorder</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/screen-recorder</loc></url>
   <url><loc>https://tools.iammo.dev/tools/resume-generator</loc></url>
   <url><loc>https://tools.iammo.dev/tools/ai-image-upscaler</loc></url>
   <url><loc>https://tools.iammo.dev/tools/speech-to-text</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-protect-password</loc></url>
   <url><loc>https://tools.iammo.dev/tools/pdf-unlock-password</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-visual-signature</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/video-extract-frames</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/subtitle-shifter-resync</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/html-to-text</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/html-to-markdown</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/rtf-to-html</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/txt-to-html</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/markdown-to-html</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/rtf-to-text</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-to-markdown</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/rtf-to-docx</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-batch-watermark</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-booklet</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pdf-to-long-image</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-color-palette</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-redact</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/epub-to-text</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-to-jsonl</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/jsonl-to-csv</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/json-to-csv</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-to-sql</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/csv-transpose</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/text-to-epub</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-exif-viewer</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/placeholder-image-generator</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/video-custom-resizer</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/video-rotate-flip-custom</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/video-volume-adjuster</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/file-inspector</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-color-histogram</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/audio-fade</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/docx-tables-to-csv</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/docx-tables-to-json</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-trim-transparent-borders</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-alpha-mask</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/image-color-replace</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/audio-to-mono</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/audio-split-stereo</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/audio-silence-finder</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/video-pan-zoom</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/docx-heading-outline</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/docx-hyperlink-report</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/docx-notes-to-json</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pptx-to-json</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pptx-slide-inventory</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/pptx-hyperlink-report</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/byte-size-converter</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/text-diff</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/ipv4-subnet-calculator</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/css-clamp-generator</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/url-parser</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/utm-builder</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/color-contrast-checker</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/browser-info</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/break-even-calculator</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/cagr-calculator</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/electricity-cost-calculator</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/freelance-rate-calculator</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/iso-week-number</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/weighted-average-calculator</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/audio-info-statistics</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/audio-waveform-viewer</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/audio-volume-adjuster</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/audio-merger</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/audio-reverser</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/audio-speed-changer</loc></url>
+  <url><loc>https://tools.iammo.dev/tools/audio-silence-remover</loc></url>
 </urlset>

@@ -7,10 +7,19 @@ import { Textarea } from '@/components/ui/textarea';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { secondToolById, type Pair, type SecondField, type SecondTool } from '@/lib/second-tool-catalog';
 import { downloadOutput, type OutputFile, type RunResult, zipOutputs } from '@/lib/second-tools/common';
+import WebcamRecorderTool from '@/components/webcam-recorder-tool';
+import ScreenRecorderTool from '@/components/screen-recorder-tool';
+import ImageCompareTool from '@/components/image-compare-tool';
+import ImagesToGifTool from '@/components/images-to-gif-tool';
+import PhotoEditorTool from '@/components/photo-editor-tool';
+import PdfSignTool from '@/components/pdf-sign-tool';
+import ImagePaletteTool from '@/components/image-palette-tool';
+import ImageRedactTool from '@/components/image-redact-tool';
 
 const localized = (value: Pair, language: 'ar' | 'en') => value[language];
 const localText = (language: 'ar' | 'en', en: string, ar: string) => language === 'ar' ? ar : en;
-const exactTwoOps = new Set(['videoMerge', 'csvMerge', 'imageCollage']);
+const exactTwoOps = new Set(['videoMerge', 'csvMerge', 'imageCollage', 'pdfInterleaveScans']);
+const multiFileOps = new Set(['pdfImagesToPdf']);
 
 function initialValues(tool: SecondTool) {
   return Object.fromEntries(tool.fields.map((field) => [field.key, field.defaultValue ?? ''])) as Record<string, string>;
@@ -21,6 +30,9 @@ function formatBytes(bytes: number) {
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
 function fileCountLabel(tool: SecondTool, language: 'ar' | 'en') {
+  if (tool.op === 'pdfInterleaveScans') return localText(language, 'Choose the front-side scan PDF and the back-side scan PDF below.', 'اختر أدناه ملف مسح الوجه الأمامي وملف مسح الوجه الخلفي.');
+  if (multiFileOps.has(tool.op)) return localText(language, 'Choose one or more PNG or JPEG images.', 'اختر صورة PNG أو JPEG واحدة أو أكثر.');
+  if (tool.op === 'imagePlaceholder') return localText(language, 'Set the image dimensions, colors and optional caption below.', 'حدّد أبعاد الصورة وألوانها والتعليق الاختياري أدناه.');
   if (!tool.files) return localText(language, 'Paste or enter the content below.', 'الصق المحتوى أو أدخله في الحقول أدناه.');
   if (tool.files === 1) return localText(language, 'Choose one file.', 'اختر ملفًا واحدًا.');
   if (exactTwoOps.has(tool.op)) return localText(language, 'Choose exactly two files.', 'اختر ملفين بالضبط.');
@@ -47,17 +59,31 @@ function ToolRunner({ tool }: { tool: SecondTool }) {
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [result, setResult] = useState<RunResult | null>(null);
+  const [pdfSides, setPdfSides] = useState<{ front: File | null; back: File | null }>({ front: null, back: null });
   const fileInput = useRef<HTMLInputElement>(null);
+  const frontPdfInput = useRef<HTMLInputElement>(null);
+  const backPdfInput = useRef<HTMLInputElement>(null);
   const selectedFilesText = useMemo(() => files.map((file) => `${file.name} · ${formatBytes(file.size)}`), [files]);
 
   const onSelectFiles = (event: ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(event.target.files ?? []);
-    const limited = exactTwoOps.has(tool.op) ? selected.slice(0, 2) : selected;
-    setFiles(limited);
+    setFiles(selected);
     setResult(null);
     setError('');
   };
-  const setField = (key: string, value: string) => setValues((current) => ({ ...current, [key]: value }));
+  const onSelectPdfSide = (side: 'front' | 'back', event: ChangeEvent<HTMLInputElement>) => {
+    const selected = event.target.files?.[0] ?? null;
+    const next = { ...pdfSides, [side]: selected };
+    setPdfSides(next);
+    setFiles([next.front, next.back].filter((file): file is File => file !== null));
+    setResult(null);
+    setError('');
+  };
+  const setField = (key: string, value: string) => {
+    setValues((current) => ({ ...current, [key]: value }));
+    setResult(null);
+    setError('');
+  };
 
   const run = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -92,10 +118,14 @@ function ToolRunner({ tool }: { tool: SecondTool }) {
         output = await (await import('@/lib/next-tools/image-upscale')).runImageUpscaler(files[0], onProgress);
       } else if (tool.op === 'speechToText') {
         output = await (await import('@/lib/next-tools/speech-to-text')).runSpeechToTextTool(files[0], onProgress);
-      } else if (tool.op === 'heicToJpg' || tool.op === 'videoToGif') {
+      } else if (tool.op === 'fileInspector') {
+        output = await (await import('@/lib/next-tools/file-inspector')).runFileInspectorTool(files);
+      } else if (tool.op === 'heicToJpg' || tool.op === 'heicToPdf' || tool.op === 'videoToGif') {
         output = await (await import('@/lib/next-tools/media-conversion')).runNextMediaConversionTool(tool, files, values, onProgress);
-      } else if (['mp3ToWav', 'audioCutter', 'audioCompressor', 'audioNoiseFilter'].includes(tool.op)) {
+      } else if (['mp3ToWav', 'audioCutter', 'audioFade', 'audioCompressor', 'audioNoiseFilter', 'audioPeakNormalize', 'audioToMono', 'audioSplitStereo', 'audioSilenceReport', 'audioInfoStatistics', 'audioWaveform', 'audioVolumeAdjust', 'audioMerge', 'audioReverse', 'audioSpeedChange', 'audioSilenceRemove'].includes(tool.op)) {
         output = await (await import('@/lib/next-tools/audio')).runNextAudioTool(tool, files, values, onProgress);
+      } else if (tool.group === 'useful-tools') {
+        output = (await import('@/lib/useful-tool-expansion')).runUsefulTool(tool, values);
       } else if (tool.op === 'm4aToMp3' || tool.op === 'videoToMp3') {
         output = await (await import('@/lib/next-tools/mp3-conversion')).runNextMp3Tool(tool, files, values, onProgress);
       } else if (tool.op === 'ocrLocal') {
@@ -126,7 +156,10 @@ function ToolRunner({ tool }: { tool: SecondTool }) {
 
   const reset = () => {
     setFiles([]); setValues(initialValues(tool)); setResult(null); setError(''); setProgress(0);
+    setPdfSides({ front: null, back: null });
     if (fileInput.current) fileInput.current.value = '';
+    if (frontPdfInput.current) frontPdfInput.current.value = '';
+    if (backPdfInput.current) backPdfInput.current.value = '';
   };
   const downloadZip = async () => {
     if (!result || result.files.length < 2) return;
@@ -139,19 +172,67 @@ function ToolRunner({ tool }: { tool: SecondTool }) {
       <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"><Sparkles size={20} /></span>
       <div><h2 id="tool-runner-title" className="text-lg font-bold text-slate-950">{localText(language, 'Use this tool', 'استخدم الأداة')}</h2><p className="mt-1 text-sm leading-6 text-slate-500">{fileCountLabel(tool, language)}</p></div>
     </div>
-    {(tool.op === 'speechToText' || tool.op === 'pdfProtect' || tool.op === 'pdfUnlock' || tool.op === 'videoConvert') && <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">
+    {(tool.op === 'speechToText' || tool.op === 'pdfProtect' || tool.op === 'pdfUnlock' || tool.op === 'videoConvert' || tool.op === 'videoPanZoom' || tool.op === 'pdfExtractAttachments' || tool.op === 'videoExtractFrames' || tool.op === 'imageBatchWatermark') && <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">
       {tool.op === 'speechToText' ? localText(language, 'First use downloads a public multilingual Whisper model into browser cache. Audio stays on your device; the generated transcript may need corrections.', 'ينزّل أول استخدام نموذج Whisper متعدد اللغات إلى ذاكرة المتصفح. يبقى الصوت على جهازك، وقد يحتاج التفريغ الآلي إلى تصحيح.')
         : tool.op === 'videoConvert' ? localText(language, 'MP4 export appears only when this browser supports the required MediaRecorder codec. WebM is the portable fallback; the source must also be playable in this browser.', 'يعمل إخراج MP4 فقط إذا دعم هذا المتصفح ترميز MediaRecorder المطلوب. WebM هو الخيار الأكثر توافقًا، ويجب أن يكون المصدر قابلًا للتشغيل في المتصفح.')
+        : tool.op === 'videoPanZoom' ? localText(language, 'Pan and zoom are interpolated from the first to last frame. Limits: 512 MiB, 180 seconds and 16 megapixels per source frame. Audio is retained when the browser supports capture; otherwise output may be silent. Rendering takes about as long as the clip.', 'يتحرك القص والتكبير تدريجيًا من أول إطار لآخره. الحدود: 512 ميبيبايت و180 ثانية و16 ميغابكسل لكل إطار مصدر. يُحفظ الصوت إذا دعم المتصفح التقاطه؛ وإلا فقد يكون الناتج صامتًا. تستغرق المعالجة مدة قريبة من مدة المقطع.')
+          : tool.op === 'pdfExtractAttachments' ? localText(language, 'Supports files in the PDF EmbeddedFiles name tree, not file-attachment annotations. Encrypted PDFs and unsupported filters are rejected. Parsing may use additional memory or CPU. Attachments are not scanned; do not open unexpected files.', 'تدعم الملفات الموجودة في شجرة EmbeddedFiles داخل PDF، لا مرفقات التعليقات. تُرفض ملفات PDF المشفّرة والمرشحات غير المدعومة. قد يستهلك التحليل ذاكرة أو معالجة إضافية. لا تُفحص المرفقات؛ لا تفتح ملفات غير متوقعة.')
+            : tool.op === 'videoExtractFrames' ? localText(language, 'Frames are timestamped PNGs. Limits: 512 MiB input, 30-minute video, 120 frames, 4096 px per side and 64 MiB combined output. Processing stays in this browser.', 'الإطارات ملفات PNG مؤرخة. الحدود: 512 ميبيبايت للإدخال، وفيديو مدته 30 دقيقة، و120 إطارًا، و4096 بكسل لكل جانب، و64 ميبيبايت لإجمالي الإخراج. المعالجة في هذا المتصفح.')
+              : tool.op === 'imageBatchWatermark' ? localText(language, 'Choose at least two images. PNG copies preserve decoded dimensions and transparency; animation and metadata are not preserved. Limits: 100 images, 64 MiB per input, 128 MiB total input/output, 10,000 px per side, 40 megapixels per image and 256 MiB estimated working memory. Processing is local.', 'اختر صورتين على الأقل. تحافظ نسخ PNG على الأبعاد المفكوكة والشفافية؛ ولا تُحفظ الحركة أو البيانات الوصفية. الحدود: 100 صورة، و64 ميبيبايت لكل إدخال، و128 ميبيبايت لإجمالي الإدخال والإخراج، و10,000 بكسل لكل جانب، و40 ميغابكسل للصورة، و256 ميبيبايت لذاكرة العمل المقدّرة. المعالجة محلية.')
           : localText(language, 'The PDF is rewritten locally. Existing digital signatures may become invalid after rewriting.', 'يُعاد إنشاء ملف PDF محليًا. وقد تصبح التوقيعات الرقمية الموجودة غير صالحة بعد إعادة الكتابة.')}
+    </p>}
+    {['audioInfoStatistics', 'audioWaveform', 'audioVolumeAdjust', 'audioMerge', 'audioReverse', 'audioSpeedChange', 'audioSilenceRemove'].includes(tool.op) && <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">
+      {tool.op === 'audioVolumeAdjust'
+        ? localText(language, 'Audio stays in this browser. Limits: 100 MiB per input and 60 minutes; increasing gain can clip peaks and distort the sound.', 'يبقى الصوت داخل هذا المتصفح. الحدود: 100 ميبيبايت و60 دقيقة؛ رفع الكسب قد يسبب قص القمم وتشويه الصوت.')
+        : tool.op === 'audioMerge' ? localText(language, 'Choose 2–8 files in the order to join. Inputs must share the same sample rate and channel count. Limits: 100 MiB total input, 60 minutes combined and 96 MiB decoded PCM.', 'اختر من ملفين إلى 8 ملفات بالترتيب المطلوب. يجب تطابق معدل العينات وعدد القنوات. الحدود: 100 ميبيبايت إجمالًا و60 دقيقة و96 ميبيبايت لذاكرة PCM المفكوكة.')
+          : tool.op === 'audioSpeedChange' ? localText(language, 'Speed changes from 0.5× to 2× by altering the WAV sample rate, so pitch changes too. Limits: 100 MiB input and 60 minutes.', 'تتغير السرعة من 0.5× إلى 2× بتعديل معدل عينات WAV، ولذلك تتغير طبقة الصوت أيضًا. الحدود: 100 ميبيبايت و60 دقيقة.')
+            : tool.op === 'audioSilenceRemove' ? localText(language, 'Detection uses 100 ms RMS windows; cut points are approximate and low-level wanted speech may be removed. Review the result. Limits: 100 MiB and 60 minutes.', 'يعتمد الاكتشاف على نوافذ RMS مدتها 100 مللي ثانية؛ نقاط القص تقريبية وقد يُحذف كلام هادئ مرغوب. راجع النتيجة. الحدود: 100 ميبيبايت و60 دقيقة.')
+              : localText(language, 'Audio is processed locally in this browser; limits are 100 MiB input and 60 minutes. Level statistics are sampled, and waveform output is an amplitude envelope rather than a spectrogram.', 'تتم معالجة الصوت محليًا في هذا المتصفح؛ الحدود 100 ميبيبايت و60 دقيقة. تُؤخذ مستويات الصوت بالعينات، والموجة غلاف للسعة وليست مخططًا طيفيًا.')}
     </p>}
     {tool.op === 'imageBatchResize' && <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">
       {localText(language, 'JPG uses a white background because it cannot store transparency. PNG and WebP retain canvas transparency when supported. Quality affects JPG/WebP; PNG ignores it. Maximum dimensions are 1–10,000 px per side. Canvas export may not preserve animation, metadata, or source-specific features, and the selected browser must support the requested encoder.', 'يستخدم JPG خلفية بيضاء لأنه لا يدعم الشفافية. يحافظ PNG وWebP على شفافية Canvas عند دعمهما. تؤثر الجودة في JPG وWebP ولا تُستخدم مع PNG. الأبعاد القصوى من 1 إلى 10,000 بكسل لكل جانب. قد لا يحافظ تصدير Canvas على الحركة أو البيانات الوصفية أو الميزات الخاصة بالمصدر، ويجب أن يدعم المتصفح الترميز المطلوب.')}
     </p>}
-    <form onSubmit={run} className="space-y-6">
-      {!!tool.files && <div className="space-y-2">
+    {tool.op === 'imageWebpOptimizer' && <p className="mb-5 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-950">
+      {localText(language, 'WebP is not guaranteed to be smaller: for some images the output can be larger than the original. This tool requires browser support for image decoding, Canvas, and WebP export.', 'لا يضمن WebP أن يكون أصغر: قد يكون الناتج أكبر من الملف الأصلي لبعض الصور. تتطلب هذه الأداة دعم المتصفح لفك الصور وCanvas وتصدير WebP.')}
+    </p>}
+    {tool.op === 'imageCircleCrop' && <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">
+      {localText(language, 'The crop is centered and uses the shorter decoded side as the circle diameter. PNG output keeps the source alpha and transparent pixels outside the circle. Limits: 64 MiB input, 20,000 px per decoded side, and 100 megapixels after decoding. Animation and metadata are not preserved.', 'القص متمركز ويستخدم أقصر ضلع مفكوك كقطر للدائرة. يحافظ PNG على شفافية المصدر والبكسلات الشفافة خارج الدائرة. الحدود: 64 ميبيبايت للإدخال، و20,000 بكسل لكل ضلع مفكوك، و100 ميغابكسل بعد فك الترميز. لا تُحفظ الحركة أو البيانات الوصفية.')}
+    </p>}
+    {(tool.op === 'imageBatchRotate' || tool.op === 'imageBatchFlip' || tool.op === 'imageBatchCrop') && <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">
+      {localText(language, 'Choose at least two images. PNG preserves transparency; images are processed one at a time locally. Animation and metadata are not preserved. Limits: 100 images; 64 MiB per input and 128 MiB total; 10,000 px per side and 40 megapixels per image after decoding, subject to a stricter 256 MiB estimated working-memory ceiling; 128 MiB per PNG and combined output.', 'اختر صورتين على الأقل. يحافظ PNG على الشفافية؛ وتُعالج الصور واحدة تلو الأخرى محليًا. لا تُحفظ الحركة أو البيانات الوصفية. الحدود: 100 صورة؛ و64 ميبيبايت لكل إدخال و128 ميبيبايت إجمالًا؛ و10,000 بكسل لكل جانب و40 ميغابكسل للصورة بعد فك الترميز، مع حد ذاكرة عمل مقدّرة قد يكون أشد تقييدًا قدره 256 ميبيبايت؛ و128 ميبيبايت لكل PNG ولإجمالي الإخراج.')}
+    </p>}
+    {['imageBatchRotateFree', 'imageBatchFilter', 'imageBatchPadding', 'imageBatchRounded', 'imageBatchFillBackground'].includes(tool.op) && <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">
+      {tool.op === 'imageBatchFillBackground'
+        ? localText(language, 'Choose 2–100 images. The selected color is placed behind each image, so the PNG copies have an opaque background. Processing is local and sequential; animation and metadata are not preserved. Limits: 64 MiB per input, 128 MiB total input and 128 MiB total PNG output, 10,000 px per source side and 40 megapixels per decoded source/output; estimated browser memory may be more restrictive.', 'اختر من صورتين إلى 100 صورة. يوضع اللون المحدد خلف كل صورة، لذلك تكون نسخ PNG ذات خلفية معتمة. تتم المعالجة محليًا وبالتتابع؛ ولا تُحفظ الحركة أو البيانات الوصفية. الحدود: 64 ميبيبايت لكل إدخال، و128 ميبيبايت إجمالًا للإدخال و128 ميبيبايت لإخراج PNG، و10,000 بكسل لكل ضلع مصدر و40 ميغابكسل لكل صورة مفكوكة أو ناتجة؛ وقد تكون ذاكرة المتصفح أكثر تقييدًا.')
+        : localText(language, 'Choose 2–100 images. PNG copies are processed one at a time locally; animation and metadata are not preserved. Transparency is retained where the selected edit allows it. Limits: 64 MiB per input, 128 MiB total input and 128 MiB total PNG output, 10,000 px per source side and 40 megapixels per decoded source/output; estimated browser memory may be more restrictive.', 'اختر من صورتين إلى 100 صورة. تُعالج نسخ PNG واحدة تلو الأخرى محليًا؛ ولا تُحفظ الحركة أو البيانات الوصفية. تُحفظ الشفافية حيثما يسمح التعديل المحدد. الحدود: 64 ميبيبايت لكل إدخال، و128 ميبيبايت إجمالًا للإدخال و128 ميبيبايت لإخراج PNG، و10,000 بكسل لكل ضلع مصدر و40 ميغابكسل لكل صورة مفكوكة أو ناتجة؛ وقد تكون ذاكرة المتصفح أكثر تقييدًا.')}
+    </p>}
+    {['imageBatchBrightness', 'imageBatchContrast', 'imageBatchSaturation', 'imageBatchHue', 'imageBatchBlur', 'imageBatchPixelate', 'imageBatchTrimTransparent', 'imageBatchRemoveMetadata', 'imageBatchAlphaMask'].includes(tool.op) && <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">
+      {localText(language, 'Choose 2–100 images. These tools process images one at a time locally and produce PNG files; animation is reduced to one decoded frame and original metadata is not retained. Transparency is kept except for alpha-mask output. Most operations allow 40 megapixels per image; transparent-border trimming and alpha masks are limited to 10 megapixels. Limits: 64 MiB per input, 128 MiB total input and PNG output, 10,000 px per side; browser memory may be more restrictive.', 'اختر من صورتين إلى 100 صورة. تُعالج هذه الأدوات الصور واحدة تلو الأخرى محليًا وتنتج ملفات PNG؛ وتُختزل الحركة إلى إطار واحد يفكّه المتصفح ولا تُحفظ البيانات الوصفية الأصلية. تُحفظ الشفافية باستثناء أقنعة ألفا. الحد الأقصى لمعظم العمليات 40 ميغابكسل للصورة؛ أما قص الحواف الشفافة وأقنعة ألفا فحدهما 10 ميغابكسل. الحدود: 64 ميبيبايت لكل إدخال، و128 ميبيبايت إجمالًا للإدخال وإخراج PNG، و10,000 بكسل لكل ضلع؛ وقد تكون ذاكرة المتصفح أكثر تقييدًا.')}
+    </p>}
+    {tool.op === 'pdfPageReport' && <p className="mb-5 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-950">
+      {localText(language, 'MediaBox and CropBox can differ; the report shows both boxes and only labels a standard paper size when the measured box matches within the stated tolerance.', 'قد يختلف MediaBox عن CropBox؛ يعرض التقرير المربعين ولا يذكر اسم ورق قياسيًا إلا عند مطابقة أبعاد المربع ضمن السماحية المحددة.')}
+    </p>}
+    {tool.op === 'pdfNUp' && <p className="mb-5 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-950">
+      {localText(language, 'Encrypted PDFs are rejected. Pages are embedded as visual content, so hyperlinks, annotations, interactive forms, and digital signatures are not preserved. Limits: 64 MiB input, 10,000 pages, and a gap of 0–72 PDF points.', 'تُرفض ملفات PDF المشفرة. تُضمّن الصفحات كمحتوى مرئي، لذلك لا تُحفظ الروابط أو التعليقات أو النماذج التفاعلية أو التوقيعات الرقمية. الحدود: 64 ميبيبايت للإدخال، و10000 صفحة، وفاصل من 0 إلى 72 نقطة PDF.')}
+    </p>}
+    <form onSubmit={run}>
+      <fieldset disabled={busy} className="space-y-6">
+      {!!tool.files && tool.op === 'pdfInterleaveScans' ? <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor={`front-file-${tool.id}`}>{localText(language, 'Front-side scan PDF', 'ملف مسح الوجه الأمامي')}</Label>
+          <input ref={frontPdfInput} id={`front-file-${tool.id}`} type="file" accept={tool.accept || undefined} onChange={(event) => onSelectPdfSide('front', event)} className="block w-full cursor-pointer text-sm text-slate-600 file:me-3 file:rounded-xl file:border-0 file:bg-blue-700 file:px-4 file:py-2.5 file:font-semibold file:text-white hover:file:bg-blue-800" />
+          <p className="truncate text-xs text-slate-500">{pdfSides.front ? `${pdfSides.front.name} · ${formatBytes(pdfSides.front.size)}` : localText(language, 'The PDF containing the front sides.', 'ملف PDF الذي يحتوي على أوجه الصفحات الأمامية.')}</p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor={`back-file-${tool.id}`}>{localText(language, 'Back-side scan PDF', 'ملف مسح الوجه الخلفي')}</Label>
+          <input ref={backPdfInput} id={`back-file-${tool.id}`} type="file" accept={tool.accept || undefined} onChange={(event) => onSelectPdfSide('back', event)} className="block w-full cursor-pointer text-sm text-slate-600 file:me-3 file:rounded-xl file:border-0 file:bg-blue-700 file:px-4 file:py-2.5 file:font-semibold file:text-white hover:file:bg-blue-800" />
+          <p className="truncate text-xs text-slate-500">{pdfSides.back ? `${pdfSides.back.name} · ${formatBytes(pdfSides.back.size)}` : localText(language, 'The PDF containing the back sides.', 'ملف PDF الذي يحتوي على أوجه الصفحات الخلفية.')}</p>
+        </div>
+        <p className="text-xs text-slate-500 sm:col-span-2">{localText(language, 'Files stay on your device and are processed in this browser.', 'تبقى الملفات على جهازك وتُعالج داخل هذا المتصفح.')}</p>
+      </div> : !!tool.files && <div className="space-y-2">
         <Label htmlFor={`file-${tool.id}`}>{localText(language, 'Select file(s)', 'اختر الملف أو الملفات')}</Label>
         <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 sm:p-5">
-          <input ref={fileInput} id={`file-${tool.id}`} type="file" accept={tool.accept || undefined} multiple={tool.files > 1} onChange={onSelectFiles} className="block w-full cursor-pointer text-sm text-slate-600 file:me-3 file:rounded-xl file:border-0 file:bg-blue-700 file:px-4 file:py-2.5 file:font-semibold file:text-white hover:file:bg-blue-800" />
+          <input ref={fileInput} id={`file-${tool.id}`} type="file" accept={tool.accept || undefined} multiple={tool.files > 1 || multiFileOps.has(tool.op)} onChange={onSelectFiles} className="block w-full cursor-pointer text-sm text-slate-600 file:me-3 file:rounded-xl file:border-0 file:bg-blue-700 file:px-4 file:py-2.5 file:font-semibold file:text-white hover:file:bg-blue-800" />
           <p className="mt-2 text-xs text-slate-500">{localText(language, 'Files stay on your device and are processed in this browser.', 'تبقى الملفات على جهازك وتُعالج داخل هذا المتصفح.')}</p>
           {selectedFilesText.length > 0 && <ul className="mt-3 space-y-1 text-xs text-slate-600">{selectedFilesText.map((item, index) => <li key={`${item}-${index}`} className="truncate">{item}</li>)}</ul>}
         </div>
@@ -167,6 +248,7 @@ function ToolRunner({ tool }: { tool: SecondTool }) {
         </Button>
         <Button type="button" variant="outline" disabled={busy} onClick={reset} className="min-h-11 rounded-xl"><RotateCcw size={16} className="me-2" />{localText(language, 'Reset', 'إعادة ضبط')}</Button>
       </div>
+      </fieldset>
     </form>
     {busy && <div className="mt-5 space-y-2" role="status" aria-live="polite">
       <div className="flex justify-between text-xs font-medium text-slate-600"><span>{localText(language, 'Working locally in your browser', 'تتم المعالجة محليًا في المتصفح')}</span><span>{progress}%</span></div>
@@ -415,5 +497,13 @@ export default function SecondToolContent({ toolId }: SecondToolContentProps) {
     return <section className="rounded-3xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900" role="alert">{language === 'ar' ? 'الأداة غير موجودة.' : 'Tool not found.'}</section>;
   }
   if (tool.op === 'voiceRecorder') return <VoiceRecorderTool />;
+  if (tool.op === 'pdfSign') return <PdfSignTool />;
+  if (tool.op === 'imagePalette') return <ImagePaletteTool />;
+  if (tool.op === 'imageRedact') return <ImageRedactTool />;
+  if (tool.op === 'webcamRecorder') return <WebcamRecorderTool />;
+  if (tool.op === 'screenRecorder') return <ScreenRecorderTool />;
+  if (tool.op === 'photoEditor') return <PhotoEditorTool />;
+  if (tool.op === 'imageCompare') return <ImageCompareTool />;
+  if (tool.op === 'imagesToGif') return <ImagesToGifTool />;
   return <ToolRunner key={tool.id} tool={tool} />;
 }

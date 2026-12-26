@@ -2,6 +2,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { z } from 'zod';
 import { additionalToolSpecs } from '../client/src/lib/additional-tool-specs';
+import { buildCsvChartData, type CsvChartData } from '../client/src/lib/csv-chart';
+import type { CsvDelimiter } from '../client/src/lib/csv-delimiter-converter';
 import { MAX_PDF_BYTES, PdfToolInputError, runPdfTool } from './pdf-tools';
 import { runSiteGenerator, type SiteGeneratorValue } from './site-generators';
 
@@ -30,7 +32,7 @@ const clientToolCapabilities = Object.entries(additionalToolSpecs).map(([toolId,
   id: toolId,
   method: 'POST',
   path: `/api/v1/tools/${toolId}`,
-  description: `Run the existing deterministic BMO Tools operation ${toolId}; this does not call an AI model.`,
+  description: toolId === 'csv-chart' ? 'Parse and validate CSV and return structured chart points and exclusion counts; no chart image is generated. API fields are limited to 50,000 characters.' : `Run the existing deterministic BMO Tools operation ${toolId}; this does not call an AI model.`,
   input: { values: 'object keyed by the fields below; values may be strings, numbers, booleans, arrays, or objects' },
   fields: spec.fields.map((field) => ({
     key: field.key,
@@ -41,7 +43,7 @@ const clientToolCapabilities = Object.entries(additionalToolSpecs).map(([toolId,
     ...(field.max === undefined ? {} : { max: field.max }),
     ...(field.options === undefined ? {} : { options: field.options }),
   })),
-  output: { rows: 'array of { label: { en, ar }, value, block? }', tool_note: 'optional bilingual tool-specific note' },
+  output: { rows: 'array of { label: { en, ar }, value, block? }', tool_note: 'optional bilingual tool-specific note', ...(toolId === 'csv-chart' ? { chart: 'kind, headers, points, exclusion counts and limits; histogram points contain bins' } : {}) },
   execution: 'deterministic',
   model_required: false,
 }));
@@ -258,8 +260,10 @@ async function runClientTool(toolId: string, input: unknown): Promise<Record<str
   }
 
   let result;
+  let chart: CsvChartData | undefined;
   try {
     result = await spec.run(values, 'en');
+    if (toolId === 'csv-chart') chart = buildCsvChartData({ text: values.text ?? '', delimiter: values.delimiter as CsvDelimiter, chartType: values.chartType ?? '', xColumn: values.xColumn, yColumn: values.yColumn });
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
     if (/ERR_MODULE_NOT_FOUND|Cannot find package|node_modules|\n\s*at\s/i.test(message)) throw error;
@@ -271,6 +275,7 @@ async function runClientTool(toolId: string, input: unknown): Promise<Record<str
   return {
     rows: result.rows,
     ...(resultNote ? { tool_note: resultNote } : {}),
+    ...(chart ? { chart } : {}),
     execution: 'server',
     privacy_note: {
       en: 'Request values are sent to the API server for processing. The handler does not persist request bodies; avoid sending secrets.',

@@ -2,7 +2,9 @@
 // intentionally kept local here so no additional dependency is needed.
 // @ts-expect-error gifenc has no bundled declaration file.
 import { GIFEncoder, applyPalette, quantize } from 'gifenc';
+import { PDFDocument } from 'pdf-lib';
 import { clamp, fileStem, finite, makeOutput, requireFile, type RunResult } from '../second-tools/common';
+import { calculateHeicPdfPageSize, HEIC_PDF_LIMITS } from '../heic-pdf';
 
 const JPEG_MIME = 'image/jpeg';
 const GIF_MIME = 'image/gif';
@@ -67,6 +69,45 @@ async function convertHeic(file: File, values: Record<string, string>, progress?
     files: [output],
     summary: 'HEIC/HEIF image converted to JPEG while preserving its original aspect ratio.',
     detail: `JPEG quality: ${quality}. The browser decoder determines the decoded dimensions; no crop or resize was applied.`,
+  };
+}
+
+async function convertHeicToPdf(file: File, values: Record<string, string>, progress?: Progress): Promise<RunResult> {
+  if (file.size < 1 || file.size > HEIC_PDF_LIMITS.maxInputBytes) throw new Error('Choose a non-empty HEIC/HEIF file up to 100 MiB.');
+  if (!/\.(heic|heif)$/i.test(file.name) && file.type && !['image/heic', 'image/heif'].includes(file.type.toLowerCase())) {
+    throw new Error('Choose a HEIC or HEIF image.');
+  }
+  const dpi = readNumber(values, ['dpi'], 300, 'Resolution');
+  if (typeof createImageBitmap !== 'function') throw browserError('HEIC-to-PDF conversion requires browser image decoding.', 'يتطلب تحويل HEIC إلى PDF متصفحًا يدعم فك ترميز الصور.');
+  report(progress, 5);
+  const convert = await loadHeicConverter();
+  let converted: Blob | Blob[];
+  try {
+    converted = await convert({ blob: file, toType: JPEG_MIME, quality: 0.92 });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'the decoder rejected this image';
+    throw new Error(`Could not decode HEIC/HEIF: ${detail}`);
+  }
+  const jpeg = Array.isArray(converted) ? converted[0] : converted;
+  if (!(jpeg instanceof Blob) || jpeg.size === 0 || jpeg.type !== JPEG_MIME) throw new Error('The HEIC/HEIF decoder produced no JPEG data.');
+  report(progress, 55);
+  const bitmap = await createImageBitmap(jpeg);
+  const decodedWidth = bitmap.width;
+  const decodedHeight = bitmap.height;
+  let pageSize: { widthPoints: number; heightPoints: number };
+  try { pageSize = calculateHeicPdfPageSize(decodedWidth, decodedHeight, dpi); }
+  finally { bitmap.close(); }
+  const pdf = await PDFDocument.create();
+  const image = await pdf.embedJpg(new Uint8Array(await jpeg.arrayBuffer()));
+  const page = pdf.addPage([pageSize.widthPoints, pageSize.heightPoints]);
+  page.drawImage(image, { x: 0, y: 0, width: pageSize.widthPoints, height: pageSize.heightPoints });
+  const bytes = await pdf.save({ useObjectStreams: true });
+  if (bytes.byteLength < 1 || bytes.byteLength > HEIC_PDF_LIMITS.maxOutputBytes) throw new Error('The generated PDF must be between 1 byte and 64 MiB.');
+  report(progress, 100);
+  return {
+    files: [makeOutput(`${fileStem(file)}.pdf`, bytes, 'application/pdf')],
+    summary: 'HEIC/HEIF image saved as a single-page PDF.',
+    detail: `${decodedWidth}×${decodedHeight} px at ${dpi} DPI. The PDF page uses the decoded image's aspect ratio. The page contains the image, not OCR/searchable text; metadata and animation are not preserved. Input limit: 100 MiB; decoded image limit: 40 MP; PDF output limit: 64 MiB. Processing is local in the browser.`,
   };
 }
 
@@ -180,6 +221,7 @@ export async function runNextMediaConversionTool(
   progress?: Progress,
 ): Promise<RunResult> {
   const operation = tool.op || tool.id;
+  if (operation === 'heicToPdf') return convertHeicToPdf(requireFile(files), values, progress);
   if (['heicToJpg', 'heifToJpg', 'heicToJpeg', 'heifToJpeg'].includes(operation)) return convertHeic(requireFile(files), values, progress);
   if (['videoToGif', 'shortVideoToGif', 'videoToAnimatedGif'].includes(operation)) return convertVideo(requireFile(files), values, progress);
   throw new Error(`Unsupported media conversion operation: ${operation}`);

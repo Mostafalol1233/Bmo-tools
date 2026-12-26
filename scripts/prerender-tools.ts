@@ -91,7 +91,7 @@ for (const tool of tools) {
   fs.writeFileSync(path.join(pageDir, 'index.html'), html);
 }
 
-if (seen.size !== 233) throw new Error(`Expected 233 tool routes, found ${seen.size}`);
+if (seen.size !== 450) throw new Error(`Expected 450 tool routes, found ${seen.size}`);
 
 const sitemapUrls = [
   `${siteUrl}/`,

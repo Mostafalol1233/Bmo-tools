@@ -11,7 +11,16 @@
     "test:image-batch": "tsx tests/image-batch-regression.ts",
     "test:zip": "tsx tests/zip-tools-regression.ts",
     "test:pdf-pages": "tsx tests/pdf-page-tools.test.ts",
+    "test:xlsx-workbook": "tsx tests/xlsx-workbook-tools.test.ts",
+    "test:office-archive-tools": "tsx tests/office-archive-tools.test.ts",
+    "test:image-pixel-tools": "tsx tests/image-pixel-tools.test.ts",
+    "test:audio-channel-tools": "tsx tests/audio-channel-tools.test.ts",
+    "test:useful-tool-expansion": "tsx tests/useful-tool-expansion.test.ts",
+    "test:docx-table-tools": "tsx tests/docx-table-tools.test.ts",
+    "test:media-editing-options": "tsx tests/media-editing-options.test.ts",
     "test:seo": "node tests/prerender-regression.mjs",
+    "test:document-tools-browser": "node tests/document-tools-browser.test.mjs",
+    "test:video-logo-browser": "node tests/video-logo-browser.test.mjs",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {

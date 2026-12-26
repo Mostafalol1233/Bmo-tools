@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { PDFDocument, degrees } from 'pdf-lib';
+import { runPdfTool } from '../client/src/lib/second-tools/pdf.ts';
+
+const source = await PDFDocument.create();
+source.addPage([300, 400]);
+const second = source.addPage([400, 300]);
+second.setRotation(degrees(90));
+source.addPage([200, 500]);
+const file = new File([await source.save()], 'example.pdf', { type: 'application/pdf' });
+const tool = { op: 'pdfRotate' } as any;
+const result = await runPdfTool(tool, [file], { pages: '1,3', rotation: '270' });
+assert.ok(result);
+assert.equal(result.files[0].name, 'example-rotated.pdf');
+assert.equal(result.files[0].blob.type, 'application/pdf');
+const output = await PDFDocument.load(await result.files[0].blob.arrayBuffer());
+assert.deepEqual(output.getPages().map((page) => page.getRotation().angle), [270, 90, 270]);
+assert.match(result.detail ?? '', /digital signatures/);
+await assert.rejects(() => runPdfTool(tool, [file], { pages: '2,2', rotation: '90' }), /more than once/);
+await assert.rejects(() => runPdfTool(tool, [file], { pages: 'all', rotation: '45' }), /90, 180, or 270/);
+await assert.rejects(() => runPdfTool(tool, [file, file], { pages: 'all', rotation: '90' }), /one non-empty PDF/);
+console.log('pdf-rotate integration: page selection, rotation, output and validation passed');

@@ -1,9 +1,14 @@
 import type { SecondTool } from '@/lib/second-tool-catalog';
 import { clamp, fileStem, makeOutput, requireFile, type OutputFile } from './common';
+import { extractVideoFrames } from '@/lib/video-frames';
+import { runSubtitleTool } from '@/lib/subtitles';
+import { detectSceneCuts, frameDifference, sceneCutsCsv, validateSceneCutRequest, validateSceneCutSampleCount, VIDEO_SCENE_CUT_LIMITS } from '@/lib/video-scene-cuts';
+import { validateCustomVideoSize, validateVideoFlip, validateVideoRotation, videoVolumeGain } from '@/lib/video-editing-options';
+import { calculatePanZoomCrop, interpolatePanZoom, validatePanZoomState } from '@/lib/video-pan-zoom';
 
 const MAX_RENDER_SECONDS = 180;
 type LoadedVideo = { element: HTMLVideoElement; cleanup: () => void };
-type RenderOptions = { start?: number; end?: number; speed?: number; mute?: boolean; audioOnly?: boolean; bitrate?: number; op: string; values: Record<string, string> };
+type RenderOptions = { start?: number; end?: number; speed?: number; mute?: boolean; audioOnly?: boolean; allowSilent?: boolean; watermarkImage?: ImageBitmap; bitrate?: number; volumeGain?: number; op: string; values: Record<string, string> };
 
 function loadVideo(file: File): Promise<LoadedVideo> {
   return new Promise((resolve, reject) => {
@@ -44,6 +49,8 @@ async function seekTo(video: HTMLVideoElement, time: number) {
 function dimensions(video: HTMLVideoElement, op: string, values: Record<string, string>): [number, number] {
   const w = video.videoWidth; const h = video.videoHeight;
   if (op === 'videoRotate') return [h, w];
+  if (op === 'videoResizeCustom') { const output = validateCustomVideoSize(values.width || 640, values.height || 360, values.fit || 'contain'); return [output.width, output.height]; }
+  if (op === 'videoTransform') { const output = validateVideoRotation(w, h, values.degrees || 90); return [output.width, output.height]; }
   if (op === 'video720' || op === 'videoConvert') { const scale = Math.min(1, 1280 / w, 720 / h); return [Math.round(w * scale), Math.round(h * scale)]; }
   if (op === 'video480' || op === 'videoCompress') { const scale = Math.min(1, 854 / w, 480 / h); return [Math.round(w * scale), Math.round(h * scale)]; }
   if (op === 'videoPortrait') return [720, 1280];
@@ -51,6 +58,21 @@ function dimensions(video: HTMLVideoElement, op: string, values: Record<string, 
   if (op === 'videoCrop') return [Math.round(w * Number(values.width || 80) / 100), Math.round(h * Number(values.height || 80) / 100)];
   const scale = Math.min(1, 1920 / w, 1080 / h);
   return [Math.round(w * scale), Math.round(h * scale)];
+}
+export const VIDEO_IMAGE_WATERMARK_LIMITS = { maxVideoBytes: 512 * 1024 * 1024, maxImageBytes: 25 * 1024 * 1024, maxImageSide: 20_000, maxImagePixels: 20_000_000, maxDurationSeconds: MAX_RENDER_SECONDS } as const;
+export type VideoImageWatermarkPosition = 'center' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+export function planVideoImageWatermark(frameWidth: number, frameHeight: number, imageWidth: number, imageHeight: number, widthPct: number, position: VideoImageWatermarkPosition) {
+  if (![frameWidth, frameHeight, imageWidth, imageHeight].every((value) => Number.isFinite(value) && value > 0)) throw new Error('Video frame and watermark image dimensions must be positive.');
+  if (imageWidth > VIDEO_IMAGE_WATERMARK_LIMITS.maxImageSide || imageHeight > VIDEO_IMAGE_WATERMARK_LIMITS.maxImageSide) throw new Error(`Watermark image sides are limited to ${VIDEO_IMAGE_WATERMARK_LIMITS.maxImageSide.toLocaleString()} pixels.`);
+  if (imageWidth * imageHeight > VIDEO_IMAGE_WATERMARK_LIMITS.maxImagePixels) throw new Error(`Watermark images are limited to ${VIDEO_IMAGE_WATERMARK_LIMITS.maxImagePixels.toLocaleString()} pixels.`);
+  if (!Number.isFinite(widthPct) || widthPct < 5 || widthPct > 80) throw new Error('Watermark width must be between 5% and 80% of the video frame.');
+  if (!['center', 'top-left', 'top-right', 'bottom-left', 'bottom-right'].includes(position)) throw new Error('Choose a valid watermark position.');
+  const scale = Math.min((frameWidth * widthPct / 100) / imageWidth, (frameHeight * 0.5) / imageHeight);
+  const width = imageWidth * scale; const height = imageHeight * scale;
+  const marginX = Math.min(24, Math.max(0, (frameWidth - width) / 2)); const marginY = Math.min(24, Math.max(0, (frameHeight - height) / 2));
+  const x = position.endsWith('left') ? marginX : position.endsWith('right') ? frameWidth - width - marginX : (frameWidth - width) / 2;
+  const y = position.startsWith('top') ? marginY : position.startsWith('bottom') ? frameHeight - height - marginY : (frameHeight - height) / 2;
+  return { x, y, width, height };
 }
 function mimeType(audioOnly = false, format = 'webm') {
   if (typeof MediaRecorder === 'undefined') throw new Error('MediaRecorder is not available in this browser.');
@@ -61,7 +83,7 @@ function mimeType(audioOnly = false, format = 'webm') {
   if (!selected) throw new Error(format === 'mp4' ? 'MP4 export is not supported by this browser. Choose WebM or try a browser with MP4 MediaRecorder support.' : 'This browser does not support WebM recording with MediaRecorder.');
   return selected;
 }
-function drawVideoFrame(ctx: CanvasRenderingContext2D, video: HTMLVideoElement, width: number, height: number, op: string, values: Record<string, string>) {
+function drawVideoFrame(ctx: CanvasRenderingContext2D, video: HTMLVideoElement, width: number, height: number, op: string, values: Record<string, string>, watermarkImage?: ImageBitmap, progress = 0) {
   ctx.clearRect(0, 0, width, height);
   const sourceX = op === 'videoCrop' ? video.videoWidth * Number(values.x || 0) / 100 : 0;
   const sourceY = op === 'videoCrop' ? video.videoHeight * Number(values.y || 0) / 100 : 0;
@@ -73,6 +95,22 @@ function drawVideoFrame(ctx: CanvasRenderingContext2D, video: HTMLVideoElement, 
     ctx.translate(width / 2, height / 2); ctx.rotate(Math.PI / 2); ctx.drawImage(video, -video.videoWidth / 2, -video.videoHeight / 2);
   } else if (op === 'videoFlip') {
     ctx.translate(width, 0); ctx.scale(-1, 1); ctx.drawImage(video, 0, 0, width, height);
+  } else if (op === 'videoResizeCustom') {
+    const output = validateCustomVideoSize(values.width || 640, values.height || 360, values.fit || 'contain');
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, width, height);
+    if (output.fit === 'stretch') ctx.drawImage(video, 0, 0, width, height);
+    else {
+      const scale = Math.min(width / video.videoWidth, height / video.videoHeight);
+      const w = video.videoWidth * scale; const h = video.videoHeight * scale;
+      ctx.drawImage(video, (width - w) / 2, (height - h) / 2, w, h);
+    }
+  } else if (op === 'videoTransform') {
+    const rotation = validateVideoRotation(video.videoWidth, video.videoHeight, values.degrees || 90);
+    const flip = validateVideoFlip(values.flip || 'none');
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, width, height);
+    ctx.translate(width / 2, height / 2); ctx.rotate(rotation.radians);
+    ctx.scale(flip === 'horizontal' || flip === 'both' ? -1 : 1, flip === 'vertical' || flip === 'both' ? -1 : 1);
+    ctx.drawImage(video, -video.videoWidth / 2, -video.videoHeight / 2);
   } else if (op === 'videoPortrait' || op === 'videoSquare') {
     const scale = Math.max(width / video.videoWidth, height / video.videoHeight);
     const sw = width / scale; const sh = height / scale;
@@ -80,6 +118,12 @@ function drawVideoFrame(ctx: CanvasRenderingContext2D, video: HTMLVideoElement, 
   } else if (op === 'videoCrop') {
     const validW = clamp(sourceW, 1, video.videoWidth - sourceX); const validH = clamp(sourceH, 1, video.videoHeight - sourceY);
     ctx.drawImage(video, sourceX, sourceY, validW, validH, 0, 0, width, height);
+  } else if (op === 'videoPanZoom') {
+    const value = (key: string, fallback: number) => values[key] === undefined || values[key] === '' ? fallback : Number(values[key]);
+    const start = { zoomPct: value('startZoom', 100), xPct: value('startX', 50), yPct: value('startY', 50) };
+    const end = { zoomPct: value('endZoom', 150), xPct: value('endX', 50), yPct: value('endY', 50) };
+    const crop = calculatePanZoomCrop(video.videoWidth, video.videoHeight, interpolatePanZoom(start, end, progress));
+    ctx.drawImage(video, crop.x, crop.y, crop.width, crop.height, 0, 0, width, height);
   } else {
     const scale = Math.min(width / video.videoWidth, height / video.videoHeight);
     const w = video.videoWidth * scale; const h = video.videoHeight * scale;
@@ -96,16 +140,24 @@ function drawVideoFrame(ctx: CanvasRenderingContext2D, video: HTMLVideoElement, 
       const y = position.startsWith('top') ? margin : height - margin;
       ctx.lineWidth = Math.max(2, size / 10); ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.fillStyle = '#fff'; ctx.strokeText(text, x, y, width - margin * 2); ctx.fillText(text, x, y, width - margin * 2);
     }
+  } else if (op === 'videoImageWatermark' && watermarkImage) {
+    const position = (values.position || 'bottom-right') as VideoImageWatermarkPosition;
+    const placement = planVideoImageWatermark(width, height, watermarkImage.width, watermarkImage.height, Number(values.widthPct || 20), position);
+    const opacity = Number(values.opacity ?? 70);
+    if (!Number.isFinite(opacity) || opacity < 0 || opacity > 100) throw new Error('Watermark opacity must be between 0% and 100%.');
+    ctx.save(); ctx.globalAlpha = opacity / 100; ctx.drawImage(watermarkImage, placement.x, placement.y, placement.width, placement.height); ctx.restore();
   }
 }
 
-async function audioTrackFor(video: HTMLVideoElement): Promise<{ track?: MediaStreamTrack; close: () => Promise<void> }> {
+async function audioTrackFor(video: HTMLVideoElement, gainValue = 1): Promise<{ track?: MediaStreamTrack; close: () => Promise<void> }> {
   if (!('AudioContext' in window)) return { close: async () => undefined };
   const context = new AudioContext();
   try {
     const source = context.createMediaElementSource(video);
+    const gain = context.createGain();
     const destination = context.createMediaStreamDestination();
-    source.connect(destination);
+    gain.gain.value = gainValue;
+    source.connect(gain); gain.connect(destination);
     await context.resume();
     return { track: destination.stream.getAudioTracks()[0], close: async () => { await context.close().catch(() => undefined); } };
   } catch {
@@ -128,18 +180,26 @@ async function recordSegment(file: File, options: RenderOptions, progress?: (val
       const x = Number(options.values.x || 0); const y = Number(options.values.y || 0); const w = Number(options.values.width || 80); const h = Number(options.values.height || 80);
       if (x + w > 100 || y + h > 100 || w <= 0 || h <= 0) throw new Error('Video crop rectangle must fit inside the original frame.');
     }
+    if (options.op === 'videoPanZoom') {
+      const value = (key: string, fallback: number) => options.values[key] === undefined || options.values[key] === '' ? fallback : Number(options.values[key]);
+      const start = { zoomPct: value('startZoom', 100), xPct: value('startX', 50), yPct: value('startY', 50) };
+      const end = { zoomPct: value('endZoom', 150), xPct: value('endX', 50), yPct: value('endY', 50) };
+      validatePanZoomState(start); validatePanZoomState(end);
+      calculatePanZoomCrop(video.videoWidth, video.videoHeight, start);
+      calculatePanZoomCrop(video.videoWidth, video.videoHeight, end);
+    }
     await seekTo(video, start);
     if (options.speed) video.playbackRate = options.speed;
     const audioOnly = !!options.audioOnly;
-    if (audioOnly || !options.mute) audio = await audioTrackFor(video);
-    if ((audioOnly || !options.mute) && !audio.track) throw new Error('The browser could not capture an audio track from this video.');
+    if (audioOnly || !options.mute) audio = await audioTrackFor(video, options.volumeGain ?? 1);
+    if ((audioOnly || !options.mute) && !audio.track && !options.allowSilent) throw new Error('The browser could not capture an audio track from this video.');
     let context: CanvasRenderingContext2D | undefined;
     let canvasStream: MediaStream | undefined;
     if (!audioOnly) {
       const [width, height] = dimensions(video, options.op, options.values);
       const surface = canvas(width, height); context = surface.ctx; canvasStream = surface.element.captureStream(30);
       if (!options.mute && audio.track) canvasStream.addTrack(audio.track);
-      drawVideoFrame(context, video, width, height, options.op, options.values);
+      drawVideoFrame(context, video, width, height, options.op, options.values, options.watermarkImage);
     }
     const finalStream = audioOnly ? new MediaStream([audio.track!]) : canvasStream!;
     const selectedMime = mimeType(audioOnly, options.op === 'videoConvert' ? options.values.format || 'webm' : 'webm');
@@ -161,7 +221,7 @@ async function recordSegment(file: File, options: RenderOptions, progress?: (val
         try {
           if (!audioOnly && context && video.readyState >= 2) {
             const [width, height] = dimensions(video, options.op, options.values);
-            drawVideoFrame(context, video, width, height, options.op, options.values);
+            drawVideoFrame(context, video, width, height, options.op, options.values, options.watermarkImage, (video.currentTime - start) / Math.max(0.1, end - start));
           }
           progress?.(Math.max(0, Math.min(100, Math.round((video.currentTime - start) / Math.max(0.1, end - start) * 100))));
           if (video.currentTime >= end || video.ended) { stop(); return; }
@@ -247,6 +307,93 @@ async function mergeClips(files: File[], progress?: (value: number) => void) {
 
 export async function runVideoTool(tool: SecondTool, files: File[], values: Record<string, string>, progress?: (value: number) => void): Promise<{ files: OutputFile[]; summary: string; detail?: string } | null> {
   const file = requireFile(files); const stem = fileStem(file); const op = tool.op;
+  if (op === 'videoImageWatermark') {
+    if (files.length !== 2) throw new Error('Choose exactly one video and one PNG or JPEG logo image.');
+    const videoFile = files.find((input) => input.type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(input.name));
+    const imageFile = files.find((input) => input !== videoFile);
+    if (!videoFile || !imageFile || videoFile === imageFile) throw new Error('Choose exactly one video and one PNG or JPEG logo image.');
+    if (videoFile.size < 1 || videoFile.size > VIDEO_IMAGE_WATERMARK_LIMITS.maxVideoBytes) throw new Error(`Video input is limited to ${VIDEO_IMAGE_WATERMARK_LIMITS.maxVideoBytes / 1024 / 1024} MiB.`);
+    if (imageFile.size < 1 || imageFile.size > VIDEO_IMAGE_WATERMARK_LIMITS.maxImageBytes) throw new Error(`Logo image input is limited to ${VIDEO_IMAGE_WATERMARK_LIMITS.maxImageBytes / 1024 / 1024} MiB.`);
+    const extension = imageFile.name.toLowerCase().split('.').pop() ?? '';
+    const isSupportedImage = imageFile.type === 'image/png' || imageFile.type === 'image/jpeg' || imageFile.type === 'image/jpg' || ['png', 'jpg', 'jpeg'].includes(extension);
+    if (!isSupportedImage) throw new Error('Choose a PNG or JPEG logo image.');
+    if (typeof createImageBitmap !== 'function') throw new Error('This browser cannot decode the PNG or JPEG logo image.');
+    const watermarkImage = await createImageBitmap(imageFile).catch(() => { throw new Error('The logo image could not be decoded. Choose a valid PNG or JPEG image.'); });
+    try {
+      planVideoImageWatermark(1280, 720, watermarkImage.width, watermarkImage.height, Number(values.widthPct || 20), (values.position || 'bottom-right') as VideoImageWatermarkPosition);
+      const opacity = Number(values.opacity ?? 70);
+      if (!Number.isFinite(opacity) || opacity < 0 || opacity > 100) throw new Error('Watermark opacity must be between 0% and 100%.');
+      const result = await recordSegment(videoFile, { op, values, start: 0, watermarkImage, allowSilent: true }, progress);
+      return {
+        files: [{ name: `${fileStem(videoFile)}-logo-watermarked.webm`, blob: result, type: 'video/webm' }],
+        summary: 'Added the image logo watermark to the video and exported a WebM copy.',
+        detail: `The overlay is composited into each frame. Audio is retained when this browser can capture it; otherwise the export may be silent. Browser codec support varies. Limits: ${VIDEO_IMAGE_WATERMARK_LIMITS.maxVideoBytes / 1024 / 1024} MiB input, ${VIDEO_IMAGE_WATERMARK_LIMITS.maxImageBytes / 1024 / 1024} MiB logo image, ${VIDEO_IMAGE_WATERMARK_LIMITS.maxDurationSeconds} seconds per export and ${VIDEO_IMAGE_WATERMARK_LIMITS.maxImagePixels.toLocaleString()} logo pixels. / تُدمج العلامة المائية في كل إطار. يُحتفظ بالصوت إذا استطاع المتصفح التقاطه؛ وإلا فقد يكون الناتج صامتًا. يختلف دعم الترميز حسب المتصفح. الحدود: ${VIDEO_IMAGE_WATERMARK_LIMITS.maxVideoBytes / 1024 / 1024} ميبيبايت للإدخال، و${VIDEO_IMAGE_WATERMARK_LIMITS.maxImageBytes / 1024 / 1024} ميبيبايت للشعار، و${VIDEO_IMAGE_WATERMARK_LIMITS.maxDurationSeconds} ثانية لكل تصدير، و${VIDEO_IMAGE_WATERMARK_LIMITS.maxImagePixels.toLocaleString()} بكسل للشعار.`,
+      };
+    } finally { watermarkImage.close(); }
+  }
+  if (op === 'videoPanZoom') {
+    if (file.size < 1 || file.size > 512 * 1024 * 1024) throw new Error('Video input is limited to 512 MiB.');
+    const value = (key: string, fallback: number) => values[key] === undefined || values[key] === '' ? fallback : Number(values[key]);
+    const startState = { zoomPct: value('startZoom', 100), xPct: value('startX', 50), yPct: value('startY', 50) };
+    const endState = { zoomPct: value('endZoom', 150), xPct: value('endX', 50), yPct: value('endY', 50) };
+    validatePanZoomState(startState); validatePanZoomState(endState);
+    const loaded = await loadVideo(file);
+    let duration: number;
+    try {
+      const video = loaded.element;
+      duration = video.duration;
+      if (duration > MAX_RENDER_SECONDS) throw new Error(`Pan-and-zoom exports are limited to ${MAX_RENDER_SECONDS} seconds.`);
+      if (video.videoWidth * video.videoHeight > 16_000_000) throw new Error('Pan-and-zoom source video is limited to 16 megapixels per frame.');
+      calculatePanZoomCrop(video.videoWidth, video.videoHeight, startState);
+      calculatePanZoomCrop(video.videoWidth, video.videoHeight, endState);
+    } finally { loaded.cleanup(); }
+    const result = await recordSegment(file, { op, values, start: 0, end: duration, allowSilent: true }, progress);
+    return {
+      files: [{ name: `${stem}-pan-zoom.webm`, blob: result, type: 'video/webm' }],
+      summary: `Rendered a ${duration.toFixed(1)}s pan-and-zoom WebM from the selected start and end crop positions.`,
+      detail: 'Zoom changes smoothly between 100% and 400%; horizontal and vertical pan positions travel from the left/top edge (0%) to the right/bottom edge (100%). Audio is retained when browser capture supports it; otherwise the clip may be silent. Limits: 512 MiB, 180 seconds and 16 megapixels per source frame. Processing is local; browser WebM codec support varies.',
+    };
+  }
+  if (op === 'subtitleShiftResync') return runSubtitleTool(file, values, progress);
+  if (op === 'videoExtractFrames') {
+    const frames = await extractVideoFrames(file, Number(values.intervalSeconds || 1), Number(values.maxFrames || 30));
+    return {
+      files: frames.map((frame) => ({ name: frame.name || `${stem}-frame.png`, blob: frame.blob, type: 'image/png' })),
+      summary: `Extracted ${frames.length} timestamped PNG frame${frames.length === 1 ? '' : 's'} from the video.`,
+      detail: 'Frames are sampled from 0 seconds at the selected interval. Processing is local; maximum 120 frames, 30-minute video, 512 MiB input, 4096 px per side and 64 MiB combined output. / تُلتقط الإطارات بدءًا من الثانية 0 على الفاصل المختار. المعالجة محلية؛ الحد الأقصى 120 إطارًا وفيديو مدته 30 دقيقة وإدخال 512 ميبيبايت و4096 بكسل لكل جانب و64 ميبيبايت لإجمالي الإخراج.',
+    };
+  }
+  if (op === 'videoSceneCuts') {
+    const intervalSeconds = Number(values.intervalSeconds || 0.5);
+    const threshold = Number(values.threshold || 0.22);
+    validateSceneCutRequest(file, intervalSeconds, threshold, VIDEO_SCENE_CUT_LIMITS.maxSamples);
+    const loaded = await loadVideo(file);
+    try {
+      const video = loaded.element;
+      const sampleCount = validateSceneCutSampleCount(video.duration, intervalSeconds);
+      const sampleSurface = canvas(32, 18);
+      try {
+        const samples: Array<{ timeSeconds: number; score: number }> = [];
+        let previous: Uint8Array | undefined;
+        for (let index = 0; index < sampleCount; index += 1) {
+          const time = Math.min(video.duration, index * intervalSeconds);
+          await seekTo(video, time);
+          sampleSurface.ctx.drawImage(video, 0, 0, sampleSurface.element.width, sampleSurface.element.height);
+          const pixels = new Uint8Array(sampleSurface.ctx.getImageData(0, 0, sampleSurface.element.width, sampleSurface.element.height).data);
+          if (previous) samples.push({ timeSeconds: video.currentTime, score: frameDifference(previous, pixels, 4) });
+          previous = pixels;
+          progress?.(Math.round((index + 1) / sampleCount * 100));
+        }
+        const cuts = detectSceneCuts(samples, threshold, Math.max(intervalSeconds, 0.5));
+        const csv = sceneCutsCsv(file.name, video.duration, intervalSeconds, threshold, cuts);
+        return {
+          files: [makeOutput(`${stem}-scene-cuts.csv`, new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'text/csv;charset=utf-8')],
+          summary: cuts.length ? `Detected ${cuts.length} likely scene cut${cuts.length === 1 ? '' : 's'}.` : 'No likely scene cuts exceeded the selected threshold.',
+          detail: `Compared ${samples.length} low-resolution frame transitions at ${intervalSeconds}s intervals. This is a visual-change heuristic; fades, flashes and camera motion may also be reported. Processing stayed in the browser and is limited to ${VIDEO_SCENE_CUT_LIMITS.maxDurationSeconds / 60} minutes, ${VIDEO_SCENE_CUT_LIMITS.maxSamples} samples and ${VIDEO_SCENE_CUT_LIMITS.maxInputBytes / 1024 / 1024} MiB.`,
+        };
+      } finally { sampleSurface.element.width = 0; sampleSurface.element.height = 0; }
+    } finally { loaded.cleanup(); }
+  }
   if (op === 'videoMetadata') {
     const loaded = await loadVideo(file);
     try {
@@ -294,12 +441,13 @@ export async function runVideoTool(tool: SecondTool, files: File[], values: Reco
   if (start < 0 || end <= start || end > duration + 0.05) throw new Error(`Use start and end times within this video (0–${duration.toFixed(1)} seconds).`);
   const speed = op === 'videoSpeed' ? Number(values.speed || 1.5) : undefined;
   const bitrate = op === 'videoCompress' ? (values.quality === 'medium' ? 1_500_000 : 550_000) : undefined;
-  const result = await recordSegment(file, { op, values, start, end, speed, mute: op === 'videoMute', audioOnly: op === 'videoAudio', bitrate }, progress);
+  const volumeGain = op === 'videoVolume' ? videoVolumeGain(values.percent || 100) : undefined;
+  const result = await recordSegment(file, { op, values, start, end, speed, mute: op === 'videoMute', audioOnly: op === 'videoAudio', bitrate, volumeGain }, progress);
   const audioOnly = op === 'videoAudio';
   const suffix = op.replace(/^video/, '').replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`).replace(/^-/, '').toLowerCase();
   const outputType = audioOnly ? 'audio/webm' : result.type.split(';')[0] || 'video/webm';
   const extension = outputType === 'video/mp4' ? 'mp4' : 'webm';
-  const summary = audioOnly ? 'Audio track extracted as WebM audio.' : op === 'videoConvert'
+  const summary = audioOnly ? 'Audio track extracted as WebM audio.' : op === 'videoVolume' ? `Adjusted video audio to ${values.percent || 100}% and recorded a local WebM copy.` : op === 'videoConvert'
     ? `Video re-encoded as ${outputType === 'video/mp4' ? 'MP4' : 'WebM'} using this browser's supported media codecs.`
     : 'Edited clip recorded as WebM. Rendering takes approximately the clip duration.';
   return { files: [{ name: `${stem}-${suffix}.${extension}`, blob: result, type: outputType }], summary };
