@@ -2,7 +2,8 @@ export type AngleUnit = 'DEG' | 'RAD' | 'GRAD';
 
 type Options = { angleUnit?: AngleUnit; variables?: Record<string, number>; ans?: number };
 type Token = { kind: 'number' | 'name' | 'op' | 'paren' | 'comma' | 'eof'; text: string; value?: number };
-type Node = { kind: 'number' | 'name' | 'unary' | 'binary' | 'postfix' | 'call'; value?: number; name?: string; op?: string; left?: Node; right?: Node; arg?: Node; args?: Node[] };
+export type ExpressionNode = { kind: 'number' | 'name' | 'unary' | 'binary' | 'postfix' | 'call'; value?: number; name?: string; op?: string; left?: ExpressionNode; right?: ExpressionNode; arg?: ExpressionNode; args?: ExpressionNode[] };
+type Node = ExpressionNode;
 
 const FUNCTIONS = new Set(['sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh', 'sqrt', 'cbrt', 'root', 'abs', 'sign', 'ln', 'log', 'log2', 'log10', 'exp', 'floor', 'ceil', 'round', 'min', 'max', 'gcd', 'lcm', 'mod', 'ncr', 'npr']);
 const CONSTANTS = new Set(['pi', 'e', 'ans']);
@@ -82,6 +83,11 @@ class Parser {
     if (t.text === '(') { this.take(); this.depth++; if (this.depth > 50) fail('Parenthesis nesting exceeds 50'); const n = this.add(); this.take(')'); this.depth--; return n; }
     fail(`Expected a value, got '${t.text || 'end of expression'}'`);
   }
+}
+
+export function parseExpressionAst(expression: string): ExpressionNode {
+  if (!expression.trim()) fail('Expression is empty');
+  return new Parser(tokenize(expression)).parse();
 }
 
 function angleIn(v: number, unit: AngleUnit) { return unit === 'DEG' ? v * Math.PI / 180 : unit === 'GRAD' ? v * Math.PI / 200 : v; }
