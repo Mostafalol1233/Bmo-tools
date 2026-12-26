@@ -1,6 +1,9 @@
 export type AngleUnit = 'DEG' | 'RAD' | 'GRAD';
 
-type Options = { angleUnit?: AngleUnit; variables?: Record<string, number>; ans?: number };
+export type CustomFunctionDefinition = { parameters: string[]; expression: string };
+type Options = { angleUnit?: AngleUnit; variables?: Record<string, number>; ans?: number; customFunctions?: Record<string, CustomFunctionDefinition> };
+type CompiledCustomFunction = { parameters: string[]; ast: ExpressionNode };
+type EvaluationOptions = { angleUnit: AngleUnit; variables: Record<string, number>; ans: number; customFunctions: Record<string, CompiledCustomFunction> };
 type Token = { kind: 'number' | 'name' | 'op' | 'paren' | 'comma' | 'eof'; text: string; value?: number };
 export type ExpressionNode = { kind: 'number' | 'name' | 'unary' | 'binary' | 'postfix' | 'call'; value?: number; name?: string; op?: string; left?: ExpressionNode; right?: ExpressionNode; arg?: ExpressionNode; args?: ExpressionNode[] };
 type Node = ExpressionNode;
@@ -42,7 +45,7 @@ function tokenize(input: string): Token[] {
 
 class Parser {
   private i = 0; private depth = 0;
-  constructor(private readonly tokens: Token[]) {}
+  constructor(private readonly tokens: Token[], private readonly customFunctionNames: ReadonlySet<string> = new Set()) {}
   private peek() { return this.tokens[this.i]; }
   private take(text?: string) { const t = this.peek(); if (text && t.text !== text) fail(`Expected '${text}'`); this.i++; return t; }
   parse(): Node { const n = this.add(); if (this.peek().kind !== 'eof') fail(`Unexpected '${this.peek().text}'`); return n; }
@@ -72,7 +75,7 @@ class Parser {
     if (t.kind === 'number') { this.take(); return { kind: 'number', value: t.value }; }
     if (t.kind === 'name') {
       this.take();
-      if (FUNCTIONS.has(t.text)) {
+      if (FUNCTIONS.has(t.text) || this.customFunctionNames.has(t.text)) {
         if (this.peek().text !== '(') fail(`Function ${t.text} requires parentheses`);
         this.take('('); this.depth++; if (this.depth > 50) fail('Parenthesis nesting exceeds 50');
         const args: Node[] = []; if (this.peek().text !== ')') { args.push(this.add()); while (this.peek().text === ',') { this.take(); args.push(this.add()); } }
@@ -88,6 +91,54 @@ class Parser {
 export function parseExpressionAst(expression: string): ExpressionNode {
   if (!expression.trim()) fail('Expression is empty');
   return new Parser(tokenize(expression)).parse();
+}
+
+export function parseCustomFunctionDefinitions(input: string): Record<string, CustomFunctionDefinition> {
+  if (input.length > 10_000) fail('Custom function definitions exceed 10000 characters');
+  const definitions: Record<string, CustomFunctionDefinition> = {};
+  const names = new Set<string>();
+  const lines = input.split(/[;\n]+/).map((line) => line.trim()).filter(Boolean);
+  if (lines.length > 16) fail('At most 16 custom functions are supported');
+  for (const line of lines) {
+    const match = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*\(([^()]*)\)\s*=\s*(.+)$/);
+    if (!match) fail('Use definitions such as f(x)=x^2+1, separated by semicolons or new lines');
+    const name = match[1].toLowerCase();
+    if (['__proto__', 'constructor', 'prototype'].includes(name)) fail(`Custom function name '${name}' is reserved`);
+    if (names.has(name)) fail(`Duplicate custom function '${name}'`);
+    names.add(name);
+    const rawParameters = match[2].trim();
+    const parameters = rawParameters ? rawParameters.split(',').map((part) => part.trim()) : [];
+    if (parameters.length < 1 || parameters.length > 8) fail(`Function ${name} requires 1–8 parameters`);
+    if (parameters.some((parameter) => !/^[A-Za-z_][A-Za-z0-9_]*$/.test(parameter) || ['__proto__', 'constructor', 'prototype'].includes(parameter))) fail(`Function ${name} has an invalid parameter`);
+    if (new Set(parameters.map((parameter) => parameter.toLowerCase())).size !== parameters.length) fail(`Function ${name} has duplicate parameters`);
+    Object.defineProperty(definitions, name, { value: { parameters, expression: match[3].trim() }, enumerable: true, configurable: true, writable: true });
+  }
+  if (!lines.length) fail('Enter at least one custom function definition');
+  return definitions;
+}
+
+function compileCustomFunctions(input: Record<string, CustomFunctionDefinition> | undefined): Record<string, CompiledCustomFunction> {
+  const entries = Object.entries(input ?? {});
+  if (entries.length > 16) fail('At most 16 custom functions are supported');
+  const raw: Array<{ name: string; parameters: string[]; expression: string }> = [];
+  const names = new Set<string>();
+  for (const [rawName, definition] of entries) {
+    const name = rawName.toLowerCase();
+    if (!/^[a-z_][a-z0-9_]*$/.test(name) || ['__proto__', 'constructor', 'prototype'].includes(name) || FUNCTIONS.has(name) || CONSTANTS.has(name) || name === 'x' || name === 'y') fail(`Custom function name '${rawName}' is invalid or reserved`);
+    if (names.has(name)) fail(`Duplicate custom function '${name}'`);
+    names.add(name);
+    if (!definition || !Array.isArray(definition.parameters) || definition.parameters.length < 1 || definition.parameters.length > 8) fail(`Function ${name} requires 1–8 parameters`);
+    const parameters = definition.parameters.map((parameter) => parameter.trim().toLowerCase());
+    if (parameters.some((parameter) => !/^[a-z_][a-z0-9_]*$/.test(parameter) || ['__proto__', 'constructor', 'prototype'].includes(parameter) || FUNCTIONS.has(parameter) || CONSTANTS.has(parameter) || names.has(parameter))) fail(`Function ${name} has an invalid or reserved parameter`);
+    if (new Set(parameters).size !== parameters.length) fail(`Function ${name} has duplicate parameters`);
+    if (typeof definition.expression !== 'string' || !definition.expression.trim()) fail(`Function ${name} requires an expression`);
+    raw.push({ name, parameters, expression: definition.expression });
+  }
+  const customNames = new Set(raw.map(({ name }) => name));
+  for (const { name, parameters } of raw) if (parameters.some((parameter) => customNames.has(parameter))) fail(`Function ${name} parameters cannot shadow custom function names`);
+  const compiled: Record<string, CompiledCustomFunction> = {};
+  for (const { name, parameters, expression } of raw) compiled[name] = { parameters, ast: new Parser(tokenize(expression), customNames).parse() };
+  return compiled;
 }
 
 function angleIn(v: number, unit: AngleUnit) { return unit === 'DEG' ? v * Math.PI / 180 : unit === 'GRAD' ? v * Math.PI / 200 : v; }
@@ -109,7 +160,7 @@ function integerArg(value: number, name: string, maximum = 1e9) { if (!Number.is
 function gcdInteger(a: number, b: number): number { let x = Math.abs(integerArg(a, 'gcd')), y = Math.abs(integerArg(b, 'gcd')); while (y !== 0) [x, y] = [y, x % y]; return x; }
 function combination(n: number, r: number, permutation = false): number { integerArg(n, permutation ? 'npr' : 'ncr', 170); integerArg(r, permutation ? 'npr' : 'ncr', 170); if (n < 0 || r < 0 || r > n) fail(`${permutation ? 'npr' : 'ncr'} requires 0 ≤ r ≤ n`); if (!permutation) r = Math.min(r, n - r); let result = 1; for (let i = 0; i < r; i++) result = finite(result * (n - i) / (permutation ? 1 : i + 1), 'Combinatorics result'); return result; }
 
-function evaluateAst(node: Node, opts: Required<Options>, steps: string[]): number {
+function evaluateAst(node: Node, opts: EvaluationOptions, steps: string[], customDepth = 0): number {
   const addStep = (text: string) => { if (steps.length < MAX_STEPS) steps.push(text); };
   if (node.kind === 'number') return node.value!;
   if (node.kind === 'name') {
@@ -120,8 +171,20 @@ function evaluateAst(node: Node, opts: Required<Options>, steps: string[]): numb
   }
   if (node.kind === 'unary') { const v = evaluateAst(node.arg!, opts, steps); const r = node.op === '-' ? -v : v; addStep(`${node.op}${format(v)} = ${format(r)}`); return finite(r); }
   if (node.kind === 'postfix') { const v = evaluateAst(node.arg!, opts, steps); const r = node.op === '!' ? factorial(v) : v / 100; addStep(`${format(v)}${node.op} = ${format(r)}`); return finite(r); }
-  if (node.kind === 'binary') { const a = evaluateAst(node.left!, opts, steps), b = evaluateAst(node.right!, opts, steps); let r: number; if (node.op === '+') r = a + b; else if (node.op === '-') r = a - b; else if (node.op === '*') r = a * b; else if (node.op === '/') { if (b === 0) fail('Division by zero'); r = a / b; } else r = Math.pow(a, b); addStep(`${format(a)} ${node.op} ${format(b)} = ${format(r)}`); return finite(r); }
-  const args = node.args!.map(a => evaluateAst(a, opts, steps)); const name = node.name!; let r: number;
+  if (node.kind === 'binary') { const a = evaluateAst(node.left!, opts, steps, customDepth), b = evaluateAst(node.right!, opts, steps, customDepth); let r: number; if (node.op === '+') r = a + b; else if (node.op === '-') r = a - b; else if (node.op === '*') r = a * b; else if (node.op === '/') { if (b === 0) fail('Division by zero'); r = a / b; } else r = Math.pow(a, b); addStep(`${format(a)} ${node.op} ${format(b)} = ${format(r)}`); return finite(r); }
+  const name = node.name!;
+  const custom = opts.customFunctions[name];
+  if (custom) {
+    const args = node.args!.map((argument) => evaluateAst(argument, opts, steps, customDepth));
+    if (args.length !== custom.parameters.length) fail(`Function ${name} requires exactly ${custom.parameters.length} argument${custom.parameters.length === 1 ? '' : 's'}`);
+    if (customDepth >= 16) fail('Custom function recursion exceeds 16 calls');
+    const variables = { ...opts.variables };
+    custom.parameters.forEach((parameter, index) => { variables[parameter] = args[index]; });
+    const value = finite(evaluateAst(custom.ast, { ...opts, variables }, steps, customDepth + 1), `${name} result`);
+    addStep(`${name}(${args.map(format).join(', ')}) = ${format(value)}`);
+    return value;
+  }
+  const args = node.args!.map((a) => evaluateAst(a, opts, steps, customDepth)); let r: number;
   if (name === 'min' || name === 'max') { if (args.length < 1) fail(`Function ${name} requires at least one argument`); }
   else if (name === 'log') { if (args.length < 1 || args.length > 2) fail('Function log requires one or two arguments'); }
   else if (['root', 'gcd', 'lcm', 'mod', 'ncr', 'npr'].includes(name)) { if (args.length !== 2) fail(`Function ${name} requires exactly two arguments`); }
@@ -135,26 +198,31 @@ function evaluateAst(node: Node, opts: Required<Options>, steps: string[]): numb
   r = finite(r, `${name} result`); addStep(`${name}(${args.map(format).join(', ')}) = ${format(r)}`); return r;
 }
 
-function parsedValue(expression: string, variables: Record<string, number>, ans: number, angleUnit: AngleUnit, steps: string[]) { return evaluateAst(new Parser(tokenize(expression)).parse(), { variables, ans, angleUnit }, steps); }
+function parsedValue(expression: string, variables: Record<string, number>, ans: number, angleUnit: AngleUnit, steps: string[]) { return evaluateAst(new Parser(tokenize(expression)).parse(), { variables, ans, angleUnit, customFunctions: {} }, steps); }
 
 export function evaluateExpression(expression: string, options: Options = {}): { value: number; steps: string[] } {
-  if (!expression.trim()) fail('Expression is empty'); const steps: string[] = []; const variables = options.variables ?? {};
+  if (!expression.trim()) fail('Expression is empty');
+  const steps: string[] = [];
+  const variables = options.variables ?? {};
   for (const [k, v] of Object.entries(variables)) if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k) || !Number.isFinite(v)) fail('Invalid variable');
-  const value = finite(parsedValue(expression, variables, options.ans ?? 0, options.angleUnit ?? 'RAD', steps)); return { value, steps };
+  const customFunctions = compileCustomFunctions(options.customFunctions);
+  const angleUnit = options.angleUnit ?? 'RAD';
+  const value = finite(evaluateAst(new Parser(tokenize(expression), new Set(Object.keys(customFunctions))).parse(), { variables, ans: options.ans ?? 0, angleUnit, customFunctions }, steps));
+  return { value, steps };
 }
 
 function splitEquation(equation: string): [string, string] { const parts = equation.split('='); if (parts.length > 2) fail('Equation must contain at most one equals sign'); return parts.length === 2 ? [parts[0], parts[1]] : [equation, '0']; }
-function f(expr: string, x: number, angleUnit: AngleUnit) { return evaluateExpression(expr, { angleUnit, variables: { x } }).value; }
+function f(expr: string, x: number, angleUnit: AngleUnit, customFunctions?: Record<string, CustomFunctionDefinition>) { return evaluateExpression(expr, { angleUnit, variables: { x }, customFunctions }).value; }
 
-export function solveEquation(equation: string, options: { angleUnit?: AngleUnit } = {}): { roots: number[]; method: 'linear' | 'quadratic' | 'numeric'; steps: string[] } {
+export function solveEquation(equation: string, options: { angleUnit?: AngleUnit; customFunctions?: Record<string, CustomFunctionDefinition> } = {}): { roots: number[]; method: 'linear' | 'quadratic' | 'numeric'; steps: string[] } {
   const [left, right] = splitEquation(equation); if (!left.trim() || !right.trim()) fail('Both sides of equation are required');
-  const unit = options.angleUnit ?? 'RAD'; const expr = `(${left})-(${right})`; const steps: string[] = [];
+  const unit = options.angleUnit ?? 'RAD'; const expr = `(${left})-(${right})`; const steps: string[] = []; const customFunctions = options.customFunctions;
   const roots: number[] = [];
   try {
-    const y0 = f(expr, 0, unit), y1 = f(expr, 1, unit), y2 = f(expr, 2, unit);
+    const y0 = f(expr, 0, unit, customFunctions), y1 = f(expr, 1, unit, customFunctions), y2 = f(expr, 2, unit, customFunctions);
     const a = (y2 - 2 * y1 + y0) / 2, b = y1 - y0 - a, c = y0;
     const isPolynomial2 = [ -2, -1, 3, 4 ].every((x) => {
-      const actual = f(expr, x, unit); const predicted = a * x * x + b * x + c;
+      const actual = f(expr, x, unit, customFunctions); const predicted = a * x * x + b * x + c;
       return Number.isFinite(predicted) && Math.abs(actual - predicted) <= 1e-8 * Math.max(1, Math.abs(actual), Math.abs(predicted));
     });
     if (isPolynomial2 && [a, b, c].every(Number.isFinite)) {
@@ -182,7 +250,7 @@ export function solveEquation(equation: string, options: { angleUnit?: AngleUnit
     }
   } catch { /* fall through to sampled numeric solving */ }
 
-  const safeF = (x: number): number | null => { try { return f(expr, x, unit); } catch { return null; } };
+  const safeF = (x: number): number | null => { try { return f(expr, x, unit, customFunctions); } catch { return null; } };
   const N = 4000, lo = -100, hi = 100, dx = (hi - lo) / N;
   let previousX: number | null = null, previousY: number | null = null;
   for (let i = 0; i <= N && roots.length < 20; i++) {
@@ -207,9 +275,9 @@ export function solveEquation(equation: string, options: { angleUnit?: AngleUnit
   return { roots: deduped, method: 'numeric', steps };
 }
 
-export function generateTable(expression: string, start: number, end: number, step: number, options: { angleUnit?: AngleUnit } = {}): Array<{ x: number; y: number }> {
+export function generateTable(expression: string, start: number, end: number, step: number, options: { angleUnit?: AngleUnit; customFunctions?: Record<string, CustomFunctionDefinition> } = {}): Array<{ x: number; y: number }> {
   if (![start, end, step].every(Number.isFinite)) fail('Table bounds must be finite'); if (step <= 0) fail('Table step must be positive'); if (end < start) fail('Table end must be at least start'); const count = Math.floor((end - start) / step + 1e-10) + 1; if (count > 100) fail('Table has more than 100 rows');
-  const rows: Array<{ x: number; y: number }> = []; for (let i = 0; i < count; i++) { const x = start + i * step; rows.push({ x, y: evaluateExpression(expression, { angleUnit: options.angleUnit, variables: { x } }).value }); } return rows;
+  const rows: Array<{ x: number; y: number }> = []; for (let i = 0; i < count; i++) { const x = start + i * step; rows.push({ x, y: evaluateExpression(expression, { angleUnit: options.angleUnit, variables: { x }, customFunctions: options.customFunctions }).value }); } return rows;
 }
 
 export function calculateStatistics(input: string): { count: number; mean: number; median: number; min: number; max: number; range: number; populationVariance: number; populationStdDev: number; sampleStdDev: number } {
@@ -295,25 +363,25 @@ export function vectorCross(a: Vector, b: Vector): Vector { const x = finiteArra
 export function vectorNorm(a: Vector): number { return finite(Math.hypot(...finiteArray(a, 'Vector')), 'Vector norm'); }
 export function vectorNormalize(a: Vector): Vector { const x = finiteArray(a, 'Vector'), n = vectorNorm(x); if (n === 0) fail('Cannot normalize the zero vector'); return x.map((v) => v / n); }
 
-function evaluateAt(expression: string, x: number, angleUnit: AngleUnit) { return evaluateExpression(expression, { angleUnit, variables: { x } }).value; }
+function evaluateAt(expression: string, x: number, angleUnit: AngleUnit, customFunctions?: Record<string, CustomFunctionDefinition>) { return evaluateExpression(expression, { angleUnit, variables: { x }, customFunctions }).value; }
 
 /** Five-point finite difference. This is numeric, not symbolic differentiation. */
-export function numericalDerivative(expression: string, point: number, options: { angleUnit?: AngleUnit; order?: 1 | 2 } = {}): number {
+export function numericalDerivative(expression: string, point: number, options: { angleUnit?: AngleUnit; order?: 1 | 2; customFunctions?: Record<string, CustomFunctionDefinition> } = {}): number {
   if (!expression.trim() || !Number.isFinite(point)) fail('Derivative requires an expression and a finite point');
   const order = options.order ?? 1, scale = Math.max(1, Math.abs(point));
   const h = (order === 1 ? Math.pow(Number.EPSILON, 1 / 5) : Math.pow(Number.EPSILON, 1 / 6)) * scale;
-  const f = (x: number) => evaluateAt(expression, x, options.angleUnit ?? 'RAD');
+  const f = (x: number) => evaluateAt(expression, x, options.angleUnit ?? 'RAD', options.customFunctions);
   const fm2 = f(point - 2 * h), fm1 = f(point - h), f0 = f(point), fp1 = f(point + h), fp2 = f(point + 2 * h);
   const result = order === 1 ? (fm2 - 8 * fm1 + 8 * fp1 - fp2) / (12 * h) : (-fp2 + 16 * fp1 - 30 * f0 + 16 * fm1 - fm2) / (12 * h * h);
   return finite(result, 'Derivative');
 }
 
 /** Adaptive Simpson integration with a bounded recursion depth and evaluation budget. */
-export function definiteIntegral(expression: string, start: number, end: number, options: { angleUnit?: AngleUnit; tolerance?: number } = {}): number {
+export function definiteIntegral(expression: string, start: number, end: number, options: { angleUnit?: AngleUnit; tolerance?: number; customFunctions?: Record<string, CustomFunctionDefinition> } = {}): number {
   if (!expression.trim() || !Number.isFinite(start) || !Number.isFinite(end)) fail('Integral requires an expression and finite bounds');
   if (start === end) return 0;
   const sign = end >= start ? 1 : -1, a = Math.min(start, end), b = Math.max(start, end), tolerance = options.tolerance ?? 1e-8;
-  const f = (x: number) => evaluateAt(expression, x, options.angleUnit ?? 'RAD');
+  const f = (x: number) => evaluateAt(expression, x, options.angleUnit ?? 'RAD', options.customFunctions);
   let evaluations = 0;
   const value = (x: number) => { if (++evaluations > 100000) fail('Integral exceeded the evaluation limit'); return f(x); };
   const simpson = (l: number, r: number, fl: number, fm: number, fr: number) => (r - l) * (fl + 4 * fm + fr) / 6;
@@ -330,7 +398,7 @@ export function definiteIntegral(expression: string, start: number, end: number,
 
 export type LimitDirection = 'both' | 'left' | 'right';
 /** Estimates a finite limit from nearby samples; it rejects divergent or unstable sequences. */
-export function estimateLimit(expression: string, point: number, direction: LimitDirection = 'both', options: { angleUnit?: AngleUnit } = {}): number {
+export function estimateLimit(expression: string, point: number, direction: LimitDirection = 'both', options: { angleUnit?: AngleUnit; customFunctions?: Record<string, CustomFunctionDefinition> } = {}): number {
   if (!expression.trim() || !Number.isFinite(point)) fail('Limit requires an expression and a finite point');
   const angleUnit = options.angleUnit ?? 'RAD', scale = Math.max(1, Math.abs(point));
   const side = (sign: number): number => {
@@ -338,7 +406,7 @@ export function estimateLimit(expression: string, point: number, direction: Limi
     for (let i = 1; i <= 12; i++) {
       const x = point + sign * scale * Math.pow(0.1, i);
       if (x === point) continue;
-      try { values.push(evaluateAt(expression, x, angleUnit)); } catch { /* skip points outside the function domain */ }
+      try { values.push(evaluateAt(expression, x, angleUnit, options.customFunctions)); } catch { /* skip points outside the function domain */ }
     }
     if (values.length < 4) fail('Limit has too few valid nearby samples');
     const tail = values.slice(-3), last = tail[tail.length - 1];

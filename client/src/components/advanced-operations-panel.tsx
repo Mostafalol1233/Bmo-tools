@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { convertIntegerBase, definiteIntegral, estimateLimit, numericalDerivative, primeFactorization, type AngleUnit, type LimitDirection } from '@/lib/scientific-calc-engine';
+import { convertIntegerBase, definiteIntegral, estimateLimit, numericalDerivative, primeFactorization, type AngleUnit, type CustomFunctionDefinition, type LimitDirection } from '@/lib/scientific-calc-engine';
 
 type Tool = 'calculus' | 'prime' | 'base';
 const copy = {
@@ -14,7 +14,7 @@ const copy = {
 } as const;
 const format = (value: number) => Number.isFinite(value) ? Number(value.toPrecision(12)).toString() : '—';
 
-export default function AdvancedOperationsPanel({ angleUnit }: { angleUnit: AngleUnit }) {
+export default function AdvancedOperationsPanel({ angleUnit, customFunctions }: { angleUnit: AngleUnit; customFunctions: Record<string, CustomFunctionDefinition> }) {
   const { language } = useLanguage();
   const t = copy[language];
   const [tool, setTool] = useState<Tool>('calculus');
@@ -36,10 +36,10 @@ export default function AdvancedOperationsPanel({ angleUnit }: { angleUnit: Angl
   const runCalculus = () => {
     try {
       const value = operation === 'derivative'
-        ? numericalDerivative(expression, Number(point), { angleUnit, order: Number(order) as 1 | 2 })
+        ? numericalDerivative(expression, Number(point), { angleUnit, order: Number(order) as 1 | 2, customFunctions })
         : operation === 'integral'
-          ? definiteIntegral(expression, Number(lower), Number(upper), { angleUnit })
-          : estimateLimit(expression, Number(point), direction, { angleUnit });
+          ? definiteIntegral(expression, Number(lower), Number(upper), { angleUnit, customFunctions })
+          : estimateLimit(expression, Number(point), direction, { angleUnit, customFunctions });
       setResult(format(value)); setError('');
     } catch { setResult(''); setError(t.invalid); }
   };

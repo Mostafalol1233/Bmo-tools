@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { calculateStatistics, convertIntegerBase, definiteIntegral, estimateLimit, evaluateExpression, formatFractionValue, generateTable, numericalDerivative, primeFactorization, solveEquation, complexAdd, complexDivide, complexMagnitude, complexMultiply, formatComplex, matrixAdd, matrixDeterminant, matrixInverse, matrixMultiply, parseComplex, parseMatrix, parseVector, vectorCross, vectorDot, vectorNormalize, vectorNorm } from '../client/src/lib/scientific-calc-engine.ts';
+import { calculateStatistics, convertIntegerBase, definiteIntegral, estimateLimit, evaluateExpression, formatFractionValue, generateTable, numericalDerivative, parseCustomFunctionDefinitions, primeFactorization, solveEquation, complexAdd, complexDivide, complexMagnitude, complexMultiply, formatComplex, matrixAdd, matrixDeterminant, matrixInverse, matrixMultiply, parseComplex, parseMatrix, parseVector, vectorCross, vectorDot, vectorNormalize, vectorNorm } from '../client/src/lib/scientific-calc-engine.ts';
 import { simplifyExpression, solveEquationAlgebraically, solveInequality, solveLinearSystem, symbolicDerivative } from '../client/src/lib/scientific-calc-algebra.ts';
 import { appendExpressionText, backspaceExpression, insertVisualFraction, serializeExpressionParts, validateVisualFraction } from '../client/src/lib/scientific-calc-expression.ts';
+import { sampleScientificGraph, sampleImplicitContours, sampleSurface3D } from '../client/src/lib/scientific-calc-graph.ts';
 
 let passed = 0;
 function test(name: string, fn: () => void) { fn(); passed++; console.log(`ok - ${name}`); }
@@ -85,6 +86,94 @@ test('visual fraction editor inserts at a selection, serializes, edits, appends,
   assert.equal(serializeExpressionParts(backspaceExpression(appended)), '2 + ((1 + 1)/(2))* ');
   validateVisualFraction('1 + 2', '3'); throws(() => validateVisualFraction('', '2'), 'required');
   throws(() => validateVisualFraction('1', '0'), 'zero'); throws(() => validateVisualFraction('1', 'x'));
+});
+test('Cartesian graph sampling evaluates x and preserves invalid-domain gaps', () => {
+  assert.deepEqual(sampleScientificGraph('cartesian', 'x^2', '', -1, 1, 3), [{ x: -1, y: 1 }, { x: 0, y: 0 }, { x: 1, y: 1 }]);
+  assert.deepEqual(sampleScientificGraph('cartesian', 'sqrt(x)', '', -1, 1, 3), [null, { x: 0, y: 0 }, { x: 1, y: 1 }]);
+});
+test('polar and parametric graph sampling maps angle units and parameter coordinates', () => {
+  const polar = sampleScientificGraph('polar', '2', '', 0, 360, 5, 'DEG');
+  assert.deepEqual(polar[0], { x: 2, y: 0 });
+  close(polar[1]!.x, 0); close(polar[1]!.y, 2);
+  close(polar[2]!.x, -2); close(polar[2]!.y, 0);
+  const gradPolar = sampleScientificGraph('polar', '1', '', 0, 400, 5, 'GRAD');
+  close(gradPolar[1]!.x, 0); close(gradPolar[1]!.y, 1);
+  const parametric = sampleScientificGraph('parametric', 'cos(t)', 'sin(t)', 0, 2 * Math.PI, 5, 'RAD');
+  assert.deepEqual(parametric[0], { x: 1, y: 0 });
+  close(parametric[2]!.x, -1); close(parametric[2]!.y, 0);
+  close(parametric[4]!.x, 1); close(parametric[4]!.y, 0);
+});
+test('graph sampling rejects invalid bounds, missing parametric expressions, and excessive samples', () => {
+  throws(() => sampleScientificGraph('cartesian', 'x', '', 1, 1, 3), 'bounds');
+  throws(() => sampleScientificGraph('cartesian', 'x', '', -1e308, 1e308, 3), 'bounds');
+  throws(() => sampleScientificGraph('cartesian', 'x', '', 0, 1_000_001, 3), '1,000,000');
+  throws(() => sampleScientificGraph('cartesian', 'x', '', 0, 1, 1), '2–2000');
+  throws(() => sampleScientificGraph('polar', 'x', '', 0, 1, 2001), '2–2000');
+  throws(() => sampleScientificGraph('parametric', 'cos(t)', ' ', 0, 1, 3), 'y expression');
+});
+test('custom functions parse, compose, reuse arguments, and expose calculation steps', () => {
+  const customFunctions = parseCustomFunctionDefinitions('f(x)=x^2+1; g(x,y)=f(x)+y');
+  const result = evaluateExpression('g(3, 4)', { customFunctions });
+  close(result.value, 14);
+  assert.ok(result.steps.some((step) => step.startsWith('f(')));
+  assert.ok(result.steps.some((step) => step.startsWith('g(')));
+  assert.deepEqual(parseCustomFunctionDefinitions('scale(x,y) = 2*x+y'), { scale: { parameters: ['x', 'y'], expression: '2*x+y' } });
+});
+test('implicit contour sampling extracts the zero curve and skips invalid domains', () => {
+  const line = sampleImplicitContours('x', -1, 1, -1, 1, 8);
+  assert.equal(line.length, 8);
+  line.forEach((segment) => { close(segment.start.x, 0); close(segment.end.x, 0); assert.ok(segment.start.y >= -1 && segment.start.y <= 1); assert.ok(segment.end.y >= -1 && segment.end.y <= 1); });
+  const circle = sampleImplicitContours('x^2+y^2-1', -1.5, 1.5, -1.5, 1.5, 32);
+  assert.ok(circle.length > 20);
+  assert.deepEqual(sampleImplicitContours('1/x', -1, 1, -1, 1, 8), []);
+});
+test('implicit contour sampling enforces finite ranges and grid limits', () => {
+  throws(() => sampleImplicitContours('x', 1, 1, -1, 1, 10), 'bounds');
+  throws(() => sampleImplicitContours('x', -1, 1, -1, 1, 1), '2–100');
+  throws(() => sampleImplicitContours('x', -1, 1, -1, 1, 101), '2–100');
+  throws(() => sampleImplicitContours('x', -1_000_001, 1, -1, 1, 10), '1,000,000');
+});
+test('3D surface sampling returns z=f(x,y) grid points and marks domain gaps', () => {
+  const plane = sampleSurface3D('x+y', -1, 1, 2);
+  assert.equal(plane.length, 3); assert.ok(plane.every((row) => row.length === 3));
+  assert.deepEqual(plane[1][1], { x: 0, y: 0, z: 0 });
+  const gap = sampleSurface3D('1/x', -1, 1, 2);
+  assert.equal(gap[0][1], null); assert.equal(gap[1][1], null); assert.equal(gap[2][1], null);
+});
+test('3D surface sampling rejects invalid bounds and resolutions', () => {
+  throws(() => sampleSurface3D('x+y', 1, 1, 8), 'bounds');
+  throws(() => sampleSurface3D('x+y', -1, 1, 1), '2–80');
+  throws(() => sampleSurface3D('x+y', -1, 1, 81), '2–80');
+  throws(() => sampleSurface3D('x+y', -1_000_001, 1, 8), '1,000,000');
+});
+test('custom functions reject malformed, duplicate, reserved, wrong-arity, and recursive definitions safely', () => {
+  throws(() => parseCustomFunctionDefinitions(''), 'at least one');
+  throws(() => parseCustomFunctionDefinitions('f(x)=x; F(y)=y'), 'Duplicate');
+  throws(() => parseCustomFunctionDefinitions('not a definition'), 'Use definitions');
+  throws(() => evaluateExpression('sin(1)', { customFunctions: { sin: { parameters: ['x'], expression: 'x' } } }), 'reserved');
+  throws(() => evaluateExpression('f(1)', { customFunctions: { f: { parameters: ['x', 'y'], expression: 'x+y' } } }), 'exactly 2');
+  throws(() => evaluateExpression('f(1)', { customFunctions: { f: { parameters: ['x'], expression: 'f(x)' } } }), 'recursion exceeds 16');
+  throws(() => evaluateExpression('f(1)', { customFunctions: { f: { parameters: ['x', 'x'], expression: 'x' } } }), 'duplicate parameters');
+  throws(() => parseCustomFunctionDefinitions(Array.from({ length: 17 }, (_, index) => `f${index}(x)=x`).join(';')), 'At most 16');
+});
+test('custom functions flow through equations, tables, curves, surfaces, and numerical calculus', () => {
+  const customFunctions = parseCustomFunctionDefinitions('f(x)=x^2-4; g(x)=f(x)+5; plane(x,y)=x+y');
+  const solved = solveEquation('f(x)=0', { customFunctions });
+  close(solved.roots[0], -2); close(solved.roots[1], 2);
+  assert.deepEqual(generateTable('g(x)', 0, 2, 1, { customFunctions }).map((row) => row.y), [1, 2, 5]);
+  close(sampleScientificGraph('cartesian', 'g(x)', '', 0, 2, 3, 'RAD', customFunctions)[2]!.y, 5);
+  assert.ok(sampleImplicitContours('plane(x,y)', -1, 1, -1, 1, 8, 'RAD', customFunctions).length > 0);
+  assert.equal(sampleSurface3D('plane(x,y)', -1, 1, 2, 'RAD', customFunctions)[2][2]!.z, 2);
+  close(numericalDerivative('f(x)', 3, { customFunctions }), 6, 1e-6);
+  close(definiteIntegral('f(x)+4', 0, 2, { customFunctions }), 8 / 3, 1e-7);
+  close(estimateLimit('f(x)+4', 3, 'both', { customFunctions }), 9, 1e-5);
+});
+test('custom function parser rejects prototype keys, empty parameters, and parameter overflow', () => {
+  throws(() => parseCustomFunctionDefinitions('__proto__(x)=x'), 'reserved');
+  throws(() => parseCustomFunctionDefinitions('f()=1'), '1–8');
+  throws(() => parseCustomFunctionDefinitions('f(x,,y)=x'), 'invalid parameter');
+  throws(() => parseCustomFunctionDefinitions('f(x,y,z,u,v,w,p,q,r)=x'), '1–8');
+  throws(() => parseCustomFunctionDefinitions('f(__proto__)=1'), 'invalid parameter');
 });
 test('symbolic simplifier combines polynomial terms, constants, and a selected identity', () => {
   assert.equal(simplifyExpression('2x + 3x'), '5*x'); assert.equal(simplifyExpression('(x + 1)^2'), 'x^2 + 2*x + 1');
