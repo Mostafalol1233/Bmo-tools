@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Download, LockKeyhole, Mic, Pause, Play, RotateCcw, ShieldCheck, Sparkles, Square } from 'lucide-react';
+import { Download, LockKeyhole, Mic, Pause, Play, RotateCcw, ShieldCheck, SlidersHorizontal, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -180,7 +180,7 @@ function ToolRunner({ tool }: { tool: SecondTool }) {
 
   return <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8" aria-labelledby="tool-runner-title">
     <div className="mb-6 flex items-start gap-3">
-      <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"><Sparkles size={20} /></span>
+      <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"><SlidersHorizontal size={20} /></span>
       <div><h2 id="tool-runner-title" className="text-lg font-bold text-slate-950">{localText(language, 'Use this tool', 'استخدم الأداة')}</h2><p className="mt-1 text-sm leading-6 text-slate-500">{fileCountLabel(tool, language)}</p></div>
     </div>
     {(tool.op === 'speechToText' || tool.op === 'pdfProtect' || tool.op === 'pdfUnlock' || tool.op === 'videoConvert' || tool.op === 'videoPanZoom' || tool.op === 'pdfExtractAttachments' || tool.op === 'videoExtractFrames' || tool.op === 'imageBatchWatermark') && <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">

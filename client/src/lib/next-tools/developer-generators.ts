@@ -214,15 +214,27 @@ function parseItems(values: Record<string, string>) {
   catch { throw new Error('Line items must be a JSON array / يجب أن تكون البنود مصفوفة JSON.'); }
 }
 
+const documentThemes = {
+  ocean: { primary: '#2563eb', soft: '#eff6ff', border: '#bfdbfe' },
+  forest: { primary: '#047857', soft: '#ecfdf5', border: '#a7f3d0' },
+  rose: { primary: '#be123c', soft: '#fff1f2', border: '#fecdd3' },
+} as const;
+
+function documentTheme(value: string | undefined) {
+  return documentThemes[value as keyof typeof documentThemes] ?? documentThemes.ocean;
+}
+
 export function invoiceGenerator(values: Record<string, string>): string {
+  const theme = documentTheme(values.theme);
   const items = parseItems(values); const subtotal = items.reduce((sum, item) => sum + item.quantity * item.price, 0); const tax = subtotal * ((Number(values.tax || 0) || 0) / 100); const total = subtotal + tax;
   const money = (n: number) => `${escapeHtml(values.currency || '$')}${n.toFixed(2)}`;
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Invoice</title><style>body{font:16px Arial;margin:40px;color:#172033}h1{color:#2563eb}table{border-collapse:collapse;width:100%;margin-top:24px}th,td{border-bottom:1px solid #ddd;padding:10px;text-align:left}.total{text-align:right;font-size:20px;font-weight:bold}@media print{button{display:none}}</style></head><body><button onclick="print()">Print</button><h1>Invoice</h1><p><strong>From:</strong> ${escapeHtml(values.from || '')}<br><strong>To:</strong> ${escapeHtml(values.to || '')}<br><strong>Invoice #:</strong> ${escapeHtml(values.invoiceNumber || values.number || '')}<br><strong>Date:</strong> ${escapeHtml(values.date || new Date().toISOString().slice(0, 10))}</p><table><thead><tr><th>Description</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${items.map((item) => `<tr><td>${escapeHtml(item.description)}</td><td>${item.quantity}</td><td>${money(item.price)}</td><td>${money(item.quantity * item.price)}</td></tr>`).join('')}</tbody></table><p class="total">Subtotal: ${money(subtotal)}<br>Tax: ${money(tax)}<br>Total: ${money(total)}</p><p>${escapeHtml(values.notes || '')}</p></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Invoice</title><style>body{font:16px Arial;margin:40px;color:#172033;border-top:8px solid ${theme.primary};padding-top:24px}h1{color:${theme.primary}}table{border-collapse:collapse;width:100%;margin-top:24px}th,td{border-bottom:1px solid ${theme.border};padding:10px;text-align:left}th{background:${theme.soft};color:${theme.primary}}.total{text-align:right;font-size:20px;font-weight:bold;color:${theme.primary}}@media print{button{display:none}}</style></head><body><button onclick="print()">Print</button><h1>Invoice</h1><p><strong>From:</strong> ${escapeHtml(values.from || '')}<br><strong>To:</strong> ${escapeHtml(values.to || '')}<br><strong>Invoice #:</strong> ${escapeHtml(values.invoiceNumber || values.number || '')}<br><strong>Date:</strong> ${escapeHtml(values.date || new Date().toISOString().slice(0, 10))}</p><table><thead><tr><th>Description</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${items.map((item) => `<tr><td>${escapeHtml(item.description)}</td><td>${item.quantity}</td><td>${money(item.price)}</td><td>${money(item.quantity * item.price)}</td></tr>`).join('')}</tbody></table><p class="total">Subtotal: ${money(subtotal)}<br>Tax: ${money(tax)}<br>Total: ${money(total)}</p><p>${escapeHtml(values.notes || '')}</p></body></html>`;
 }
 
 export function resumeGenerator(values: Record<string, string>): string {
+  const theme = documentTheme(values.theme);
   const list = (key: string) => (values[key] || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => `<li>${escapeHtml(line)}</li>`).join('');
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(values.name || 'Resume')}</title><style>body{font:15px Arial;max-width:820px;margin:40px auto;color:#172033;line-height:1.5}h1{margin-bottom:0;color:#1d4ed8}h2{border-bottom:2px solid #dbeafe;padding-bottom:4px;color:#1e40af}ul{padding-left:22px}@media print{body{margin:20px}}</style></head><body><button onclick="print()">Print</button><h1>${escapeHtml(values.name || '')}</h1><p>${escapeHtml(values.title || '')}<br>${escapeHtml(values.email || '')} ${escapeHtml(values.phone || '')} ${escapeHtml(values.location || '')}</p><p>${escapeHtml(values.summary || '')}</p><h2>Experience</h2><ul>${list('experience')}</ul><h2>Education</h2><ul>${list('education')}</ul><h2>Skills</h2><ul>${list('skills')}</ul></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(values.name || 'Resume')}</title><style>body{font:15px Arial;max-width:820px;margin:40px auto;color:#172033;line-height:1.5;border-top:8px solid ${theme.primary};padding:24px 24px 0}h1{margin-bottom:0;color:${theme.primary}}h2{border-bottom:2px solid ${theme.border};padding-bottom:4px;color:${theme.primary}}ul{padding-left:22px}@media print{body{margin:20px;padding-top:18px}}</style></head><body><button onclick="print()">Print</button><h1>${escapeHtml(values.name || '')}</h1><p>${escapeHtml(values.title || '')}<br>${escapeHtml(values.email || '')} ${escapeHtml(values.phone || '')} ${escapeHtml(values.location || '')}</p><p>${escapeHtml(values.summary || '')}</p><h2>Experience</h2><ul>${list('experience')}</ul><h2>Education</h2><ul>${list('education')}</ul><h2>Skills</h2><ul>${list('skills')}</ul></body></html>`;
 }
 
 export async function runNextDevGeneratorTool(tool: GeneratorTool, files: File[], values: Record<string, string>): Promise<RunResult> {

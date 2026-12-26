@@ -1,4 +1,4 @@
-import { Star, ArrowUpRight, type LucideIcon } from 'lucide-react';
+import { Bookmark, ArrowUpRight, type LucideIcon } from 'lucide-react';
 import { Link } from 'wouter';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -93,7 +93,7 @@ export default function ToolCard({ tool, favorite, onToggleFavorite }: ToolCardP
         aria-pressed={favorite}
         className="absolute end-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-400 shadow-sm transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
       >
-        <Star size={16} fill={favorite ? 'currentColor' : 'none'} className={favorite ? 'text-amber-500' : ''} aria-hidden="true" />
+        <Bookmark size={16} fill={favorite ? 'currentColor' : 'none'} className={favorite ? 'text-amber-500' : ''} aria-hidden="true" />
       </button>
     </article>
   );

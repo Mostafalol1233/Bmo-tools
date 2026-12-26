@@ -1,8 +1,8 @@
 import {
   AlignLeft, AudioLines, BookOpen, Brush, CheckCircle2, Columns2, Copy, Crop, FileImage, KeyRound,
   FileText, Film, FlipHorizontal, Grid2X2, Image, Info, ListOrdered, Maximize2,
-  Palette, Play, RotateCw, Scissors, ShieldCheck, SlidersHorizontal, Sparkles,
-  FileSignature, Stamp, Table2, TextCursorInput, Video, VolumeX, WandSparkles, MonitorUp, type LucideIcon,
+  Palette, Play, RotateCw, Scissors, ShieldCheck, SlidersHorizontal, Sun,
+  FileSignature, Stamp, Table2, TextCursorInput, Video, VolumeX, WandSparkles, MonitorUp, Wrench, type LucideIcon,
 } from 'lucide-react';
 import type { ToolItem } from '@/components/tool-card';
 import manifest from '@/lib/second-tool-manifest.json';
@@ -226,6 +226,15 @@ const formProfiles: Record<string, SecondField[]> = {
   resumeGenerator: [text('name', 'Full name', 'الاسم الكامل'), text('title', 'Professional title', 'المسمى المهني'), text('email', 'Email', 'البريد الإلكتروني'), text('phone', 'Phone', 'الهاتف'), text('location', 'Location', 'الموقع'), area('summary', 'Summary', 'نبذة مختصرة'), area('experience', 'Experience (one item per line)', 'الخبرة (كل عنصر في سطر)'), area('education', 'Education (one item per line)', 'التعليم (كل عنصر في سطر)'), area('skills', 'Skills (one item per line)', 'المهارات (كل عنصر في سطر)')],
 };
 
+const documentThemeOptions: Array<[string, string, string]> = [
+  ['ocean', 'Ocean blue', 'أزرق محيطي'],
+  ['forest', 'Forest green', 'أخضر غابي'],
+  ['rose', 'Rose', 'وردي'],
+];
+const documentThemeField = (en: string, ar: string) => select('theme', en, ar, documentThemeOptions, 'ocean');
+formProfiles.invoiceGenerator = [...formProfiles.invoiceGenerator, documentThemeField('Invoice style', 'نمط الفاتورة')];
+formProfiles.resumeGenerator = [...formProfiles.resumeGenerator, documentThemeField('Resume style', 'نمط السيرة الذاتية')];
+
 const groupIcons: Record<string, LucideIcon> = {
   documents: FileText,
   spreadsheets: Table2,
@@ -236,8 +245,8 @@ const groupIcons: Record<string, LucideIcon> = {
   'cad-3d': Film,
   'currency-tools': SlidersHorizontal,
   'developer-tools': AlignLeft,
-  generators: Sparkles,
-  'useful-tools': Sparkles,
+  generators: Grid2X2,
+  'useful-tools': Wrench,
 };
 const toolIcons: Record<string, LucideIcon> = {
   bytesConverter: FileText, textDiff: AlignLeft, subnetCalculator: Grid2X2, cssClamp: SlidersHorizontal,
@@ -272,12 +281,12 @@ const toolIcons: Record<string, LucideIcon> = {
   imageBatchBlur: Brush, imageBatchPixelate: Grid2X2, imageBatchTrimTransparent: Crop, imageBatchRemoveMetadata: ShieldCheck, imageBatchAlphaMask: Palette,
   imageBatchColorReplace: Palette, imageBatchChromaKey: WandSparkles, imageBatchSharpen: Brush, imageBatchThreshold: SlidersHorizontal,
   imageBatchDuotone: Palette, imageBatchPosterize: SlidersHorizontal, imageBatchGamma: SlidersHorizontal,
-  imageBatchSolarize: Sparkles, imageBatchEmboss: Grid2X2, imageBatchEdge: Maximize2, imageBatchGrain: Film,
+  imageBatchSolarize: Sun, imageBatchEmboss: Grid2X2, imageBatchEdge: Maximize2, imageBatchGrain: Film,
   imageBatchPhotoFilter: WandSparkles, imageBatchSketch: Brush, imageBatchVignette: Palette,
   imageWatermark: Stamp, imageBatchWatermark: Stamp, imageText: TextCursorInput, imageCaptionBar: TextCursorInput, imageCircleCrop: Crop, imageBatchCrop: Crop, imageCompare: Columns2, imagePalette: Palette, imageRedact: Brush, imageGrayscale: Palette, imageSepia: Palette,
   imageInvert: Palette, imageBrightness: SlidersHorizontal, imageContrast: SlidersHorizontal, imageThreshold: SlidersHorizontal,
   imageDuotone: Palette, imageHue: Palette, imageVignette: Palette,
-  imagePosterize: SlidersHorizontal, imageSolarize: Sparkles, imageEmboss: Grid2X2, imageEdge: Brush, imageGrain: Film, imageFilter: WandSparkles,
+  imagePosterize: SlidersHorizontal, imageSolarize: Sun, imageEmboss: Grid2X2, imageEdge: Brush, imageGrain: Film, imageFilter: WandSparkles,
   imageGamma: SlidersHorizontal, imageSketch: Brush, imageStitchVertical: Columns2, imageStitchHorizontal: Columns2, imageRemoveMetadata: ShieldCheck,
   imageSaturation: Palette, imageBlur: Brush, imageSharpen: Brush, imagePixelate: Grid2X2,
   imageRounded: Crop, imageBorder: FileImage, imageBackground: Palette, imageChromaKey: WandSparkles,
@@ -309,7 +318,7 @@ export const secondToolGroups = raw.groups;
 export const secondTools: SecondTool[] = raw.tools.map((item) => ({
   ...item,
   fields: formProfiles[item.form] ?? [],
-  icon: toolIcons[item.op] ?? groupIcons[item.group] ?? Sparkles,
+  icon: toolIcons[item.op] ?? groupIcons[item.group] ?? Grid2X2,
   category: item.group,
   titleKey: `second.${item.id}.title`,
   descKey: `second.${item.id}.desc`,

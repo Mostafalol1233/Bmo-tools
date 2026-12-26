@@ -18,6 +18,7 @@ import {
   GraduationCap,
   HeartPulse,
   FileText,
+  Grid2X2,
   Languages,
   Landmark,
   KeyRound,
@@ -30,8 +31,7 @@ import {
   Ruler,
   Search,
   ShieldCheck,
-  Sparkles,
-  Star,
+  Bookmark,
   Tag,
   Timer,
   TrendingUp,
@@ -40,6 +40,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { Link } from 'wouter';
 import ToolCard, { type ToolItem } from '@/components/tool-card';
 import SEOSchema from '@/components/seo-schema';
 import MetaTags from '@/components/meta-tags';
@@ -47,6 +48,7 @@ import { translateForLanguage, useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { additionalTools } from '@/lib/additional-tool-catalog';
 import { secondToolGroups, secondToolItems } from '@/lib/second-tool-catalog';
+import { filterAndRankTools } from '@/lib/tool-discovery';
 
 export const tools: ToolItem[] = [
   { id: 'age-calculator', titleKey: 'age-calculator.title', descKey: 'age-calculator.desc', icon: CalendarDays, color: 'sky', category: 'date', searchTerms: ['age', 'birthday', 'ميلاد', 'عمر'] },
@@ -82,11 +84,6 @@ export const tools: ToolItem[] = [
 
 const categories = ['all', 'ai', 'developer', 'productivity', 'media', 'math', 'date', 'money', 'health', 'study', 'text', 'utility', 'documents', ...secondToolGroups.filter(({ slug }) => slug !== 'documents').map(({ slug }) => slug)] as const;
 const favoriteStorageKey = 'bmo-favorite-tools';
-
-const normalizeSearch = (value: string) => value.normalize('NFKD').toLocaleLowerCase()
-  .replace(/[\u064b-\u065f\u0670\u0640]/g, '')
-  .replace(/[أإآٱ]/g, 'ا')
-  .replace(/ى/g, 'ي');
 
 function loadFavorites(): string[] {
   if (typeof window === 'undefined') return [];
@@ -127,22 +124,12 @@ export default function Home() {
   }, []);
 
   const filteredTools = useMemo(() => {
-    const query = normalizeSearch(search.trim());
-    return tools.filter((tool) => {
-      const matchesCategory = activeCategory === 'all' || tool.category === activeCategory;
-      const matchesFavorite = !favoritesOnly || favorites.includes(tool.id);
-      const searchText = normalizeSearch([
-        tool.id.replaceAll('-', ' '),
-        tool.category,
-        ...(['ar', 'en'] as const).flatMap((lang) => [
-          translateForLanguage(lang, `category.${tool.category}`),
-          translateForLanguage(lang, tool.titleKey),
-          translateForLanguage(lang, tool.descKey),
-        ]),
-        ...tool.searchTerms,
-      ].join(' '));
-      const matchesSearch = !query || searchText.includes(query);
-      return matchesCategory && matchesFavorite && matchesSearch;
+    return filterAndRankTools(tools, {
+      query: search,
+      activeCategory,
+      favoritesOnly,
+      favorites,
+      translate: translateForLanguage,
     });
   }, [activeCategory, favorites, favoritesOnly, search]);
 
@@ -205,7 +192,7 @@ export default function Home() {
           <div className="relative grid min-h-[380px] items-center gap-8 px-6 py-9 sm:px-10 lg:grid-cols-[1.15fr_.85fr] lg:px-14 lg:py-12">
             <div className="max-w-2xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-blue-100">
-                <Sparkles size={14} className="text-amber-300" /> {t('hero.badge')}
+                <Grid2X2 size={14} className="text-amber-300" /> {t('hero.badge')}
               </span>
               <h1 className="mt-5 text-3xl font-black leading-[1.2] tracking-tight text-white sm:text-4xl lg:text-5xl">
                 {t('hero.title')} <span className="hero-highlight">{t('hero.accent')}</span>
@@ -230,12 +217,26 @@ export default function Home() {
 
               <div className="mt-3 flex flex-wrap items-center gap-2 text-xs" aria-label={t('search.suggestions')}>
                 <span className="me-1 text-slate-400">{t('search.try')}</span>
-                {['ai', 'developer', 'json', 'prompt', 'api'].map((suggestion) => (
+                {['pdf', 'images', 'convert', 'json', 'calculators'].map((suggestion) => (
                   <button key={suggestion} type="button" onClick={() => setSearch(suggestion)} className={`rounded-full border px-2.5 py-1 font-semibold transition ${search.toLocaleLowerCase() === suggestion ? 'border-blue-300 bg-blue-500/20 text-blue-100' : 'border-white/15 bg-white/5 text-slate-300 hover:border-white/30 hover:bg-white/10 hover:text-white'}`}>
                     {t(`search.suggestion.${suggestion}`)}
                   </button>
                 ))}
               </div>
+
+              <nav className="mt-4" aria-label={t('hero.quickTitle')}>
+                <p className="mb-2 text-[11px] font-semibold text-blue-100/80">{t('hero.quickTitle')}</p>
+                <div className="flex flex-wrap gap-2">
+                  {quickTools.map((tool) => {
+                    const Icon = tool.icon;
+                    return <Link key={tool.id} href={`/tools/${tool.id}`} className="group inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-white/90 transition hover:border-white/25 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/10 text-blue-100"><Icon size={14} aria-hidden="true" /></span>
+                      {t(tool.titleKey)}
+                      <ArrowUpRight size={12} className="text-blue-200" aria-hidden="true" />
+                    </Link>;
+                  })}
+                </div>
+              </nav>
 
               <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs font-medium text-slate-300">
                 <span className="inline-flex items-center gap-1.5"><span className="text-lg font-black text-white">{tools.length}</span> {t('hero.stat.tools')}</span>
@@ -262,7 +263,7 @@ export default function Home() {
                 </div>
               </div>
               <div className="absolute bottom-3 start-3 flex items-center gap-3 rounded-2xl border border-white/15 bg-white p-3 shadow-2xl">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><Star size={19} fill="currentColor" /></span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><Bookmark size={19} fill="currentColor" /></span>
                 <span><span className="block text-xs font-bold text-slate-900">Your favorites</span><span className="mt-1 block text-[10px] text-slate-500">Saved on this device</span></span>
               </div>
               <div className="absolute bottom-5 end-0 rounded-2xl border border-white/15 bg-[#182746] p-3 text-white shadow-xl">
@@ -281,7 +282,7 @@ export default function Home() {
             </div>
             <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
               <Button type="button" variant={favoritesOnly ? 'default' : 'outline'} size="sm" className="rounded-full" onClick={() => setFavoritesOnly((value) => !value)}>
-                <Star size={15} className="me-1.5" fill={favoritesOnly ? 'currentColor' : 'none'} />
+                <Bookmark size={15} className="me-1.5" fill={favoritesOnly ? 'currentColor' : 'none'} />
                 {favoritesOnly ? t('tools.showAll') : t('tools.showFavorites')}
                 {favorites.length > 0 && <span className="ms-1 rounded-full bg-white/20 px-1.5 text-[10px]">{favorites.length}</span>}
               </Button>
@@ -323,7 +324,7 @@ export default function Home() {
 
         <section className="mt-16 grid gap-5 lg:grid-cols-[1.1fr_.9fr]">
           <div id="about" className="scroll-mt-24 rounded-3xl bg-white p-7 shadow-sm ring-1 ring-slate-200/80 sm:p-9">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"><Sparkles size={20} /></span>
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"><BriefcaseBusiness size={20} /></span>
             <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-950">{t('about.title')}</h2>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600">{t('about.mostafa.description')}</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">

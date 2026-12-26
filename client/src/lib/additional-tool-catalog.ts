@@ -3,7 +3,7 @@ import {
   CircleCheck, ClipboardCheck, Code2, CodeXml, Database, FileJson, FilePlus, FileText, GitCompare,
   Globe2, Hash, Image, KeyRound, ListChecks, ListTree, MessageSquare, MessagesSquare, PanelsTopLeft, Palette,
   PanelTop, Pipette, Regex, Replace, Route, Rows3, Scissors, Search, Send, Settings, ShieldAlert,
-  ShieldCheck, SlidersHorizontal, Sparkles, Split, Table2, Terminal, Timer, Type, Variable, WandSparkles,
+  ShieldCheck, SlidersHorizontal, Split, Table2, Terminal, Timer, Type, Variable, WandSparkles,
   Watch, Workflow, Wrench, Zap
 } from 'lucide-react';
 import type { ToolItem } from '@/components/tool-card';
@@ -43,7 +43,7 @@ export const additionalTools: ToolItem[] = [
   tool('secret-redactor', ShieldAlert, 'rose', 'ai', ['secret redactor', 'إخفاء الأسرار']),
   tool('model-output-comparator', GitCompare, 'indigo', 'ai', ['model output comparison', 'مقارنة مخرجات النماذج']),
   tool('tool-schema-validator', ShieldCheck, 'green', 'ai', ['tool schema validation', 'التحقق من مخطط الأداة']),
-  tool('prompt-dataset-cleaner', Sparkles, 'teal', 'ai', ['prompt dataset cleaning', 'تنظيف بيانات المطالبات']),
+  tool('prompt-dataset-cleaner', Database, 'teal', 'ai', ['prompt dataset cleaning', 'تنظيف بيانات المطالبات']),
   tool('agent-task-decomposer', ListTree, 'violet', 'ai', ['agent task decomposition', 'تفكيك مهام الوكيل']),
   tool('json-schema-to-typescript', Code2, 'blue', 'ai', ['JSON schema TypeScript', 'تحويل مخطط JSON إلى TypeScript']),
   tool('chat-payload-converter', ArrowLeftRight, 'orange', 'ai', ['chat payload converter', 'تحويل حمولة المحادثة']),
@@ -59,7 +59,7 @@ export const additionalTools: ToolItem[] = [
   tool('csv-missing-values', Table2, 'orange', 'developer', ['CSV missing values', 'missing data analysis', 'قيم CSV الناقصة', 'تحليل القيم الناقصة']),
   tool('csv-merge-columns', ArrowLeftRight, 'cyan', 'developer', ['CSV merge columns', 'combine CSV columns', 'دمج أعمدة CSV', 'تجميع أعمدة CSV']),
   tool('csv-split-column', Split, 'blue', 'developer', ['CSV split column', 'split CSV fields', 'تقسيم عمود CSV']),
-  tool('csv-cleaner', Sparkles, 'green', 'developer', ['CSV cleaner', 'remove duplicate CSV rows', 'تنظيف CSV', 'إزالة الصفوف المكررة']),
+  tool('csv-cleaner', Scissors, 'green', 'developer', ['CSV cleaner', 'remove duplicate CSV rows', 'تنظيف CSV', 'إزالة الصفوف المكررة']),
   tool('csv-group-summary', Table2, 'orange', 'developer', ['CSV group summary', 'group by CSV', 'CSV aggregation', 'تلخيص CSV بالتجميع', 'تجميع CSV']),
   tool('csv-select-columns', SlidersHorizontal, 'blue', 'developer', ['CSV select columns', 'keep remove reorder columns', 'اختيار أعمدة CSV', 'ترتيب الأعمدة']),
   tool('csv-pivot-table', Table2, 'indigo', 'developer', ['CSV pivot table', 'cross-tab summary', 'جدول محوري CSV', 'جدول تقاطعي']),
