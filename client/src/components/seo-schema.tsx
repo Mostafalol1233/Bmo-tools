@@ -20,17 +20,6 @@ export default function SEOSchema({ type = 'website', toolName, toolDescription,
     document.head.querySelector('script[data-bmo-tool-schema]')?.remove();
   }, []);
 
-  const websiteSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'BMO Tools',
-    description: isArabic
-      ? 'أدوات BMO مجانية وعملية للذكاء الاصطناعي والمطورين والنصوص والصور وملفات PDF والحسابات، بالعربية والإنجليزية.'
-      : 'Free practical AI, developer, text, image, PDF and calculator tools in Arabic and English.',
-    url: `${siteUrl}/`,
-    inLanguage: ['ar', 'en'],
-  };
-
   const organizationSchema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -55,7 +44,6 @@ export default function SEOSchema({ type = 'website', toolName, toolDescription,
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
       {toolSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolSchema) }} />}
     </>

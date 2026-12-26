@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { calculateStatistics, evaluateExpression, generateTable, solveEquation } from '../client/src/lib/scientific-calc-engine.ts';
+import { calculateStatistics, evaluateExpression, generateTable, solveEquation, complexAdd, complexDivide, complexMagnitude, complexMultiply, formatComplex, matrixAdd, matrixDeterminant, matrixInverse, matrixMultiply, parseComplex, parseMatrix, parseVector, vectorCross, vectorDot, vectorNormalize, vectorNorm } from '../client/src/lib/scientific-calc-engine.ts';
 
 let passed = 0;
 function test(name: string, fn: () => void) { fn(); passed++; console.log(`ok - ${name}`); }
@@ -12,8 +12,8 @@ test('implicit multiplication and constants', () => close(evaluateExpression('2p
 test('angle units and inverse trig', () => { close(evaluateExpression('sin(90)', { angleUnit: 'DEG' }).value, 1); close(evaluateExpression('asin(1)', { angleUnit: 'DEG' }).value, 90); close(evaluateExpression('sin(100)', { angleUnit: 'GRAD' }).value, 1); });
 test('variables and ans', () => close(evaluateExpression('x^2 + y + ans', { variables: { x: 3, y: 4 }, ans: 5 }).value, 18));
 test('percent and factorial', () => close(evaluateExpression('5! + 50%').value, 120.5));
-test('functions', () => close(evaluateExpression('sqrt(9)+abs(-2)+ln(e)+log10(100)+min(8,3)+max(2,7)').value, 3 + 2 + 1 + 2 + 3 + 7));
-test('unknown identifiers, unsafe syntax, and invalid function arity are rejected', () => { throws(() => evaluateExpression('secret')); throws(() => evaluateExpression('Math.max(1,2)')); throws(() => evaluateExpression('1/0'), 'Division by zero'); throws(() => evaluateExpression('171!'), 'Factorial'); throws(() => evaluateExpression('sin()'), 'exactly one'); throws(() => evaluateExpression('sqrt(4, 9)'), 'exactly one'); throws(() => evaluateExpression('min()'), 'at least one'); });
+test('functions and logarithm bases', () => close(evaluateExpression('sqrt(9)+abs(-2)+ln(e)+log10(100)+log(8,2)+min(8,3)+max(2,7)').value, 3 + 2 + 1 + 2 + 3 + 3 + 7));
+test('unknown identifiers, unsafe syntax, and invalid function arity are rejected', () => { throws(() => evaluateExpression('secret')); throws(() => evaluateExpression('Math.max(1,2)')); throws(() => evaluateExpression('1/0'), 'Division by zero'); throws(() => evaluateExpression('171!'), 'Factorial'); throws(() => evaluateExpression('sin()'), 'exactly one'); throws(() => evaluateExpression('sqrt(4, 9)'), 'exactly one'); throws(() => evaluateExpression('log(8, 2, 1)'), 'one or two'); throws(() => evaluateExpression('log(8, 1)'), 'base'); throws(() => evaluateExpression('min()'), 'at least one'); });
 test('quadratic solver', () => { const result = solveEquation('x^2 - 5x + 6 = 0'); assert.equal(result.method, 'quadratic'); assert.deepEqual(result.roots, [2, 3]); assert.ok(result.steps.length > 0); });
 test('linear solver', () => { const result = solveEquation('2x + 4 = 0'); assert.equal(result.method, 'linear'); close(result.roots[0], -2); });
 test('numeric solver', () => { const result = solveEquation('x + sin(x) = 0'); assert.equal(result.method, 'numeric'); assert.ok(result.roots.some(r => Math.abs(r) < 1e-6)); });
@@ -24,3 +24,9 @@ test('statistics avoids overflow in average and median', () => { const s = calcu
 test('statistics rejects invalid or unrepresentable results', () => { throws(() => calculateStatistics('')); throws(() => calculateStatistics('1, nope')); throws(() => calculateStatistics('-1e308, 1e308'), 'supported numeric range'); });
 
 console.log(`Passed ${passed} tests`);
+test('complex arithmetic and validation', () => { const a = parseComplex('3+4i'), b = parseComplex('1-2i'); assert.equal(formatComplex(complexAdd(a, b)), '4 + 2i'); assert.equal(formatComplex(complexMultiply(a, b)), '11 - 2i'); close(complexMagnitude(a), 5); close(complexDivide(a, b).re, -1); close(complexDivide(a, b).im, 2); throws(() => complexDivide(a, parseComplex('0')),'zero'); });
+test('complex parser accepts unit imaginary forms and preserves tiny values', () => { assert.deepEqual(parseComplex('i'), { re: 0, im: 1 }); assert.deepEqual(parseComplex('-i'), { re: 0, im: -1 }); assert.deepEqual(parseComplex('3+i'), { re: 3, im: 1 }); assert.deepEqual(parseComplex('3-i'), { re: 3, im: -1 }); assert.equal(formatComplex({ re: 1e-15, im: 0 }), '1e-15'); assert.equal(formatComplex({ re: 0, im: 1e-15 }), '1e-15i'); });
+test('matrix parsing and operations', () => { const a = parseMatrix('1,2;3,4'), b = parseMatrix('5 6; 7 8'); assert.deepEqual(matrixAdd(a, b), [[6, 8], [10, 12]]); assert.deepEqual(matrixMultiply(a, b), [[19, 22], [43, 50]]); close(matrixDeterminant(a), -2); assert.deepEqual(matrixInverse(a).map((r) => r.map((v) => Number(v.toFixed(8)))), [[-2, 1], [1.5, -0.5]]); });
+test('small non-zero matrices are not treated as singular', () => { const a = parseMatrix('1e-15'); close(matrixDeterminant(a), 1e-15, 1e-30); close(matrixInverse(a)[0][0], 1e15, 1); });
+test('vector operations and dimension checks', () => { const a = parseVector('1,2,3'), b = parseVector('4 5 6'); assert.deepEqual(vectorCross(a, b), [-3, 6, -3]); close(vectorDot(a, b), 32); close(vectorNorm(a), Math.sqrt(14)); assert.deepEqual(vectorNormalize(parseVector('0,3')).map((v) => Number(v.toFixed(8))), [0, 1]); throws(() => vectorCross(parseVector('1,2'), b), '3D'); throws(() => matrixAdd(parseMatrix('1,2'), parseMatrix('1,2,3')), 'same dimensions'); });
+test('cross product rejects overflow', () => { throws(() => vectorCross([Number.MAX_VALUE, 0, 0], [0, Number.MAX_VALUE, 0]), 'not finite'); });

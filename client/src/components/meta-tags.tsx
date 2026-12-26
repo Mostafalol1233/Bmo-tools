@@ -11,6 +11,8 @@ interface MetaTagsProps {
 }
 
 const baseUrl = 'https://tools.iammo.dev';
+const defaultImage = '/og-image.png';
+const defaultImageAlt = 'BMO Tools — Everyday tools, made simple';
 
 function toCanonicalUrl(pathOrUrl: string) {
   try {
@@ -44,17 +46,15 @@ export default function MetaTags({
 
   const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/';
   const fullUrl = toCanonicalUrl(url || currentPath);
-  const fullImageUrl = image
-    ? toImageUrl(image)
-    : '';
+  const fullImageUrl = toImageUrl(image || defaultImage);
 
   const defaultTitle = language === 'ar'
-    ? 'BMO Tools - أدوات مجانية للذكاء الاصطناعي والمطورين'
-    : 'BMO Tools - Free AI and Developer Tools';
+    ? 'BMO Tools | أدوات مجانية للصور وPDF والحسابات'
+    : 'BMO Tools | Free PDF, Image and Calculator Tools';
 
   const defaultDescription = language === 'ar'
-    ? 'أدوات BMO مجانية وعملية للذكاء الاصطناعي والمطورين والنصوص والصور وملفات PDF والحسابات، بالعربية والإنجليزية.'
-    : 'Free practical AI, developer, text, image, PDF and calculator tools in Arabic and English.';
+    ? 'اكتشف 450 أداة مجانية للصور وملفات PDF والحسابات والمطورين والمزيد، بالعربية والإنجليزية. اختر أداتك وابدأ بسهولة.'
+    : 'Explore 450 free tools for PDFs, images, calculations, developers and more in Arabic and English.';
 
   const finalTitle = title || defaultTitle;
   const finalDescription = description || defaultDescription;
@@ -94,6 +94,14 @@ export default function MetaTags({
 
     if (fullImageUrl) {
       updateMetaTag('og:image', fullImageUrl, true);
+      updateMetaTag('og:image:alt', image ? 'BMO Tools' : defaultImageAlt, true);
+      if (!image) {
+        updateMetaTag('og:image:type', 'image/png', true);
+        updateMetaTag('og:image:width', '1200', true);
+        updateMetaTag('og:image:height', '675', true);
+      } else {
+        ['og:image:type', 'og:image:width', 'og:image:height'].forEach((name) => document.querySelector(`meta[property="${name}"]`)?.remove());
+      }
     } else {
       document.querySelector('meta[property="og:image"]')?.remove();
     }
@@ -103,6 +111,7 @@ export default function MetaTags({
     updateMetaTag('twitter:description', finalDescription);
     if (fullImageUrl) {
       updateMetaTag('twitter:image', fullImageUrl);
+      updateMetaTag('twitter:image:alt', image ? 'BMO Tools' : defaultImageAlt);
     } else {
       document.querySelector('meta[name="twitter:image"]')?.remove();
     }
@@ -114,7 +123,7 @@ export default function MetaTags({
       document.head.appendChild(canonical);
     }
     canonical.href = fullUrl;
-  }, [finalTitle, finalDescription, finalKeywords, fullUrl, fullImageUrl, type, language]);
+  }, [finalTitle, finalDescription, finalKeywords, fullUrl, fullImageUrl, image, type, language]);
 
   return null;
 }

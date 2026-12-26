@@ -103,11 +103,12 @@ function evaluateAst(node: Node, opts: Required<Options>, steps: string[]): numb
   if (node.kind === 'binary') { const a = evaluateAst(node.left!, opts, steps), b = evaluateAst(node.right!, opts, steps); let r: number; if (node.op === '+') r = a + b; else if (node.op === '-') r = a - b; else if (node.op === '*') r = a * b; else if (node.op === '/') { if (b === 0) fail('Division by zero'); r = a / b; } else r = Math.pow(a, b); addStep(`${format(a)} ${node.op} ${format(b)} = ${format(r)}`); return finite(r); }
   const args = node.args!.map(a => evaluateAst(a, opts, steps)); const name = node.name!; let r: number;
   if (name === 'min' || name === 'max') { if (args.length < 1) fail(`Function ${name} requires at least one argument`); }
+  else if (name === 'log') { if (args.length < 1 || args.length > 2) fail('Function log requires one or two arguments'); }
   else if (args.length !== 1) fail(`Function ${name} requires exactly one argument`);
   if (name === 'sin' || name === 'cos' || name === 'tan') { const x = angleIn(args[0], opts.angleUnit); r = name === 'sin' ? Math.sin(x) : name === 'cos' ? Math.cos(x) : Math.tan(x); }
   else if (name === 'asin' || name === 'acos' || name === 'atan') { const inverse = name === 'asin' ? Math.asin(args[0]) : name === 'acos' ? Math.acos(args[0]) : Math.atan(args[0]); r = angleOut(inverse, opts.angleUnit); }
   else if (name === 'sqrt') { if (args[0] < 0) fail('Square root of a negative number'); r = Math.sqrt(args[0]); }
-  else if (name === 'abs') r = Math.abs(args[0]); else if (name === 'ln') r = Math.log(args[0]); else if (name === 'log' || name === 'log10') r = Math.log10(args[0]); else if (name === 'exp') r = Math.exp(args[0]); else if (name === 'floor') r = Math.floor(args[0]); else if (name === 'ceil') r = Math.ceil(args[0]); else if (name === 'round') r = Math.round(args[0]); else if (name === 'min') r = Math.min(...args); else r = Math.max(...args);
+  else if (name === 'abs') r = Math.abs(args[0]); else if (name === 'ln') r = Math.log(args[0]); else if (name === 'log') { const base = args[1] ?? 10; if (args[0] <= 0 || base <= 0 || base === 1) fail('Logarithm requires a positive value and a base greater than 0 other than 1'); r = Math.log(args[0]) / Math.log(base); } else if (name === 'log10') r = Math.log10(args[0]); else if (name === 'exp') r = Math.exp(args[0]); else if (name === 'floor') r = Math.floor(args[0]); else if (name === 'ceil') r = Math.ceil(args[0]); else if (name === 'round') r = Math.round(args[0]); else if (name === 'min') r = Math.min(...args); else r = Math.max(...args);
   r = finite(r, `${name} result`); addStep(`${name}(${args.map(format).join(', ')}) = ${format(r)}`); return r;
 }
 
@@ -209,3 +210,64 @@ export function calculateStatistics(input: string): { count: number; mean: numbe
   if (![mean, median, range, populationVariance].every(Number.isFinite)) fail('Statistics result exceeds the supported numeric range');
   return { count, mean, median, min, max, range, populationVariance, populationStdDev: Math.sqrt(populationVariance), sampleStdDev: count > 1 ? Math.sqrt(populationVariance * count / (count - 1)) : NaN };
 }
+
+/** Small, validated linear-algebra/complex-number primitives for the calculator UI. */
+export type Complex = { re: number; im: number };
+export type Matrix = number[][];
+export type Vector = number[];
+
+function finiteArray(values: number[], label: string): number[] {
+  if (!values.length || values.length > 12 || values.some((value) => !Number.isFinite(value))) fail(`${label} must contain 1–12 finite numbers`);
+  return values.slice();
+}
+function rectangular(matrix: Matrix, label = 'Matrix'): Matrix {
+  if (!matrix.length || matrix.length > 8 || matrix.some((row) => row.length === 0 || row.length > 8)) fail(`${label} must be a non-empty matrix with at most 8 columns`);
+  const width = matrix[0].length;
+  if (matrix.some((row) => row.length !== width || row.some((value) => !Number.isFinite(value)))) fail(`${label} must be rectangular and contain only finite numbers`);
+  return matrix.map((row) => row.slice());
+}
+function parseRows(input: string, label: string): Matrix {
+  const text = input.trim();
+  if (!text) fail(`${label} is empty`);
+  const rows = text.split(/\s*;\s*|\n+/).map((row) => row.trim()).filter(Boolean);
+  const matrix = rows.map((row) => row.split(/\s*,\s*|\s+/).filter(Boolean).map(Number));
+  if (matrix.some((row) => row.some((value) => Number.isNaN(value)))) fail(`${label} contains an invalid number`);
+  return rectangular(matrix, label);
+}
+export function parseMatrix(input: string): Matrix { return parseRows(input, 'Matrix'); }
+export function parseVector(input: string): Vector {
+  const values = input.trim().split(/\s*,\s*|\s+/).filter(Boolean).map(Number);
+  if (values.some((value) => Number.isNaN(value))) fail('Vector contains an invalid number');
+  return finiteArray(values, 'Vector');
+}
+export function parseComplex(input: string): Complex {
+  const text = input.trim().replace(/\s+/g, '').toLowerCase().replace(/j/g, 'i');
+  if (!text) fail('Complex number is empty');
+  const number = '(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?';
+  const match = text.match(new RegExp(`^([+-]?${number})([+-](?:${number})?)i$`, 'i'));
+  if (match) return complex(Number(match[1]), match[2] === '+' ? 1 : match[2] === '-' ? -1 : Number(match[2]));
+  const imaginary = text.match(new RegExp(`^([+-]?)(?:(${number}))?i$`, 'i'));
+  if (imaginary) return complex(0, (imaginary[1] === '-' ? -1 : 1) * (imaginary[2] ? Number(imaginary[2]) : 1));
+  const real = Number(text);
+  if (Number.isFinite(real)) return complex(real, 0);
+  fail('Use a complex number such as 3+4i or -2i');
+}
+function complex(re: number, im: number): Complex { if (!Number.isFinite(re) || !Number.isFinite(im)) fail('Complex result is not finite'); return { re, im }; }
+export function complexAdd(a: Complex, b: Complex): Complex { return complex(a.re + b.re, a.im + b.im); }
+export function complexSubtract(a: Complex, b: Complex): Complex { return complex(a.re - b.re, a.im - b.im); }
+export function complexMultiply(a: Complex, b: Complex): Complex { return complex(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re); }
+export function complexDivide(a: Complex, b: Complex): Complex { const d = b.re * b.re + b.im * b.im; if (d === 0) fail('Cannot divide by zero complex number'); return complex((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+export function complexMagnitude(a: Complex): number { return finite(Math.hypot(a.re, a.im), 'Complex magnitude'); }
+export function formatComplex(a: Complex): string { const re = a.re; const im = a.im; const f = (n: number) => Number(n.toPrecision(10)).toString(); if (im === 0) return f(re); if (re === 0) return `${f(im)}i`; return `${f(re)} ${im < 0 ? '-' : '+'} ${f(Math.abs(im))}i`; }
+function sameShape(a: Matrix, b: Matrix) { if (a.length !== b.length || a[0].length !== b[0].length) fail('Matrices must have the same dimensions'); }
+export function matrixAdd(a: Matrix, b: Matrix): Matrix { const x = rectangular(a), y = rectangular(b); sameShape(x, y); return x.map((row, i) => row.map((value, j) => finite(value + y[i][j], 'Matrix result'))); }
+export function matrixMultiply(a: Matrix, b: Matrix): Matrix { const x = rectangular(a), y = rectangular(b); if (x[0].length !== y.length) fail('Matrix dimensions do not allow multiplication'); return x.map((row) => y[0].map((_, j) => finite(row.reduce((sum, value, k) => sum + value * y[k][j], 0), 'Matrix result'))); }
+export function matrixTranspose(a: Matrix): Matrix { const x = rectangular(a); return x[0].map((_, j) => x.map((row) => row[j])); }
+export function matrixDeterminant(a: Matrix): number { const x = rectangular(a); if (x.length !== x[0].length) fail('Determinant requires a square matrix'); const n = x.length, m = x.map((row) => row.slice()); let det = 1; for (let col = 0; col < n; col++) { let pivot = col; for (let row = col + 1; row < n; row++) if (Math.abs(m[row][col]) > Math.abs(m[pivot][col])) pivot = row; if (m[pivot][col] === 0) return 0; if (pivot !== col) { [m[pivot], m[col]] = [m[col], m[pivot]]; det = -det; } const p = m[col][col]; det *= p; for (let row = col + 1; row < n; row++) { const factor = m[row][col] / p; for (let k = col + 1; k < n; k++) m[row][k] -= factor * m[col][k]; } } return finite(det, 'Determinant'); }
+export function matrixInverse(a: Matrix): Matrix { const x = rectangular(a); if (x.length !== x[0].length) fail('Inverse requires a square matrix'); const n = x.length, m = x.map((row, i) => [...row, ...row.map((_, j) => i === j ? 1 : 0)]); for (let col = 0; col < n; col++) { let pivot = col; for (let row = col + 1; row < n; row++) if (Math.abs(m[row][col]) > Math.abs(m[pivot][col])) pivot = row; if (m[pivot][col] === 0) fail('Matrix is singular and has no inverse'); [m[pivot], m[col]] = [m[col], m[pivot]]; const p = m[col][col]; m[col] = m[col].map((value) => value / p); for (let row = 0; row < n; row++) if (row !== col) { const factor = m[row][col]; m[row] = m[row].map((value, j) => value - factor * m[col][j]); } } return m.map((row) => row.slice(n).map((value) => finite(value, 'Inverse result'))); }
+export function vectorAdd(a: Vector, b: Vector): Vector { const x = finiteArray(a, 'Vector'), y = finiteArray(b, 'Vector'); if (x.length !== y.length) fail('Vectors must have the same dimension'); return x.map((v, i) => finite(v + y[i], 'Vector result')); }
+export function vectorSubtract(a: Vector, b: Vector): Vector { const x = finiteArray(a, 'Vector'), y = finiteArray(b, 'Vector'); if (x.length !== y.length) fail('Vectors must have the same dimension'); return x.map((v, i) => finite(v - y[i], 'Vector result')); }
+export function vectorDot(a: Vector, b: Vector): number { const x = finiteArray(a, 'Vector'), y = finiteArray(b, 'Vector'); if (x.length !== y.length) fail('Vectors must have the same dimension'); return finite(x.reduce((sum, v, i) => sum + v * y[i], 0), 'Dot product'); }
+export function vectorCross(a: Vector, b: Vector): Vector { const x = finiteArray(a, 'Vector'), y = finiteArray(b, 'Vector'); if (x.length !== 3 || y.length !== 3) fail('Cross product requires two 3D vectors'); return [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]].map((value) => finite(value, 'Cross product')); }
+export function vectorNorm(a: Vector): number { return finite(Math.hypot(...finiteArray(a, 'Vector')), 'Vector norm'); }
+export function vectorNormalize(a: Vector): Vector { const x = finiteArray(a, 'Vector'), n = vectorNorm(x); if (n === 0) fail('Cannot normalize the zero vector'); return x.map((v) => v / n); }

@@ -144,19 +144,19 @@ export default function Home() {
     .filter(Boolean);
 
   return (
-    <div className="min-h-screen bg-[#f5f7fb] text-slate-900">
+    <div className="min-h-screen bg-[#f3f6fc] text-slate-900">
       <MetaTags />
       <SEOSchema type="website" />
 
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 shadow-sm shadow-slate-900/[0.03] backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <a href="#top" className="inline-flex shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 text-white shadow-lg shadow-slate-900/15">
-              <Calculator size={20} strokeWidth={2} />
+            <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl shadow-lg shadow-blue-950/20">
+              <img src="/favicon.svg" alt="" width="40" height="40" />
             </span>
             <span>
               <span className="block text-base font-extrabold tracking-tight text-slate-950">{t('site.brand')}</span>
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Everyday tools</span>
+              <span className="block text-[10px] font-semibold tracking-wide text-slate-400">{language === 'ar' ? 'أدواتك اليومية' : 'Everyday tools'}</span>
             </span>
           </a>
 
@@ -186,7 +186,7 @@ export default function Home() {
       </header>
 
       <main id="top" className="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6 sm:pt-8 lg:px-8">
-        <section className="hero-panel relative isolate overflow-hidden rounded-[2rem] bg-[#101a32] shadow-2xl shadow-blue-950/10">
+        <section className="hero-panel relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#101a32] via-[#14264a] to-[#173b79] shadow-2xl shadow-blue-950/20 ring-1 ring-white/10">
           <div className="hero-glow hero-glow-one" aria-hidden="true" />
           <div className="hero-glow hero-glow-two" aria-hidden="true" />
           <div className="relative grid min-h-[380px] items-center gap-8 px-6 py-9 sm:px-10 lg:grid-cols-[1.15fr_.85fr] lg:px-14 lg:py-12">
@@ -199,7 +199,7 @@ export default function Home() {
               </h1>
               <p className="mt-4 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">{t('hero.description')}</p>
 
-              <div className="mt-7 flex items-center gap-2 rounded-2xl border border-white/15 bg-white p-2 shadow-xl shadow-black/10 focus-within:ring-4 focus-within:ring-blue-400/20">
+              <div className="mt-7 flex items-center gap-2 rounded-2xl border border-white/30 bg-white p-2 shadow-xl shadow-black/20 focus-within:ring-4 focus-within:ring-blue-400/30">
                 <Search size={19} className="ms-2 shrink-0 text-slate-400" aria-hidden="true" />
                 <input
                   ref={searchRef}
@@ -251,12 +251,12 @@ export default function Home() {
               <div className="absolute inset-7 rounded-full bg-gradient-to-br from-blue-400/30 via-violet-500/20 to-amber-300/20 blur-3xl" />
               <div className="absolute end-4 top-7 w-64 rotate-[-7deg] rounded-3xl border border-white/15 bg-white/10 p-5 shadow-2xl backdrop-blur-xl">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-200">BMO workspace</span>
-                  <span className="rounded-full bg-emerald-300/15 px-2 py-1 text-[10px] font-bold text-emerald-200">READY</span>
+                  <span className="text-xs font-semibold text-slate-200">{language === 'ar' ? 'مساحة BMO' : 'BMO workspace'}</span>
+                  <span className="rounded-full bg-emerald-300/15 px-2 py-1 text-[10px] font-bold text-emerald-200">{language === 'ar' ? 'جاهزة' : 'READY'}</span>
                 </div>
                 <div className="mt-5 flex items-center gap-3 rounded-2xl bg-white p-3 text-slate-900 shadow-lg">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><Calculator size={19} /></span>
-                  <span><span className="block text-xs font-bold">Quick calculation</span><span className="mt-1 block text-[10px] text-slate-500">A clear answer in seconds</span></span>
+                  <span><span className="block text-xs font-bold">{language === 'ar' ? 'حساب سريع' : 'Quick calculation'}</span><span className="mt-1 block text-[10px] text-slate-500">{language === 'ar' ? 'إجابة واضحة في ثوانٍ' : 'A clear answer in seconds'}</span></span>
                 </div>
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   {[CalendarDays, Percent, Ruler].map((Icon, index) => <div key={index} className="flex h-16 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white"><Icon size={20} /></div>)}
@@ -264,10 +264,10 @@ export default function Home() {
               </div>
               <div className="absolute bottom-3 start-3 flex items-center gap-3 rounded-2xl border border-white/15 bg-white p-3 shadow-2xl">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><Bookmark size={19} fill="currentColor" /></span>
-                <span><span className="block text-xs font-bold text-slate-900">Your favorites</span><span className="mt-1 block text-[10px] text-slate-500">Saved on this device</span></span>
+                <span><span className="block text-xs font-bold text-slate-900">{language === 'ar' ? 'أدواتك المحفوظة' : 'Your favorites'}</span><span className="mt-1 block text-[10px] text-slate-500">{language === 'ar' ? 'محفوظة على هذا الجهاز' : 'Saved on this device'}</span></span>
               </div>
               <div className="absolute bottom-5 end-0 rounded-2xl border border-white/15 bg-[#182746] p-3 text-white shadow-xl">
-                <div className="flex items-center gap-2"><ShieldCheck size={17} className="text-emerald-300" /><span className="text-xs font-semibold">No sign-up needed</span></div>
+                <div className="flex items-center gap-2"><ShieldCheck size={17} className="text-emerald-300" /><span className="text-xs font-semibold">{language === 'ar' ? 'بدون تسجيل' : 'No sign-up needed'}</span></div>
               </div>
             </div>
           </div>

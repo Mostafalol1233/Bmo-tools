@@ -66,7 +66,7 @@ export default function ToolCard({ tool, favorite, onToggleFavorite }: ToolCardP
     <article className="group relative h-full">
       <Link
         href={`/tools/${tool.id}`}
-        className="tool-card flex h-full min-h-[208px] w-full flex-col items-start rounded-[1.35rem] border border-slate-200/80 bg-white p-5 text-start shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-950/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:min-h-[220px]"
+        className="tool-card flex h-full min-h-[208px] w-full flex-col items-start rounded-[1.35rem] border border-slate-200/80 bg-gradient-to-b from-white to-[#fbfcff] p-5 text-start shadow-sm shadow-slate-900/[0.03] transition duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-950/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:min-h-[220px]"
       >
         <div className="mb-5 flex w-full items-start justify-between gap-3 pe-10">
           <span className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ring-1 transition-colors ${colorClasses[tool.color] || colorClasses.sky}`}>
@@ -91,9 +91,9 @@ export default function ToolCard({ tool, favorite, onToggleFavorite }: ToolCardP
         }}
         aria-label={favorite ? t('tools.removeFavorite') : t('tools.addFavorite')}
         aria-pressed={favorite}
-        className="absolute end-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-400 shadow-sm transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        className={`absolute end-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${favorite ? 'border-blue-200 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white/95 text-slate-400 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700'}`}
       >
-        <Bookmark size={16} fill={favorite ? 'currentColor' : 'none'} className={favorite ? 'text-amber-500' : ''} aria-hidden="true" />
+        <Bookmark size={16} fill={favorite ? 'currentColor' : 'none'} aria-hidden="true" />
       </button>
     </article>
   );
